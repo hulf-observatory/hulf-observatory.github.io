@@ -83,7 +83,11 @@ export function mount(root, D) {
   // ── storage today: one tank per reservoir ──
   const SHOW = D.res;
   const city = D.res.filter((r) => r.city).sort((a, b) => b.ftl - a.ftl);
-  const tot = city.reduce((s, r) => s + r.now, 0), cap = city.reduce((s, r) => s + r.ftl, 0), totLy = city.reduce((s, r) => s + (r.ly / 100) * r.ftl, 0);
+  const tot = city.reduce((s, r) => s + r.now, 0), cap = city.reduce((s, r) => s + r.ftl, 0);
+  // a year ago: the city total's own % full on that date (against that year's full storage, which has since been
+  // revised), the same figure as the line in the chart below and the Live card
+  const cityT = D.st['City total'], cityNow = cityT.now[cityT.now.length - 1];
+  const lyPct = cityT.prev.length && cityNow ? at(cityT.prev, cityNow[0])[1] : null;
 
   function wavePath(x0, w, y, amp, wl, phase, close, H) {
     let d = close ? `M${x0},${H} L${x0},${y}` : `M${x0},${y}`;
@@ -118,7 +122,7 @@ export function mount(root, D) {
       <g clip-path="url(#rv-l${id})">${lines}</g>${labels}</svg>`;
   }
   const TEXT = {
-    a: [`City reservoirs are ${Math.round((tot / cap) * 100)}% full, against ${Math.round((totLy / cap) * 100)}% a year ago`, '', date],
+    a: [`City reservoirs are ${Math.round((tot / cap) * 100)}% full${lyPct != null ? `, against ${Math.round(lyPct)}% a year ago` : ''}`, '', date],
     b: [`${SHOW.filter((r) => r.pct < r.ly).length} of ${SHOW.length} reservoirs are lower than a year ago`, `% of full storage, today against the same date last year and the ${MONTHNAME} average`, date],
   };
   let cur = 'a', size = 'same';

@@ -132,7 +132,8 @@ export function describe(c) {
       };
     }
     case 'groundwater': {
-      const now = c.now_same_wells; const then = c.last_year_same_wells;
+      // the Groundwater page's HMDA figures (summary.py reads them from groundwater-history.json)
+      const now = c.value; const then = c.last_year;
       if (now == null || then == null) return { value: num(c.value), unit: 'm', line: 'Depth to water' };
       const d = now - then;
       return {
