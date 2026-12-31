@@ -17,6 +17,7 @@ import Groundwater from './pages/live/groundwater/Groundwater';
 import Tankers from './pages/live/tankers/Tankers';
 import Weather from './pages/live/weather/Weather';
 import { WEATHER_SECTION } from './pages/live/data';
+import Here from './pages/here/Here';
 
 const draftTheme = {
   token: {
@@ -72,6 +73,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
           <Route path="/disclaimer" element={<Disclaimer />} />
+          <Route path="/here" element={<Here />} />
           <Route path="/live" element={<Live />} />
           <Route path="/live/reservoirs" element={<Reservoirs />} />
           <Route path="/live/groundwater" element={<Groundwater />} />

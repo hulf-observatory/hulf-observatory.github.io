@@ -1,0 +1,149 @@
+/* Here page (/here/). House tokens and type roles (DESIGN-SYSTEM.md §2–§5): white cards with a hairline and 4 px
+   corners on the Live page's grey ground, ink and grey for the interface, colour only on the data marks.
+   Desktop: the place on top, then a grid of cards. Phone: once a place is chosen the page is one screen — the place,
+   a row of card names, and one card per swipe. */
+
+body.is-here { background: var(--surface-2); }
+.content-main.here { max-width: 1280px; gap: 16px; }
+.here-eyebrow { margin: 0; font: 900 11px/1.2 var(--font-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.here-empty { margin: 0; padding: 40px 0; text-align: center; color: var(--muted); }
+
+/* ── the place ── */
+.here-loc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: 22px 24px; }
+.here-loc h1 { margin: 4px 0 0; font: 700 30px/1.2 var(--font-ui); letter-spacing: -.005em; color: var(--ink); }
+.here-sub { margin: 4px 0 0; font-size: 15px; color: var(--text-2); }
+.here-titlerow { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.here-titlerow > div { min-width: 0; }
+.here-btn.here-change { display: none; }
+.here-pick { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.here-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.here-btn { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border: 1px solid var(--border-2); border-radius: var(--r-ctl); background: var(--surface); color: var(--ink); font: 700 14px/1 var(--font-ui); text-decoration: none; cursor: pointer; }
+.here-btn:hover { border-color: var(--ink); }
+.here-btn.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+.here-btn:focus-visible, .here-chip:focus-visible, .here-q:focus-visible, .here-srow:focus-visible, .here-strip button:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.here-q { flex: 1; min-width: 160px; height: 36px; padding: 0 12px; border: 1px solid var(--border-2); border-radius: var(--r-ctl); font: 400 15px var(--font-ui); color: var(--ink); background: var(--surface); }
+.here-chip { height: 32px; padding: 0 12px; border: 1px solid var(--border-2); border-radius: var(--r-ctl); background: var(--surface); font: 400 14px var(--font-ui); color: var(--text-2); cursor: pointer; }
+.here-chip:hover { background: var(--band); }
+.here-results { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--r-ctl); }
+.here-results li + li { border-top: 1px solid var(--border); }
+.here-results button { display: block; width: 100%; padding: 8px 12px; border: 0; background: none; text-align: left; font: 400 14px var(--font-ui); color: var(--ink); cursor: pointer; }
+.here-results button:hover { background: var(--band); }
+.here-results small { color: var(--muted); }
+.here-hint { margin: 0; font-size: 12.5px; color: var(--muted); }
+.here-map { height: 260px; min-width: 0; border: 1px solid var(--border); border-radius: var(--r-card); }
+
+/* ── cards ── */
+.here-strip { display: none; }
+.here-deck { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.here-slide { display: contents; }
+.here-card { display: flex; flex-direction: column; min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: 20px 22px 14px; }
+.here-card.wide { grid-column: 1 / -1; }
+.here-card h2 { margin: 4px 0 10px; font: 700 19px/1.25 var(--font-ui); color: var(--ink); }
+.here-body { flex: 1; }
+.here-num { font: 700 36px/1.1 var(--font-ui); color: var(--ink); }
+.here-num small { margin-left: 4px; font: 400 16px var(--font-ui); color: var(--text-2); }
+.here-num.mid { font-size: 26px; margin-bottom: 10px; }
+.here-line { margin: 6px 0 0; font-size: 15px; color: var(--text-2); }
+.here-line.first { margin-top: 0; }
+.here-line b { color: var(--ink); }
+.here-tag { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 13px; font-weight: 700; color: var(--ink); }
+.here-dot { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .15); }
+.here-dot.small { width: 9px; height: 9px; }
+.here-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-top: 14px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 12px; line-height: 1.5; color: var(--muted); }
+.here-foot a { color: var(--text-2); font-weight: 700; text-decoration: none; white-space: nowrap; }
+.here-foot a:hover { text-decoration: underline; }
+.here-kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 10px 0 0; font-size: 15px; }
+.here-kv:first-child { margin-top: 0; }
+.here-kv > div { display: contents; }
+.here-kv dt { color: var(--muted); }
+.here-kv dd { margin: 0; font-weight: 700; color: var(--ink); }
+.here-kv dd small { font-weight: 400; color: var(--muted); }
+.here-h3 { margin: 0 0 8px; font: 700 14px var(--font-ui); color: var(--ink); }
+.here-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+.here-three div { border: 1px solid var(--border); border-radius: var(--r-card); padding: 10px 12px; }
+.here-three b { display: block; font: 700 22px/1.2 var(--font-ui); color: var(--ink); }
+.here-three span { font-size: 12.5px; color: var(--muted); }
+.here-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.here-table th { padding: 4px 0 4px 8px; border-bottom: 1px solid var(--border); font: 400 12px var(--font-ui); color: var(--muted); text-align: right; }
+.here-table td { padding: 6px 0 6px 8px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; color: var(--text-2); }
+.here-table td b { color: var(--ink); }
+.here-table th:first-child, .here-table td:first-child { padding-left: 0; text-align: left; }
+.here-table tr:last-child td { border-bottom: 0; }
+.here-table .far { color: var(--muted); }
+.here-radar { display: block; width: 100%; border: 1px solid var(--border); border-radius: var(--r-card); }
+.here-cta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+/* warning head and rows */
+.here-warnhead { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; width: 100%; padding: 0; border: 0; background: none; text-align: left; font-family: var(--font-ui); }
+button.here-warnhead { cursor: pointer; }
+.here-warnhead .here-num { font-size: 26px; }
+.here-warnhead .here-line { margin: 0; }
+.here-wrows { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.here-wrow { border: 1px solid var(--border); border-radius: var(--r-card); padding: 10px 12px; font-size: 14px; color: var(--text-2); }
+.here-wrow .t { display: block; font-size: 12px; color: var(--muted); }
+.here-wrow b { display: flex; align-items: center; gap: 6px; margin: 2px 0; color: var(--ink); }
+.here-wrow .d { display: block; }
+
+/* summary: one line per theme; a line opens its card */
+.here-srows { columns: 2; column-gap: 40px; margin-top: 10px; }
+.here-srow { display: flex; justify-content: space-between; gap: 14px; width: 100%; padding: 8px 0; border: 0; border-bottom: 1px solid var(--border); background: none; font: 400 15px var(--font-ui); color: var(--muted); text-align: left; cursor: pointer; break-inside: avoid; }
+.here-srow:hover { background: var(--band); }
+.here-srow b { color: var(--ink); text-align: right; }
+
+@media (max-width: 1023px) {
+  .here-deck { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .here-wrows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 767px) {
+  .here-loc { grid-template-columns: 1fr; gap: 16px; padding: 16px; }
+  .here-loc h1 { font-size: 26px; }
+  .here-map { height: 200px; }
+  /* a place is chosen: one screen, no page scroll; the footer gives way to the cards */
+  body.here-place .app-shell { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; padding-bottom: 0; }
+  body.here-place .obs-header { flex: none; margin-bottom: 0; }
+  body.here-place .obs-footer { display: none; }
+  body.here-place .content-main.here { flex: 1; min-height: 0; width: auto; margin: 0 -24px; padding: 8px 0 0; gap: 0; }
+  body.here-place .here-loc { display: block; flex: none; margin: 0 12px; padding: 10px 12px; }
+  body.here-place .here-pick, body.here-place .here-map, body.here-place .here-loc .here-eyebrow { display: none; }
+  body.here-place .here-loc h1 { margin: 0; font-size: 19px; }
+  body.here-place .here-sub { margin: 2px 0 0; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.here-place .here-change { display: inline-flex; flex: none; height: 30px; padding: 0 10px; font-size: 13px; }
+  .here-strip { display: flex; flex: none; gap: 6px; padding: 8px 12px; overflow-x: auto; scrollbar-width: none; }
+  .here-strip::-webkit-scrollbar, .here-deck::-webkit-scrollbar { display: none; }
+  .here-strip button { flex: none; height: 30px; padding: 0 10px; border: 1px solid var(--border-2); border-radius: var(--r-ctl); background: var(--surface); font: 400 13px var(--font-ui); color: var(--text-2); cursor: pointer; }
+  .here-strip button.on { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 700; }
+  .here-deck { display: flex; flex: 1; min-height: 0; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .here-slide { display: flex; flex-direction: column; flex: 0 0 100%; padding: 0 12px 12px; overflow-y: auto; scroll-snap-align: start; scroll-snap-stop: always; }
+  .here-card { flex: 1 0 auto; padding: 12px 14px 10px; }
+  .here-card h2 { margin: 2px 0 8px; font-size: 17px; }
+  .here-num { font-size: 28px; }
+  .here-num small { font-size: 14px; }
+  .here-num.mid { font-size: 22px; margin-bottom: 8px; }
+  .here-line { margin-top: 4px; font-size: 14px; }
+  .here-kv { gap: 2px 12px; font-size: 14px; }
+  .here-foot { margin-top: 8px; padding-top: 6px; font-size: 11px; line-height: 1.4; }
+  .here-three { gap: 8px; margin-bottom: 8px; }
+  .here-three div { padding: 6px 8px; }
+  .here-three b { font-size: 18px; }
+  .here-three span { font-size: 11.5px; }
+  .here-h3 { margin-bottom: 5px; font-size: 13px; }
+  .here-table { font-size: 13.5px; }
+  .here-table th { padding: 2px 0 2px 6px; }
+  .here-table td { padding: 3px 0 3px 6px; }
+  .here-warnhead { gap: 8px; }
+  .here-warnhead .here-num { font-size: 22px; }
+  .here-warnhead .here-line { font-size: 13px; }
+  .here-wrows { grid-template-columns: 1fr; gap: 0; margin-top: 8px; border-top: 1px solid var(--border); }
+  .here-wrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 3px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; font-size: 12.5px; }
+  .here-wrow > div:first-child { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .here-wrow .t { display: inline; }
+  .here-wrow b { margin: 0; font-size: 14px; }
+  .here-wrow .d { text-align: right; }
+  .here-wrow .d .t { display: none; }
+  .here-srows { columns: 1; margin-top: 6px; }
+  .here-srow { padding: 3px 0; font-size: 13.5px; }
+  .here-radar { height: 150px; object-fit: cover; object-position: 50% 45%; }
+  .here-cta { gap: 6px; margin-top: 8px; }
+  .here-cta .here-btn { height: 32px; padding: 0 10px; font-size: 13px; }
+}
