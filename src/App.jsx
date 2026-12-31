@@ -18,6 +18,7 @@ import Tankers from './pages/live/tankers/Tankers';
 import Weather from './pages/live/weather/Weather';
 import { WEATHER_SECTION } from './pages/live/data';
 import Here from './pages/here/Here';
+import Forecast from './pages/live/forecast/Forecast';
 
 const draftTheme = {
   token: {
@@ -81,6 +82,7 @@ export default function App() {
           <Route path="/live/groundwater" element={<Groundwater />} />
           <Route path="/live/tankers" element={<Tankers />} />
           <Route path="/live/weather" element={<Weather />} />
+          <Route path="/live/forecast" element={<Forecast />} />
           {/* the six weather and air cards' old full views now open their section of /live/weather */}
           {Object.entries(WEATHER_SECTION).map(([id, sec]) => <Route key={id} path={`/live/${id}`} element={<Navigate to={`/live/weather#${sec}`} replace />} />)}
           <Route path="/live/:id" element={<LiveTheme />} />
