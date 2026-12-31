@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams, useLocation } from 'react-router-do
 import useDocumentTitle from '../../../lib/useDocumentTitle';
 import { useLiveJson } from '../data';
 import { squares, ranked } from '../warning';
-import { hiBand, fmtStamp, loadMapLibre, radarPicture } from '../../here/lib';
+import { hiBand, rainBand, fmtStamp, loadMapLibre, radarPicture } from '../../here/lib';
 import '../live.css';
 import './forecast.css';
 
@@ -12,18 +12,22 @@ import './forecast.css';
 
 const VIEWS = {
   temp: { name: 'Temperature', unit: '°C', what: 'Highest temperature', dp: 0, ramp: ['#FCEBD9', '#F7C694', '#EE9550', '#D3612A', '#8F3212'] },
-  rain: { name: 'Rain', unit: 'mm', what: 'Rain in a day', dp: 1, ramp: ['#E4EDF6', '#B7CDE4', '#7FA6CE', '#3F76B0', '#123F70'] },
+  rain: { name: 'Rain', unit: 'mm', what: 'Rain in a day', dp: 1 },
   hi: { name: 'Heat index', unit: '°C', what: 'Highest heat index', dp: 0 },
 };
 const HI_STEPS = [['#A9D5B4', '≤ 35'], ['#F3E08C', '36–45'], ['#F2B46E', '46–55'], ['#D9665B', '> 55']];
+// IMD's classes for rain in 24 hours (the colours of rainBand in ../../here/lib.js); very and extremely heavy share the darkest
+const RAIN_STEPS = [['#F3F4F6', '0'], ['#E4EDF6', '≤ 2.4'], ['#B7CDE4', '≤ 15.5'], ['#7FA6CE', '≤ 64.4'], ['#3F76B0', '≤ 115.5'], ['#123F70', 'more']];
 
-// colour for a value: IMD's bands for the heat index, five equal steps between the lowest and highest square otherwise
+// colour for a value: IMD's bands for the heat index and its classes for rain, so a colour means the same every day;
+// temperature takes five equal steps between the lowest and highest square
 function scale(view, vals) {
-  if (view === 'hi') return { col: (v) => hiBand(v)[2], legend: HI_STEPS, bands: true };
+  if (view === 'hi') return { col: (v) => hiBand(v)[2], legend: HI_STEPS, note: 'IMD’s bands: no warning, be aware, be prepared, take action' };
+  if (view === 'rain') return { col: (v) => rainBand(v)[2], legend: RAIN_STEPS, note: 'IMD’s classes: no rain, very light, light, moderate, heavy, very heavy and above' };
   const { ramp, dp } = VIEWS[view]; const lo = Math.min(...vals); const hi = Math.max(...vals);
   if (hi - lo < 1e-9) return { col: () => ramp[0], legend: [[ramp[0], lo.toFixed(dp)]] };
   const step = (hi - lo) / 5;
-  return { col: (v) => ramp[Math.min(4, Math.floor((v - lo) / step))], legend: ramp.map((c, i) => [c, `${(lo + i * step).toFixed(view === 'rain' ? 1 : dp)}+`]) };
+  return { col: (v) => ramp[Math.min(4, Math.floor((v - lo) / step))], legend: ramp.map((c, i) => [c, `${(lo + i * step).toFixed(dp)}+`]) };
 }
 
 export default function Forecast() {
@@ -86,7 +90,7 @@ export default function Forecast() {
                 <div className="fq-legend">
                   <span>{V.unit}</span>
                   <div className="fq-steps">{sc.legend.map(([c, l]) => <span key={c + l}><i style={{ background: c }} />{l}</span>)}</div>
-                  <span>{sc.bands ? 'IMD’s bands: no warning, be aware, be prepared, take action' : 'five equal steps, light = less'}</span>
+                  <span>{sc.note || 'five equal steps, light = less'}</span>
                 </div>
                 <p className="fq-picked">{picked
                   ? <>Square around <b>{picked.c.name}</b>: {picked.v.toFixed(V.dp)} {V.unit}. <button type="button" onClick={() => open(picked.c)}>Open this place ↗</button></>
