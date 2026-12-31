@@ -6,9 +6,11 @@ import {
   num, titleCase, hiBand, rainBand, aqiBand, LEVEL, LEVEL_COL, km, fmtKm, nearest, fmtDay, fmtTime, fmtStamp,
   loadAll, find, square, forecast, lakeLookup, accessLookup, loadMapLibre, searchPlaces, radarPicture, radarDevCopy,
 } from './lib';
+import LiveSwitch from '../live/LiveSwitch';
+import '../live/live.css';
 import './here.css';
 
-// /here/ — everything the Observatory knows about one spot. The place comes first (a search, a click on the map, or
+// /live/here/ (the "A place" side of Live; /here/ sends people on to it) — everything the Observatory knows about one spot. The place comes first (a search, a click on the map, or
 // the phone's location), then a Summary card and one card per theme. Desktop: a grid. Phone: one card per swipe, with
 // the card names in a row above (Teja, 31 Dec 2026). The place is never sent to us or written into the address.
 
@@ -21,7 +23,7 @@ const DIRS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west'
 const walk = (m) => (m == null ? null : m < 1 ? 'under 1 min' : `${Math.round(m)} min`);
 
 export default function Here() {
-  useDocumentTitle('Here');
+  useDocumentTitle('Live');
   const [D, setD] = useState(null);
   const [place, setPlace] = useState(null);          // { lat, lon, label }
   const [late, setLate] = useState(null);            // { acc, lk } once this place's own lookups are in
@@ -32,7 +34,7 @@ export default function Here() {
   useEffect(() => { loadAll().then(setD); }, []);
   useEffect(() => { document.body.classList.add('is-here'); return () => document.body.classList.remove('is-here', 'here-place'); }, []);
   useEffect(() => { document.body.classList.toggle('here-place', !!place); }, [place]);
-  // a link from another page can open a square or a place: /here/#17.4375,78.4375
+  // a link from another page can open a square or a place: /live/here/#17.4375,78.4375
   useEffect(() => { const m = window.location.hash.match(/^#(-?[\d.]+),(-?[\d.]+)$/); if (m) setPlace({ lat: +m[1], lon: +m[2] }); }, []);
   useEffect(() => {
     setLate(null); setSlide(0);
@@ -57,9 +59,9 @@ export default function Here() {
 
   return (
     <main className="content-main here">
+      <LiveSwitch at="place" />
       <section className="here-loc">
         <div className="here-loc-text">
-          <p className="here-eyebrow">Here</p>
           <div className="here-titlerow">
             <div>
               <h1>{view ? view.title : place ? 'Finding this place…' : 'Choose a place'}</h1>

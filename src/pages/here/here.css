@@ -1,4 +1,4 @@
-/* Here page (/here/). House tokens and type roles (DESIGN-SYSTEM.md §2–§5): white cards with a hairline and 4 px
+/* Here page (/live/here/), the "A place" side of Live. House tokens and type roles (DESIGN-SYSTEM.md §2–§5): white cards with a hairline and 4 px
    corners on the Live page's grey ground, ink and grey for the interface, colour only on the data marks.
    Desktop: the place on top, then a grid of cards. Phone: once a place is chosen the page is one screen — the place,
    a row of card names, and one card per swipe. */
@@ -10,7 +10,7 @@ body.is-here { background: var(--surface-2); }
 
 /* ── the place ── */
 .here-loc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: 22px 24px; }
-.here-loc h1 { margin: 4px 0 0; font: 700 30px/1.2 var(--font-ui); letter-spacing: -.005em; color: var(--ink); }
+.here-loc h1 { margin: 0; font: 700 30px/1.2 var(--font-ui); letter-spacing: -.005em; color: var(--ink); }
 .here-sub { margin: 4px 0 0; font-size: 15px; color: var(--text-2); }
 .here-titlerow { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .here-titlerow > div { min-width: 0; }
@@ -105,7 +105,7 @@ button.here-warnhead { cursor: pointer; }
   body.here-place .obs-footer { display: none; }
   body.here-place .content-main.here { flex: 1; min-height: 0; width: auto; margin: 0 -24px; padding: 8px 0 0; gap: 0; }
   body.here-place .here-loc { display: block; flex: none; margin: 0 12px; padding: 10px 12px; }
-  body.here-place .here-pick, body.here-place .here-map, body.here-place .here-loc .here-eyebrow { display: none; }
+  body.here-place .here-pick, body.here-place .here-map, body.here-place .live-switch { display: none; }   /* the header's Live goes back to the city */
   body.here-place .here-loc h1 { margin: 0; font-size: 19px; }
   body.here-place .here-sub { margin: 2px 0 0; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   body.here-place .here-change { display: inline-flex; flex: none; height: 30px; padding: 0 10px; font-size: 13px; }

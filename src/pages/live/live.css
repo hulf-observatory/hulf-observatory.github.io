@@ -8,6 +8,12 @@ body.is-live { background: var(--surface-2); }                 /* grey ground so
 .live .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .live-note { margin: 0; font-size: 12.5px; color: var(--muted); max-width: var(--measure); }
 
+/* ── City | A place: the house segmented toggle; the track is one step darker because the page ground is --surface-2 ── */
+.live-switch { display: inline-flex; align-self: flex-start; gap: 0; padding: 4px; background: var(--border); border-radius: var(--r-ctl); }
+.live-switch a { display: inline-flex; align-items: center; height: 30px; padding: 0 16px; border: 1px solid transparent; border-radius: var(--r-pill); font: 700 14px/1 var(--font-ui); color: var(--text-2); text-decoration: none; transition: background .12s; }
+.live-switch a.on { background: var(--surface); border-color: var(--border); color: var(--ink); }
+.live-switch a:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+
 /* ── grid: three columns, filled top to bottom ── */
 .live-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin: 0; }
 @media (min-width: 768px) { .live-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

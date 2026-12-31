@@ -73,7 +73,9 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
           <Route path="/disclaimer" element={<Disclaimer />} />
-          <Route path="/here" element={<Here />} />
+          <Route path="/live/here" element={<Here />} />
+          {/* the place view's first address; keeps the #lat,lon of an old link */}
+          <Route path="/here" element={<Navigate to={{ pathname: '/live/here', hash: window.location.hash }} replace />} />
           <Route path="/live" element={<Live />} />
           <Route path="/live/reservoirs" element={<Reservoirs />} />
           <Route path="/live/groundwater" element={<Groundwater />} />
