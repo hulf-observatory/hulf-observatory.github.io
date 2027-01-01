@@ -28,7 +28,7 @@ const EXAMPLES = [['Charminar', 17.3616, 78.4747], ['Gachibowli', 17.4401, 78.34
 // A desktop has no GPS and its guessed location can be kilometres off, so only touch devices get the button.
 const TOUCH = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
 const isPhone = () => window.matchMedia('(max-width: 767px)').matches;
-const GH = () => (isPhone() ? 84 : 130);          // graph height: a phone card has to fit one screen
+const GH = () => 130;                             // graph height, the same on a phone since its cards scroll
 const DIRS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
 const walk = (m) => (m == null ? null : m < 1 ? 'under 1 min' : `${Math.round(m)} min`);
 
@@ -75,8 +75,7 @@ export default function Here() {
   const shown = all.filter((c) => !c.tab || c.tab === tab);
   const show = (id) => {
     const i = shown.findIndex((c) => c.id === id); if (i < 0) return;
-    if (isPhone()) deck.current?.scrollTo({ left: i * deck.current.clientWidth, behavior: 'smooth' });
-    else document.getElementById(`here-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    document.getElementById(`here-${id}`)?.scrollIntoView({ behavior: 'smooth', block: isPhone() ? 'start' : 'center' });
   };
   const go = (id) => {     // a Summary row: its card may be under the other tab
     const c = all.find((x) => x.id === id); if (!c) return;
@@ -84,10 +83,8 @@ export default function Here() {
   };
   useEffect(() => {        // a new tab starts at its first card, or at the card a Summary row asked for
     const id = want.current; want.current = null;
-    if (id) { show(id); return; }
-    setSlide(0); if (deck.current) deck.current.scrollLeft = 0;
+    if (id) show(id);
   }, [tab]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const onScroll = () => { const d = deck.current; if (d && isPhone()) setSlide(Math.round(d.scrollLeft / d.clientWidth)); };
 
   return (
     <main className="content-main here">
@@ -128,9 +125,8 @@ export default function Here() {
       {!picking && view && !view.outside && (
         <>
           <div className="here-level d-only">{all.find((c) => c.id === 'next3')?.groupNote}</div>
-          {/* on a phone the open tab carries the card count, so the tabs stay one short row */}
-          <LiveTabs tab={tab} onTab={setTab} note={`${Math.min(slide, shown.length - 1) + 1}/${shown.length}`} />
-          <div className="here-deck" ref={deck} onScroll={onScroll}>
+          <LiveTabs tab={tab} onTab={setTab} />
+          <div className="here-deck" ref={deck}>
             {shown.map((c) => (
               <Fragment key={c.id}>
                 {c.group === 'About this place' && <div className="here-grp"><h2>{c.group}</h2>{c.groupNote}</div>}
@@ -331,7 +327,7 @@ function build(D, place, late) {
           </ul>
         </>
       )),
-      gfx: nc && <><StationMap height={isPhone() ? 138 : 230} reach={40} names={6} place={place} stations={nc.around} label="IMD nowcast stations around this place, in the colour of their warning, with rings at 10, 20 and 30 km" /><p className="fg-cap">IMD’s nowcast stations around this place.<span className="d-only"> Each warning is for the area around its station.</span></p></>,
+      gfx: nc && <><StationMap height={isPhone() ? 180 : 230} reach={40} names={6} place={place} stations={nc.around} label="IMD nowcast stations around this place, in the colour of their warning, with rings at 10, 20 and 30 km" /><p className="fg-cap">IMD’s nowcast stations around this place.<span className="d-only"> Each warning is for the area around its station.</span></p></>,
       source: nc ? `IMD nowcast, issued ${clock(nc.issued)}, valid up to ${clock(nc.until)}.` : 'IMD nowcast', link: { label: 'City forecast', to: '/live/forecast' } },
 
     { id: 'rainfc', name: 'Rain forecast', title: 'Rain forecast',

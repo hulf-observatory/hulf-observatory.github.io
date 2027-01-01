@@ -12,12 +12,12 @@ export function useLiveTab() {
   return [tab, setTab];
 }
 
-export default function LiveTabs({ tab, onTab, note, children }) {
+export default function LiveTabs({ tab, onTab, children }) {
   return (
     <div className="live-tabs" role="tablist" aria-label="What to show">
       <div className="live-tabs-seg">
         {TABS.map(([id, label, sub]) => (
-          <button type="button" key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => onTab(id)}><b>{label}{note && tab === id && <i className="tab-note m-only" aria-live="polite">{note}</i>}</b><span>{sub}</span></button>
+          <button type="button" key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => onTab(id)}><b>{label}</b><span>{sub}</span></button>
         ))}
       </div>
       {children}

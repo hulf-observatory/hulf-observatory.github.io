@@ -77,11 +77,9 @@ body.is-here { background: var(--surface-2); }
 .here-kv { display: grid; grid-template-columns: auto 1fr; gap: 7px 16px; margin: 10px 0 0; font-size: 16px; }
 .here-kv:first-child { margin-top: 0; }
 /* beside a picture the pairs stack: the name small above its value */
-@media (min-width: 768px) {
-  .here-card.has-gfx .here-kv { display: block; }
-  .here-card.has-gfx .here-kv > div { display: block; margin-top: 6px; }
-  .here-card.has-gfx .here-kv dt { font-size: 12.5px; }
-}
+.here-card.has-gfx .here-kv { display: block; }
+.here-card.has-gfx .here-kv > div { display: block; margin-top: 6px; }
+.here-card.has-gfx .here-kv dt { font-size: 12.5px; }
 .here-kv > div { display: contents; }
 .here-kv dt { color: var(--muted); }
 .here-kv dd { margin: 0; font-weight: 700; color: var(--ink); }
@@ -117,65 +115,30 @@ button.here-warnhead { cursor: pointer; }
   .here-card.two { grid-column: 1 / -1; }
 }
 
+/* A phone: a normal scrolling page with the cards in the standard size and style, one under another, as on the
+   City page (Teja, 1 Jan 2027; before, each card was one screen and they were swiped sideways). */
 @media (max-width: 767px) {
   .here-loc { grid-template-columns: 1fr; gap: 16px; padding: 16px; }
   .here-loc h1 { font-size: 26px; }
   .here-map { height: 200px; }
-  /* a place is chosen: one screen, no page scroll; the footer gives way to the cards */
-  body.here-place .app-shell { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; padding-bottom: 0; }
-  body.here-place .obs-header { flex: none; margin-bottom: 0; }
-  body.here-place .obs-footer { display: none; }
-  body.here-place .content-main.here { flex: 1; min-height: 0; width: auto; margin: 0 -24px; padding: 8px 0 0; gap: 0; }
-  body.here-place .here-loc { display: block; flex: none; margin: 0 12px; padding: 10px 12px; }
-  body.here-place .here-pick, body.here-place .here-map, body.here-place .live-switch, body.here-place .live-switch + .live-src { display: none; }   /* the source line moves into the Summary card */
-  .here-card .live-src { margin-top: 6px; }   /* the header's Live goes back to the city */
-  body.here-place .here-loc h1 { margin: 0; font-size: 19px; }
-  body.here-place .here-sub { margin: 2px 0 0; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* a place is chosen: its name and Change on one short box; the map and the top source line give way */
+  body.here-place .here-loc { display: block; padding: 12px 16px; }
+  body.here-place .here-pick, body.here-place .here-map, body.here-place .live-switch + .live-src { display: none; }   /* the source line is in the Summary card */
+  .here-card .live-src { margin-top: 10px; }
+  body.here-place .here-loc h1 { margin: 0; font-size: 22px; }
+  body.here-place .here-sub { margin: 2px 0 0; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .here .m-only { display: inline; }
   .here .d-only { display: none; }
-  .here-slide.m-only { display: flex; }
+  .here-slide.m-only { display: contents; }
   .here-grp { display: none; }
   .here-acts { max-width: none; gap: 6px; }
-  .here-acts .here-btn { height: 30px; padding: 0 10px; font-size: 13px; }
-  .here-keep { margin-top: 8px; padding: 10px 12px; font-size: 13.5px; }
-  .here-keep p { margin-top: 3px; }
-  .here-keep .here-btn { height: 30px; padding: 0 10px; font-size: 13px; }
-  .here .live-tabs { flex: none; margin: 4px 12px 8px; }
-  .here .live-tabs-seg { padding: 3px; }
-  .here .live-tabs button { padding: 4px 8px; }
-  .here .live-tabs button b { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; font-size: 13.5px; white-space: nowrap; }
-  .here .live-tabs .tab-note { font: 400 12px/1 var(--font-ui); color: var(--muted); }
-  .here-deck::-webkit-scrollbar { display: none; }
-  .here-deck { display: flex; flex: 1; min-height: 0; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-  .here-slide { display: flex; flex-direction: column; flex: 0 0 100%; padding: 0 12px 12px; overflow-y: auto; scroll-snap-align: start; scroll-snap-stop: always; }
-  .here-card, .here-card.has-gfx { display: flex; flex-direction: column; flex: 1 0 auto; gap: 4px; padding: 10px 14px 8px; }
-  .here-main { flex: 0 0 auto; }
-  .here-gfx { min-height: 0; }
-  .here-gfx:has(> .lg) { display: none; }   /* the category bars repeat the tag; a phone card has no room for them */
-  .here-card h3 { margin: 0 0 6px; font-size: 17px; }
+  .here-acts .here-btn { height: 34px; padding: 0 12px; font-size: 14px; }
+  .here-keep { margin-top: 8px; padding: 10px 12px; font-size: 14px; }
+  .here-deck { grid-template-columns: minmax(0, 1fr); }
+  .here-card { padding: 18px 18px; scroll-margin-top: 12px; }
   .here-num { font-size: 30px; }
-  .here-num small { font-size: 14px; }
-  .here-num.mid { font-size: 22px; margin-bottom: 8px; }
-  .here-line { margin-top: 4px; font-size: 14px; }
-  .here-kv { gap: 2px 12px; font-size: 14px; }
-  .here-foot { gap: 6px; margin-top: 8px; font-size: 11.5px; line-height: 1.4; }
-  .here-foot a { height: 32px; padding: 0 12px; font-size: 13px; }
-  .here-three { gap: 8px; margin-bottom: 8px; }
-  .here-three div { padding: 6px 8px; }
-  .here-three b { font-size: 18px; }
-  .here-three span { font-size: 11.5px; }
-  .here-table { font-size: 14px; }
-  .here-table th { padding: 2px 0 2px 6px; }
-  .here-table td { padding: 3px 0 3px 6px; }
-  .here-warnhead { gap: 8px; }
-  .here-warnhead .here-num { font-size: 22px; }
-  .here-warnhead .here-line { font-size: 13px; }
-  .here-srows { columns: 1; margin-top: 6px; }
-  .here-srow { padding: 3px 0; font-size: 13.5px; }
-  .here-radar { height: 96px; }
-  .here-gfx .fg-cap { margin-top: 2px; font-size: 11.5px; }
-  .here-cta { gap: 6px; margin-top: 8px; }
-  .here-cta .here-btn { height: 32px; padding: 0 10px; font-size: 13px; }
+  .here-srows { columns: 1; }
+  .here-radar { height: 120px; }
 }
 
 /* the stations of the Next 3 hours card */
@@ -183,4 +146,3 @@ button.here-warnhead { cursor: pointer; }
 .here-nc li { display: flex; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--border); }
 .here-nc li span { flex: none; color: var(--text-2); }
 .here-nc li b { flex: 1; min-width: 0; color: var(--ink); text-align: right; }
-@media (max-width: 767px) { .here-nc { display: none; } }   /* a phone card has one screen: the map names the stations */
