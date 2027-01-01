@@ -19,12 +19,6 @@ body.is-live { background: var(--surface-2); }                 /* grey ground so
 .live-switch a:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
 
 /* ── the place this device remembers: one line under the tiles ── */
-.live-yours { align-self: flex-start; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 9px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); font-size: 15px; color: var(--text-2); }
-.live-yours b { color: var(--ink); }
-.live-yours .ew-dot { align-self: center; }
-@media (max-width: 767px) { .live-yours { display: block; } .live-yours .ew-dot { display: inline-block; margin-right: 8px; } .live-yours a { margin-left: 10px; } }
-.live-yours a { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; color: var(--ink); white-space: nowrap; text-decoration: underline; text-decoration-color: var(--border-2); text-underline-offset: 3px; }
-.live-yours a:hover { text-decoration-color: var(--ink); }
 
 /* ── group headings (Forecast and warning, Now), with the city's level beside the first ── */
 .live-grp { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; margin: 12px 0 12px; }
@@ -185,7 +179,6 @@ body.is-live { background: var(--surface-2); }                 /* grey ground so
 .radar-scale i { flex: 1 1 40px; min-width: 40px; max-width: 140px; height: 8px; border: 1px solid var(--border-2); border-radius: 2px; }
 /* the radar card: beside Rain, the same size as the others */
 .live-card--radar .live-card-graphic { align-items: flex-end; }
-.gauge-dots { width: 100%; max-height: 190px; align-self: center; }
 
 /* where Live comes from: one small line under the City | Local tiles */
 .live-src { margin: 8px 0 0; max-width: 720px; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
@@ -193,19 +186,6 @@ body.is-live { background: var(--surface-2); }                 /* grey ground so
 .live-src .src-short { display: none; }
 @media (max-width: 767px) { .live-src .src-long { display: none; } .live-src .src-short { display: inline; } }
 
-/* a group folded under one line (Forecast and warning) */
-.live-fold { margin: 0 0 12px; }
-.live-fold > summary { display: flex; align-items: center; gap: 6px 16px; flex-wrap: wrap; padding: 14px 16px; background: #fff; border: 1px solid var(--line, #E5E7EB); border-radius: 4px; cursor: pointer; list-style: none; font-size: 15px; color: var(--text-2); }
-.live-fold > summary::-webkit-details-marker { display: none; }
-.live-fold-head { display: inline-flex; align-items: center; gap: 8px; font-size: 18px; color: var(--ink); white-space: nowrap; }
-.live-fold-line { flex: 1 1 260px; min-width: 0; }
-.live-fold-line b { color: var(--ink); }
-.live-fold-more { font-weight: 700; color: var(--ink); border: 1px solid var(--line, #D1D5DB); border-radius: 4px; padding: 7px 12px; font-size: 13px; white-space: nowrap; }
-.live-fold-more::after { content: ' +'; }
-.live-fold[open] .live-fold-more::after { content: ' −'; }
-.live-fold .less, .live-fold[open] .more { display: none; }
-.live-fold[open] .less { display: inline; }
-.live-fold[open] > summary { margin-bottom: 10px; }
 .live-fold-src { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
 
 /* a nowcast theme: its name with the colour dot beside it */
@@ -230,3 +210,15 @@ body.is-live { background: var(--surface-2); }                 /* grey ground so
 .here-card.bare { background: none; border: 0; padding: 0; }
 .here-top { grid-column: 1 / -1; margin: 0; }
 .nc-local { display: block; padding: 16px 18px; margin: 0 0 12px; max-width: 520px; }
+
+/* phones: Now / Next 3 hours / Next 5 days sit in a bar fixed to the bottom of the screen, in thumb's reach
+   (Teja, 1 Jan 2027); desktop keeps them side by side above the cards */
+@media (max-width: 767px) {
+  .live-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; gap: 0; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border-2); }
+  .live-tabs-seg { max-width: none; padding: 3px; }
+  .live-tabs button { padding: 11px 4px; text-align: center; }
+  .live-tabs button b { font-size: 14.5px; white-space: nowrap; }
+  body:has(.live-tabs) { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
+}
+/* the ring map under a warned theme keeps a card's width on desktop */
+.here-card.bare .nc-map, .here-card.bare .fg-cap { max-width: 520px; }

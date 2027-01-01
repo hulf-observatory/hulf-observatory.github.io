@@ -409,7 +409,7 @@ function build(D, place, late) {
         </>
       )),
       gfx: !noFc && stepTop('rh') && <><BandGraph height={GH()} pts={stepLine('rh')} colour="#3F76B0" fill="#E3ECF5" unit="G%" label="Humidity forecast for the days ahead" /><p className="fg-cap">Humidity at this place, every 3 hours</p></>,
-      link: { label: 'Forecast', to: '/live/forecast' } },
+      link: { label: 'Forecast', to: '/live/forecast#humidity' } },
 
     { id: 'heatfc', name: 'Heat forecast', title: 'Heat index',
       body: () => (noFc || !hiDay ? <p className="here-line">{noFc || 'No heat index in this forecast.'}</p> : (
@@ -441,7 +441,7 @@ function build(D, place, late) {
         </>
       )),
       gfx: !noFc && stepTop('wind') && <><BandGraph height={GH()} pts={stepLine('wind')} colour="#3F76B0" fill="#E3ECF5" unit="Gkm/h" label="Wind forecast for the days ahead" /><p className="fg-cap">Wind at this place, every 3 hours, km/h</p></>,
-      link: { label: 'Forecast', to: '/live/forecast' } },
+      link: { label: 'Forecast', to: '/live/forecast#wind' } },
 
     { id: 'cloudfc', name: 'Cloud', title: 'Cloud',
       body: () => (noFc || !stepTop('cloud') ? <p className="here-line">{noFc || 'Not in this forecast.'}</p> : (
@@ -451,7 +451,7 @@ function build(D, place, late) {
         </>
       )),
       gfx: !noFc && stepTop('cloud') && <><BandGraph height={GH()} pts={stepLine('cloud')} colour="#6B7280" fill="#ECEEF1" unit="G% of the sky" label="Cloud forecast for the days ahead" /><p className="fg-cap">Cloud over this place, every 3 hours</p></>,
-      link: { label: 'Forecast', to: '/live/forecast' } },
+      link: { label: 'Forecast', to: '/live/forecast#cloud' } },
 
     // Now, in the City page's order (Teja, 1 Jan 2027): temperature, humidity, heat index · rain, radar · wind, air · water
     { id: 'temp', name: 'Temperature', title: 'Temperature', group: 'Now', groupNote: <p>The nearest stations to this place</p>,
@@ -499,7 +499,7 @@ function build(D, place, late) {
     { id: 'radar', name: 'Radar', title: 'Radar',
       body: () => null,
       gfx: <RadarLoop radar={D.radar} devCopy={radarDevCopy} />,
-      link: { label: 'Rain', to: '/live/weather#s-rain' } },
+      link: { label: 'Radar', to: '/live/forecast#radar' } },
 
     { id: 'wind', name: 'Wind', title: 'Wind',
       gfx: wind && num(wind.s.from_deg) != null && <WindGrid from={num(wind.s.from_deg)} colour="#185FA5" label="Arrows pointing where the wind is going" />,

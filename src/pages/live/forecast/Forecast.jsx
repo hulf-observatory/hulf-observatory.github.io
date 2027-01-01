@@ -65,6 +65,12 @@ export default function Forecast() {
                 <BandGraph big height={170} pts={hiPts} thresh={36} threshLabel="be aware from 36°" label="Heat index over the days ahead, lowest to highest across the region" />
                 <h3 className="fq-h" id="rain">Rain <span>· mm in a day, the wettest area</span></h3>
                 <DayBars big height={150} days={wettestByDay(cells)} label="Rain in the wettest area on each day ahead" />
+                <h3 className="fq-h" id="humidity">Humidity <span>· %, lowest to highest across the region</span></h3>
+                <BandGraph big height={150} pts={bandOf(cells, 'rh')} colour="#3F76B0" fill="#E3ECF5" unit="%" label="Humidity over the days ahead, lowest to highest across the region" />
+                <h3 className="fq-h" id="wind">Wind <span>· km/h, lowest to highest across the region</span></h3>
+                <BandGraph big height={150} pts={bandOf(cells, 'wind')} colour="#3F76B0" fill="#E3ECF5" unit="" label="Wind speed over the days ahead, lowest to highest across the region" />
+                <h3 className="fq-h" id="cloud">Cloud <span>· % of the sky, lowest to highest across the region</span></h3>
+                <BandGraph big height={150} pts={bandOf(cells, 'cloud')} colour="#6B7280" fill="#ECEEF1" unit="%" label="Cloud cover over the days ahead, lowest to highest across the region" />
               </div>
               <div>
                 <h3 className="fq-h" id="where">Where <span>· only areas with a warning are coloured</span></h3>

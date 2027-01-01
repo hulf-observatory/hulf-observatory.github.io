@@ -85,7 +85,7 @@ export default function EarlyWarning({ children }) {
             graphic={<><BandGraph pts={bandOf(cells, 'temp')} label="Temperature over the days ahead, lowest to highest across the region" /></>}>
             {hot && <>Highest around <b>{hot.c.name}</b>.</>}
           </Card>
-          <Card title="Humidity" value={Math.round(peak('rh').v)} unit="%" to="/live/forecast"
+          <Card title="Humidity" value={Math.round(peak('rh').v)} unit="%" to="/live/forecast#humidity"
             graphic={<><BandGraph pts={bandOf(cells, 'rh')} colour="#3F76B0" fill="#E3ECF5" unit="%" label="Humidity over the days ahead, lowest to highest across the region" /></>}>
             Highest around <b>{peak('rh').c.name}</b>.
           </Card>
@@ -97,11 +97,11 @@ export default function EarlyWarning({ children }) {
             graphic={<><DayBars days={wettestByDay(cells)} label="Rain in the wettest area on each day ahead" /><p className="fg-cap">The wettest area each day, mm</p></>}>
             {wet.v > 0.05 ? <>Highest around <b>{wet.c.name}</b>.</> : 'No rain is forecast anywhere in the region.'}
           </Card>
-          <Card title="Wind" value={Math.round(peak('wind').v)} unit="km/h" to="/live/forecast"
+          <Card title="Wind" value={Math.round(peak('wind').v)} unit="km/h" to="/live/forecast#wind"
             graphic={<><BandGraph pts={bandOf(cells, 'wind')} colour="#3F76B0" fill="#E3ECF5" unit="" label="Wind speed over the days ahead, lowest to highest across the region" /></>}>
             Strongest around <b>{peak('wind').c.name}</b>.
           </Card>
-          <Card title="Cloud" value={Math.round(peak('cloud').v)} unit="% of the sky" to="/live/forecast"
+          <Card title="Cloud" value={Math.round(peak('cloud').v)} unit="% of the sky" to="/live/forecast#cloud"
             graphic={<><BandGraph pts={bandOf(cells, 'cloud')} colour="#6B7280" fill="#ECEEF1" unit="%" label="Cloud cover over the days ahead, lowest to highest across the region" /></>}>
             Most around <b>{peak('cloud').c.name}</b>.
           </Card>

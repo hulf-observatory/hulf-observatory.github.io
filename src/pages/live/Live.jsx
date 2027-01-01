@@ -96,7 +96,7 @@ function GaugeCard() {
 function RadarCard() {
   const { data: radar } = useLiveJson('radar.json');
   return (
-    <Link to="/live/weather#s-rain" className="live-card live-card--radar">
+    <Link to="/live/forecast#radar" className="live-card live-card--radar">
       <div className="live-card-text">
         <h2 className="live-title">Radar</h2>
         <span className="live-open" aria-label="Explore rain">Explore{ARROW}</span>
