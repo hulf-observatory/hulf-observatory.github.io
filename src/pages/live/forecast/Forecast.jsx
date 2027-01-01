@@ -7,7 +7,7 @@ import { squares, bandOf, wettestByDay } from '../warning';
 import { hiBand, rainBand, LEVEL, LEVEL_COL, fmtStamp, loadMapLibre, radarPicture, onDay } from '../../here/lib';
 import { BandGraph, DayBars } from '../ForecastGraphs';
 import { LiveSource } from '../LiveSwitch';
-import { useNowcast, cityNowcast, sayNowcast, clock } from '../nowcast';
+import { useNowcast, cityNowcast, sayNowcast, clock, RadarLoop } from '../nowcast';
 import '../live.css';
 import './forecast.css';
 
@@ -92,9 +92,9 @@ export default function Forecast() {
 
         <h2 className="fq-blk" id="radar">Radar</h2>
         <figure className="lt-fig">
-          <h3 className="lt-fig-title">The Hyderabad radar’s latest picture</h3>
+          <h3 className="lt-fig-title">The radar’s pictures, in motion</h3>
           <p className="lt-fig-sub">Rain intensity at the surface, mm per hour · 150 km around the radar</p>
-          <img className="fq-radar" src={radarPicture} alt="IMD Hyderabad radar: surface rainfall intensity" loading="lazy" />
+          <div className="fq-radar-loop">{radar?.frames?.length ? <RadarLoop radar={radar} /> : <img className="fq-radar" src={radarPicture} alt="IMD Hyderabad radar: surface rainfall intensity" loading="lazy" />}</div>
           <p className="lt-fig-foot">Source: IMD Doppler weather radar, Hyderabad, as IMD publishes it.{radar?.pictures?.sri ? ` Fetched ${fmtStamp(radar.pictures.sri.fetched_at)}.` : ''}</p>
         </figure>
 

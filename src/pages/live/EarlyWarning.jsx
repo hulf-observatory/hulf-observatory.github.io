@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLiveJson } from './data';
 import { squares, ranked, gauges, bandOf, wettestByDay } from './warning';
 import { API, num, hiBand, rainBand, LEVEL, LEVEL_COL, fmtStamp, savedPlace, placeBrief, onDay } from '../here/lib';
-import { useNowcast, cityNowcast, localNowcast, sayNowcast, sayAreas, clock, rainToday, StationMap, KINDS, nowcastKind } from './nowcast';
+import { useNowcast, cityNowcast, localNowcast, sayNowcast, sayAreas, clock, rainToday, StationMap, RadarLoop, KINDS, nowcastKind } from './nowcast';
 import { BandGraph, DayBars } from './ForecastGraphs';
 import LiveTabs, { useLiveTab } from './LiveTabs';
 
@@ -19,6 +19,7 @@ export default function EarlyWarning({ children }) {
   const [tab, setTab] = useLiveTab();
   const { data: grid } = useLiveJson('forecast-grid.json');
   const { data: hi } = useLiveJson('heatindex.json');
+  const { data: radar } = useLiveJson('radar.json');
   const [rain, setRain] = useState(null);
   useEffect(() => { fetch(`${API}/rain/stations.json`).then((r) => (r.ok ? r.json() : null)).then(setRain).catch(() => {}); }, []);
 
@@ -61,6 +62,15 @@ export default function EarlyWarning({ children }) {
               {k.warned.length ? <><b>{k.what.replace(/^./, (ch) => ch.toUpperCase())}</b> around {sayAreas(k.warned)}.</> : `No ${kind} warning.`}
             </Card>
           ))}
+          {/* the radar's moving picture sits with the warnings: where it is raining now and which way it is going */}
+          <Link to="/live/forecast#radar" className="live-card live-card--radar">
+            <div className="live-card-text">
+              <h3 className="live-title">Radar</h3>
+              <p className="live-line">Where it is raining now and how the rain is moving.</p>
+              <span className="live-open" aria-label="Explore the radar">Explore <Arrow /></span>
+            </div>
+            <div className="live-card-graphic"><RadarLoop radar={radar} /></div>
+          </Link>
         </div>
         )}
         </>}
