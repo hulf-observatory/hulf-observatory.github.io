@@ -14,7 +14,7 @@ import LiveTabs, { useLiveTab } from '../live/LiveTabs';
 import { BandGraph, DayBars } from '../live/ForecastGraphs';
 import { CategoryBar, DotDensity, WindGrid, AQI, HEAT_INDEX } from '../live/Graphics';
 import { gauges } from '../live/warning';
-import { localNowcast, sayThemes, sayKinds, themes, clock, gaugeHere, ncColour, StationMap, RadarLoop, KINDS, nowcastKind, gaugePoints } from '../live/nowcast';
+import { localNowcast, sayThemes, sayKinds, themes, clock, gaugeHere, ncColour, StationMap, RadarLoop, KINDS, nowcastKind, gaugePoints, lastNowcastEnd } from '../live/nowcast';
 import '../live/live.css';
 import './here.css';
 
@@ -73,7 +73,7 @@ export default function Here() {
   const copy = () => { navigator.clipboard?.writeText(link()).then(() => setCopied(true)).catch(() => {}); };
 
   // each card belongs to one tab, by its group; the Summary (phones only) opens both
-  const all = useMemo(() => { let t = 'h3'; return (view?.cards || []).map((c) => { if (c.group) t = { 'Next 3 hours': 'h3', 'Next 5 days': 'd5' }[c.group] || 'now'; return { ...c, tab: c.phone ? null : t }; }); }, [view]);
+  const all = useMemo(() => { let t = 'h3'; return (view?.cards || []).map((c) => { if (c.group) t = { 'Next 3 hours': 'h3', 'Next 5 days': 'd5' }[c.group] || 'now'; return { ...c, tab: c.phone ? 'top' : t }; }); }, [view]);
   const shown = all.filter((c) => !c.tab || c.tab === tab);
   const show = (id) => {
     const i = shown.findIndex((c) => c.id === id); if (i < 0) return;
@@ -127,6 +127,8 @@ export default function Here() {
       {!picking && view && !view.outside && (
         <>
           <div className="here-level d-only">{all.find((c) => c.id === 'next3')?.groupNote}</div>
+          {/* phones: the Summary is the way in, once, above the tabs; a row opens its card under the right tab */}
+          {all.filter((c) => c.tab === 'top').map((c) => <article key={c.id} id={`here-${c.id}`} className="here-card here-sum m-only"><div className="here-main"><div className="here-body">{c.body(go)}</div></div></article>)}
           <LiveTabs tab={tab} onTab={setTab} />
           <div className="here-deck" ref={deck}>
             {shown.map((c) => (
@@ -373,7 +375,7 @@ function build(D, place, late) {
       groupNote: <p><Dot c={LEVEL_COL[top]} /><span>Local warning: <b>{LEVEL[top]}</b>. {!nc ? 'No nowcast' : nc.level > 0 ? `${(sayKinds(nc.warned) || 'a warning').replace(/^./, (ch) => ch.toUpperCase())} in the next 3 hours` : 'No warning in the next 3 hours'}; {lv.level > 0 ? `${lv.what.toLowerCase()} forecast on ${onDay(lv.t)}` : 'no warning in the days ahead'}{rows.some((r) => r.when === 'Now' && (r.b?.[3] ?? 0) > 0) ? `; ${reasons.toLowerCase()}` : ''}.</span></p>,
       // as on the City page: the issue time and the legend once, a plain tag for a theme with no warning, and for a
       // warned theme its stations; the ring map only when something is warned
-      body: () => (!nc ? <p className="live-fold-src">IMD has no current nowcast for the stations around here.</p> : (
+      body: () => (!nc ? <p className="live-fold-src">{lastNowcastEnd(D.nc) ? `IMD’s last nowcast ran up to ${clock(lastNowcastEnd(D.nc))}. The next one has not come yet.` : 'IMD has no nowcast for the stations around here.'}</p> : (
         <>
           <p className="live-fold-src">IMD nowcast, issued {clock(nc.issued)}, valid up to {clock(nc.until)}</p>
           <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><Dot c={LEVEL_COL[i]} small />{l}</span>)}</p>

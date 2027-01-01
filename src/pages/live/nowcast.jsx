@@ -58,6 +58,8 @@ export function useNowcast() {
 const live = (s) => s.level != null && s.valid_until && +new Date(s.valid_until) > Date.now();
 const current = (nc) => (nc?.stations || []).map((s) => (live(s) ? s : { ...s, level: null, cats: [], other: null }));
 
+// when IMD's last issue ran to, for the gap before the next one arrives (it issues about every three hours)
+export const lastNowcastEnd = (nc) => (nc?.stations || []).map((s) => s.valid_until).filter(Boolean).sort().pop() || null;
 // the city: the stations on the HMDA map (the box of the gauges), the highest level and who has it
 export function cityNowcast(nc) {
   const st = current(nc).filter((s) => s.lat > 16.9 && s.lat < 17.95 && s.lon > 77.9 && s.lon < 79.1);
