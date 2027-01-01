@@ -3,7 +3,7 @@ import Arrow from '../../../components/ui/Arrow';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import useDocumentTitle from '../../../lib/useDocumentTitle';
 import { useLiveJson } from '../data';
-import { squares, bandOf, wettestByDay } from '../warning';
+import { squares, ranked, bandOf, wettestByDay } from '../warning';
 import { hiBand, rainBand, LEVEL, LEVEL_COL, fmtStamp, loadMapLibre, radarPicture, onDay } from '../../here/lib';
 import { BandGraph, DayBars } from '../ForecastGraphs';
 import { LiveSource } from '../LiveSwitch';
@@ -43,6 +43,20 @@ export default function Forecast() {
     ? `${warned[0].lv.what} is forecast around ${warned.slice(0, 3).map((c) => c.name).join(', ')}${warned.length > 3 ? ` and ${warned.length - 3} more areas` : ''} on ${onDay(warned[0].lv.t)}`
     : `No warning anywhere in the region${days.length > 1 ? ` up to ${last}` : ' in the rest of today'}`;
 
+  // the shortcut rows: the most each theme reaches over the days ahead
+  const top = (key) => Math.max(-Infinity, ...cells.flatMap((c) => c.steps.map((x) => x[key]).filter((v) => v != null)));
+  const r0 = (v, u) => (Number.isFinite(v) ? `up to ${Math.round(v)}${u}` : '–');
+  const wetV = ranked(cells, 'rain')[0]?.v; const hiV = ranked(cells, 'hi')[0]?.v; const hotV = ranked(cells, 'temp')[0]?.v;
+  const jumps = cells.length ? [
+    ['temp', 'Temperature', r0(hotV, ' °C')],
+    ['heat', 'Heat index', hiV != null ? `${r0(hiV, ' °C')}, ${hiBand(hiV)[1].toLowerCase()}` : '–', hiV != null ? hiBand(hiV)[3] : null],
+    ['rain', 'Rain', wetV != null ? (wetV < 0.05 ? 'no rain' : `up to ${wetV.toFixed(1)} mm in a day`) : '–', wetV != null ? rainBand(wetV)[3] : null],
+    ['humidity', 'Humidity', r0(top('rh'), ' %')],
+    ['wind', 'Wind', r0(top('wind'), ' km/h')],
+    ['cloud', 'Cloud', r0(top('cloud'), ' % of the sky')],
+    ['radar', 'Radar', 'rain in the last 2 hours'],
+  ] : [];
+
   return (
     <main className="content-main content-main--lg fq">
       <div className="fq-body">
@@ -57,16 +71,19 @@ export default function Forecast() {
             <h2 className="lt-fig-title">{title}</h2>
             <p className="lt-fig-sub">IMD’s forecast for HMDA, in {cells.length} squares of about 14 km · {days[0].label.toLowerCase()}{days.length > 1 ? ` to ${last}` : ''} · 3-hour steps</p>
             {city && <p className="live-level"><i className="ew-dot" style={{ background: LEVEL_COL[city.level] }} /><span><b>Next 3 hours:</b> {sayNowcast(city).replace(/ in the next 3 hours/, '')}{city.level === 0 ? ' at IMD’s nowcast stations' : ''}. <span className="fg-cap">IMD nowcast, valid up to {clock(city.until)}</span></span></p>}
-            {/* shortcuts to each part below */}
-            <p className="fq-jump">{[['temp', 'Temperature'], ['heat', 'Heat index'], ['rain', 'Rain'], ['humidity', 'Humidity'], ['wind', 'Wind'], ['cloud', 'Cloud'], ['radar', 'Radar']].map(([id, t]) => <button type="button" key={id} onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>{t}</button>)}</p>
+            {/* the legend once, above the shortcuts and the map */}
+            <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><i className="ew-dot small" style={{ background: LEVEL_COL[i] }} />{l}</span>)}</p>
+            {/* shortcuts like the phone Summary (Teja, 1 Jan 2027): a name, the most it reaches, an arrow; each goes to its part below */}
+            <div className="fq-jump">{jumps.map(([id, t, v, lvl]) => (
+              <button type="button" key={id} onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+                {lvl != null && <i className="ew-dot small" style={{ background: LEVEL_COL[lvl] }} />}<span>{t}</span><b>{v}</b><i className="fq-go" aria-hidden="true">›</i>
+              </button>
+            ))}</div>
             <div className="fq-split">
               {/* the map comes first on a phone, and sits at the right on a wide screen */}
               <div className="fq-where">
-                <h3 className="fq-h" id="where">Where <span>· only areas with a warning are coloured</span></h3>
-                <WarnMap warned={warned} G={G} picked={picked} onPick={pick} />
-                <div className="fq-key">
-                  {[1, 2, 3].map((l) => <span key={l}><i style={{ background: LEVEL_COL[l] }} />{LEVEL[l]}</span>)}
-                </div>
+                <h3 className="fq-h" id="where">Where <span>· each square in the colour of its warning</span></h3>
+                <WarnMap cells={cells} G={G} picked={picked} onPick={pick} />
                 {picked ? <Spot p={picked} onOpen={() => open(picked.lat, picked.lon)} />
                   : <p className="fq-picked">Click the map to see the forecast for that spot.</p>}
                 {warned.length > 0 && (
@@ -148,7 +165,7 @@ function Spot({ p, onOpen }) {
 
 // a plain map to pan and zoom: the HMDA outline, and only the squares with a warning, filled in their level's colour
 // with the value written on them. A click anywhere picks that spot.
-function WarnMap({ warned, G, picked, onPick }) {
+function WarnMap({ cells, G, picked, onPick }) {
   const box = useRef(null); const map = useRef(null); const marker = useRef(null); const lib = useRef(null);
   const [ready, setReady] = useState(false);
   const pick = useRef(onPick); pick.current = onPick;
@@ -157,13 +174,14 @@ function WarnMap({ warned, G, picked, onPick }) {
     loadMapLibre().then((maplibregl) => {
       if (gone || !box.current) return;
       lib.current = maplibregl;
-      const m = new maplibregl.Map({ container: box.current, style: 'https://tiles.openfreemap.org/styles/positron', bounds: [[77.95, 16.85], [79.15, 18.0]], fitBoundsOptions: { padding: 8 }, attributionControl: { compact: true } });
+      const m = new maplibregl.Map({ container: box.current, style: 'https://tiles.openfreemap.org/styles/positron', bounds: [[77.95, 16.85], [79.15, 18.0]], fitBoundsOptions: { padding: 8 }, minZoom: 7, maxZoom: 11, maxBounds: [[76.6, 15.9], [80.5, 18.95]],   // stays on the region: a square is 14 km, so closer shows nothing more
+        attributionControl: { compact: true } });
       map.current = m;
       m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
       m.on('load', () => {
         m.addSource('cells', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-        m.addLayer({ id: 'cells', type: 'fill', source: 'cells', paint: { 'fill-color': ['get', 'col'], 'fill-opacity': 0.8 } });
-        m.addLayer({ id: 'cells-line', type: 'line', source: 'cells', paint: { 'line-color': '#111827', 'line-width': 1.5 } });
+        m.addLayer({ id: 'cells', type: 'fill', source: 'cells', paint: { 'fill-color': ['get', 'col'], 'fill-opacity': ['get', 'op'] } });
+        m.addLayer({ id: 'cells-line', type: 'line', source: 'cells', paint: { 'line-color': '#111827', 'line-width': ['get', 'lw'], 'line-opacity': ['get', 'lo'] } });
         m.addSource('hmda', { type: 'geojson', data: `${import.meta.env.BASE_URL}live/hmda.geojson` });
         m.addLayer({ id: 'hmda', type: 'line', source: 'hmda', paint: { 'line-color': '#111827', 'line-width': 1.4 } });
         m.addLayer({ id: 'lab', type: 'symbol', source: 'cells', layout: { 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Regular'], 'text-size': 12, 'text-allow-overlap': true }, paint: { 'text-color': '#111827', 'text-halo-color': '#ffffff', 'text-halo-width': 1.2 } });
@@ -178,12 +196,13 @@ function WarnMap({ warned, G, picked, onPick }) {
     if (!ready) return;
     map.current.getSource('cells').setData({
       type: 'FeatureCollection',
-      features: warned.map((c) => ({
-        type: 'Feature', properties: { col: LEVEL_COL[c.lv.level], label: c.lv.n },
+      // every square in its level's colour: a warned one strong with a dark edge, a quiet one light green
+      features: cells.map((c) => ({
+        type: 'Feature', properties: { col: LEVEL_COL[c.lv.level], label: c.lv.level > 0 ? c.lv.n : '', op: c.lv.level > 0 ? 0.8 : 0.4, lw: c.lv.level > 0 ? 1.5 : 0.5, lo: c.lv.level > 0 ? 1 : 0.25 },
         geometry: { type: 'Polygon', coordinates: [[[c.lon, c.lat], [c.lon + G, c.lat], [c.lon + G, c.lat + G], [c.lon, c.lat + G], [c.lon, c.lat]]] },
       })),
     });
-  }, [warned, G, ready]);
+  }, [cells, G, ready]);
   useEffect(() => {
     marker.current?.remove(); marker.current = null;
     if (picked && map.current && lib.current) marker.current = new lib.current.Marker({ color: '#111827' }).setLngLat([picked.lon, picked.lat]).addTo(map.current);
