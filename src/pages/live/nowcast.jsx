@@ -31,6 +31,15 @@ const strongest = (ss) => {
   const top = Math.max(0, ...ss.map((s) => s.level || 0)); const cats = new Set(ss.filter((s) => (s.level || 0) === top).flatMap((s) => s.cats || []));
   return Object.entries(KIND).map(([kind, ids]) => [kind, [...ids].reverse().find((c) => cats.has(c))]).filter(([, c]) => c);
 };
+export const KINDS = [['rain', 'Rain'], ['thunderstorm', 'Thunderstorm and gusts'], ['lightning', 'Lightning'], ['hail', 'Hail'], ['dust storm', 'Dust storm']];
+// n: cityNowcast() or localNowcast(); its stations: n.stations (city) or n.around (a place)
+export function nowcastKind(n, kind) {
+  const ids = KIND[kind]; const has = (s) => (s.cats || []).some((c) => ids.includes(c));
+  const warned = n.warned.filter(has);
+  const cat = [...ids].reverse().find((c) => warned.some((s) => (s.cats || []).includes(c)));
+  return { warned, level: Math.max(0, ...warned.map((s) => s.level || 0)), what: cat ? SHORT[cat] : null,
+    stations: (n.stations || n.around || []).map((s) => (s.level == null ? s : { ...s, level: has(s) ? s.level : 0 })) };
+}
 export const sayThemes = (ss) => list(strongest(ss).map(([, c]) => SHORT[c]));     // "moderate rain and moderate thunderstorm"
 export const sayKinds = (ss) => list(strongest(ss).map(([kind]) => kind));         // "rain and thunderstorm", for the one-line places
 export const sayAreas = (ss, max = 3) => (ss.length > max ? `${ss.slice(0, max).map((s) => s.station).join(', ')} and ${ss.length - max} more` : list(ss.map((s) => s.station)));

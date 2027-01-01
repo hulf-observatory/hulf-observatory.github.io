@@ -122,7 +122,8 @@ export function forecast(D, cell) {
     if (t <= now) continue;
     const temp = cell.temp_bc?.[i] ?? cell.temp[i]; const rh = cell.rh?.[i];
     if (temp == null) continue;
-    steps.push({ t, temp, rain: cell.rain?.[i] ?? 0, hi: rh != null ? heatIndex(temp, rh) : null });
+    steps.push({ t, temp, rain: cell.rain?.[i] ?? 0, hi: rh != null ? heatIndex(temp, rh) : null, rh: rh ?? null,
+      wind: cell.wind?.[i] != null ? cell.wind[i] * 3.6 : null, cloud: cell.cloud?.[i] ?? null });   // the grid's wind is in m/s
   }
   if (!steps.length) return { stale: true };
   const days = [];
