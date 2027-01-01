@@ -1,13 +1,15 @@
 import { Link } from 'react-router-dom';
 
-// Live is seen two ways (Teja, 31 Dec 2026): the whole city (/live/) or one place (/live/here/).
-// The house segmented toggle, at the top of both pages.
+// Live is seen two ways (Teja, 31 Dec 2026): the whole city (/live/) or one place (/live/here/). It is the first
+// choice on both pages, so it is two tiles with a line each, in the house segmented-toggle look.
 export default function LiveSwitch({ at }) {
-  const seg = (id, to, label) => <Link to={to} className={at === id ? 'on' : ''} aria-current={at === id ? 'page' : undefined}>{label}</Link>;
+  const seg = (id, to, label, sub) => (
+    <Link to={to} className={at === id ? 'on' : ''} aria-current={at === id ? 'page' : undefined}><b>{label}</b><span>{sub}</span></Link>
+  );
   return (
     <nav className="live-switch" aria-label="Live view">
-      {seg('city', '/live', 'City')}
-      {seg('place', '/live/here', 'A place')}
+      {seg('city', '/live', 'City', 'The whole Hyderabad region (HMDA)')}
+      {seg('place', '/live/here', 'A place', 'Your own area: its warning, forecast and readings')}
     </nav>
   );
 }

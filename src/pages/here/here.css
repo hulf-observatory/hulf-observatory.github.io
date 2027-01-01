@@ -5,7 +5,6 @@
 
 body.is-here { background: var(--surface-2); }
 .content-main.here { max-width: 1280px; gap: 16px; }
-.here-eyebrow { margin: 0; font: 900 11px/1.2 var(--font-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .here-empty { margin: 0; padding: 40px 0; text-align: center; color: var(--muted); }
 
 /* ── the place ── */
@@ -14,7 +13,14 @@ body.is-here { background: var(--surface-2); }
 .here-sub { margin: 4px 0 0; font-size: 15px; color: var(--text-2); }
 .here-titlerow { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .here-titlerow > div { min-width: 0; }
-.here-btn.here-change { display: none; }
+.here-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; flex: none; max-width: 60%; }
+.here .m-only { display: none; }
+.here-keep { margin-top: 14px; padding: 14px 16px; background: var(--band); border: 1px solid var(--border); border-radius: var(--r-card); font-size: 15px; color: var(--text-2); }
+.here-keep > b, .here-keep p b { color: var(--ink); }
+.here-keep p { margin: 6px 0 0; }
+.here-keep .here-row { margin-top: 10px; }
+.here-loc-text > .here-hint { margin-top: 12px; }
+.here-back { align-self: flex-start; margin-top: 12px; padding: 0; border: 0; background: none; font: 700 14px var(--font-ui); color: var(--ink); text-decoration: underline; text-decoration-color: var(--border-2); text-underline-offset: 3px; cursor: pointer; }
 .here-pick { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
 .here-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .here-btn { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border: 1px solid var(--border-2); border-radius: var(--r-ctl); background: var(--surface); color: var(--ink); font: 700 14px/1 var(--font-ui); text-decoration: none; cursor: pointer; }
@@ -32,57 +38,73 @@ body.is-here { background: var(--surface-2); }
 .here-hint { margin: 0; font-size: 12.5px; color: var(--muted); }
 .here-map { height: 260px; min-width: 0; border: 1px solid var(--border); border-radius: var(--r-card); }
 
-/* ── cards ── */
-.here-strip { display: none; }
+/* ── cards: the groups and the card look of the City page (live.css .live-grp, .live-card) ── */
+.here-level p { display: flex; align-items: baseline; gap: 8px; margin: 4px 0 0; font-size: 16px; line-height: 1.45; color: var(--text-2); }
+.here-level p b { color: var(--ink); }
+.here-level .here-dot { align-self: center; width: 12px; height: 12px; }
+.here .live-tabs { margin-bottom: 4px; }
 .here-deck { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .here-slide { display: contents; }
-.here-card { display: flex; flex-direction: column; min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: 20px 22px 14px; }
+.here-slide.m-only { display: none; }
+.here-grp { grid-column: 1 / -1; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; margin: 12px 0 -4px; }
+.here-grp h2 { margin: 0; font: 700 24px/1.25 var(--font-ui); color: var(--ink); }
+.here-grp p { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 15px; color: var(--text-2); }
+.here-grp p b { color: var(--ink); }
+.here-grp .here-dot { width: 12px; height: 12px; }
+.here-card { display: flex; flex-direction: column; min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: 22px 24px; }
+.here-card.has-gfx { display: grid; grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); gap: 16px; }
 .here-card.wide { grid-column: 1 / -1; }
-.here-card h2 { margin: 4px 0 10px; font: 700 19px/1.25 var(--font-ui); color: var(--ink); }
+.here-card.two { grid-column: span 2; }
+.here-main { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.here-gfx { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; min-height: 128px; }
+.here-gfx > .lg { flex: 1; }
+.here-card h3 { margin: 0 0 4px; font: 700 19px/1.3 var(--font-ui); color: var(--ink); }
 .here-body { flex: 1; }
-.here-num { font: 700 36px/1.1 var(--font-ui); color: var(--ink); }
-.here-num small { margin-left: 4px; font: 400 16px var(--font-ui); color: var(--text-2); }
-.here-num.mid { font-size: 26px; margin-bottom: 10px; }
-.here-line { margin: 6px 0 0; font-size: 15px; color: var(--text-2); }
+.here-num { font: 700 44px/1.05 var(--font-ui); letter-spacing: -.015em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.here-num small { margin-left: 6px; font: 400 16px var(--font-ui); letter-spacing: 0; color: var(--text-2); }
+.here-num.mid { font-size: 30px; margin: 2px 0 10px; }
+.here-line { margin: 6px 0 0; font-size: 16px; line-height: 1.45; color: var(--text-2); }
 .here-line.first { margin-top: 0; }
 .here-line b { color: var(--ink); }
 .here-tag { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 13px; font-weight: 700; color: var(--ink); }
 .here-dot { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .15); }
 .here-dot.small { width: 9px; height: 9px; }
-.here-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-top: 14px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 12px; line-height: 1.5; color: var(--muted); }
-.here-foot a { color: var(--text-2); font-weight: 700; text-decoration: none; white-space: nowrap; }
-.here-foot a:hover { text-decoration: underline; }
-.here-kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 10px 0 0; font-size: 15px; }
+.here-foot { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 12px; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+/* the house secondary button, as "Explore" on the City cards */
+.here-foot a { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border: 1px solid var(--border-2); border-radius: var(--r-ctl); background: var(--surface); font: 700 14px/1 var(--font-ui); color: var(--ink); text-decoration: none; white-space: nowrap; transition: border-color .2s ease, background .2s ease; }
+.here-foot a:hover { border-color: var(--ink); background: var(--surface-2); }
+.here-foot a:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.here-kv { display: grid; grid-template-columns: auto 1fr; gap: 7px 16px; margin: 10px 0 0; font-size: 16px; }
 .here-kv:first-child { margin-top: 0; }
+/* beside a picture the pairs stack: the name small above its value */
+@media (min-width: 768px) {
+  .here-card.has-gfx .here-kv { display: block; }
+  .here-card.has-gfx .here-kv > div { display: block; margin-top: 6px; }
+  .here-card.has-gfx .here-kv dt { font-size: 12.5px; }
+}
 .here-kv > div { display: contents; }
 .here-kv dt { color: var(--muted); }
 .here-kv dd { margin: 0; font-weight: 700; color: var(--ink); }
 .here-kv dd small { font-weight: 400; color: var(--muted); }
-.here-h3 { margin: 0 0 8px; font: 700 14px var(--font-ui); color: var(--ink); }
 .here-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
 .here-three div { border: 1px solid var(--border); border-radius: var(--r-card); padding: 10px 12px; }
 .here-three b { display: block; font: 700 22px/1.2 var(--font-ui); color: var(--ink); }
 .here-three span { font-size: 12.5px; color: var(--muted); }
-.here-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.here-table { width: 100%; border-collapse: collapse; font-size: 16px; }
 .here-table th { padding: 4px 0 4px 8px; border-bottom: 1px solid var(--border); font: 400 12px var(--font-ui); color: var(--muted); text-align: right; }
-.here-table td { padding: 6px 0 6px 8px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; color: var(--text-2); }
+.here-table td { padding: 7px 0 7px 8px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; color: var(--text-2); }
 .here-table td b { color: var(--ink); }
 .here-table th:first-child, .here-table td:first-child { padding-left: 0; text-align: left; }
 .here-table tr:last-child td { border-bottom: 0; }
 .here-table .far { color: var(--muted); }
-.here-radar { display: block; width: 100%; border: 1px solid var(--border); border-radius: var(--r-card); }
+.here-radar { display: block; width: 100%; height: 150px; object-fit: cover; object-position: 35% 45%; border: 1px solid var(--border); border-radius: var(--r-card); }
 .here-cta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
 /* warning head and rows */
 .here-warnhead { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; width: 100%; padding: 0; border: 0; background: none; text-align: left; font-family: var(--font-ui); }
 button.here-warnhead { cursor: pointer; }
-.here-warnhead .here-num { font-size: 26px; }
+.here-warnhead .here-num { font-size: 26px; letter-spacing: 0; }
 .here-warnhead .here-line { margin: 0; }
-.here-wrows { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
-.here-wrow { border: 1px solid var(--border); border-radius: var(--r-card); padding: 10px 12px; font-size: 14px; color: var(--text-2); }
-.here-wrow .t { display: block; font-size: 12px; color: var(--muted); }
-.here-wrow b { display: flex; align-items: center; gap: 6px; margin: 2px 0; color: var(--ink); }
-.here-wrow .d { display: block; }
 
 /* summary: one line per theme; a line opens its card */
 .here-srows { columns: 2; column-gap: 40px; margin-top: 10px; }
@@ -92,7 +114,7 @@ button.here-warnhead { cursor: pointer; }
 
 @media (max-width: 1023px) {
   .here-deck { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .here-wrows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .here-card.two { grid-column: 1 / -1; }
 }
 
 @media (max-width: 767px) {
@@ -108,42 +130,46 @@ button.here-warnhead { cursor: pointer; }
   body.here-place .here-pick, body.here-place .here-map, body.here-place .live-switch { display: none; }   /* the header's Live goes back to the city */
   body.here-place .here-loc h1 { margin: 0; font-size: 19px; }
   body.here-place .here-sub { margin: 2px 0 0; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  body.here-place .here-change { display: inline-flex; flex: none; height: 30px; padding: 0 10px; font-size: 13px; }
-  .here-strip { display: flex; flex: none; gap: 6px; padding: 8px 12px; overflow-x: auto; scrollbar-width: none; }
-  .here-strip::-webkit-scrollbar, .here-deck::-webkit-scrollbar { display: none; }
-  .here-strip button { flex: none; height: 30px; padding: 0 10px; border: 1px solid var(--border-2); border-radius: var(--r-ctl); background: var(--surface); font: 400 13px var(--font-ui); color: var(--text-2); cursor: pointer; }
-  .here-strip button.on { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 700; }
+  .here .m-only { display: inline; }
+  .here .d-only { display: none; }
+  .here-slide.m-only { display: flex; }
+  .here-grp { display: none; }
+  .here-acts { max-width: none; gap: 6px; }
+  .here-acts .here-btn { height: 30px; padding: 0 10px; font-size: 13px; }
+  .here-keep { margin-top: 8px; padding: 10px 12px; font-size: 13.5px; }
+  .here-keep p { margin-top: 3px; }
+  .here-keep .here-btn { height: 30px; padding: 0 10px; font-size: 13px; }
+  .here .live-tabs { flex: none; margin: 4px 12px 8px; }
+  .here .live-tabs .here-count { display: block; margin: 0 0 9px auto; font-size: 12.5px; color: var(--muted); }
+  .here-deck::-webkit-scrollbar { display: none; }
   .here-deck { display: flex; flex: 1; min-height: 0; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .here-slide { display: flex; flex-direction: column; flex: 0 0 100%; padding: 0 12px 12px; overflow-y: auto; scroll-snap-align: start; scroll-snap-stop: always; }
-  .here-card { flex: 1 0 auto; padding: 12px 14px 10px; }
-  .here-card h2 { margin: 2px 0 8px; font-size: 17px; }
-  .here-num { font-size: 28px; }
+  .here-card, .here-card.has-gfx { display: flex; flex-direction: column; flex: 1 0 auto; gap: 4px; padding: 10px 14px 8px; }
+  .here-main { flex: 0 0 auto; }
+  .here-gfx { min-height: 0; }
+  .here-gfx:has(> .lg) { display: none; }   /* the category bars repeat the tag; a phone card has no room for them */
+  .here-card h3 { margin: 0 0 6px; font-size: 17px; }
+  .here-num { font-size: 30px; }
   .here-num small { font-size: 14px; }
   .here-num.mid { font-size: 22px; margin-bottom: 8px; }
   .here-line { margin-top: 4px; font-size: 14px; }
   .here-kv { gap: 2px 12px; font-size: 14px; }
-  .here-foot { margin-top: 8px; padding-top: 6px; font-size: 11px; line-height: 1.4; }
+  .here-foot { gap: 6px; margin-top: 8px; font-size: 11.5px; line-height: 1.4; }
+  .here-foot a { height: 32px; padding: 0 12px; font-size: 13px; }
   .here-three { gap: 8px; margin-bottom: 8px; }
   .here-three div { padding: 6px 8px; }
   .here-three b { font-size: 18px; }
   .here-three span { font-size: 11.5px; }
-  .here-h3 { margin-bottom: 5px; font-size: 13px; }
-  .here-table { font-size: 13.5px; }
+  .here-table { font-size: 14px; }
   .here-table th { padding: 2px 0 2px 6px; }
   .here-table td { padding: 3px 0 3px 6px; }
   .here-warnhead { gap: 8px; }
   .here-warnhead .here-num { font-size: 22px; }
   .here-warnhead .here-line { font-size: 13px; }
-  .here-wrows { grid-template-columns: 1fr; gap: 0; margin-top: 8px; border-top: 1px solid var(--border); }
-  .here-wrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 3px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; font-size: 12.5px; }
-  .here-wrow > div:first-child { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
-  .here-wrow .t { display: inline; }
-  .here-wrow b { margin: 0; font-size: 14px; }
-  .here-wrow .d { text-align: right; }
-  .here-wrow .d .t { display: none; }
   .here-srows { columns: 1; margin-top: 6px; }
   .here-srow { padding: 3px 0; font-size: 13.5px; }
-  .here-radar { height: 150px; object-fit: cover; object-position: 50% 45%; }
+  .here-radar { height: 96px; }
+  .here-gfx .fg-cap { margin-top: 2px; font-size: 11.5px; }
   .here-cta { gap: 6px; margin-top: 8px; }
   .here-cta .here-btn { height: 32px; padding: 0 10px; font-size: 13px; }
 }

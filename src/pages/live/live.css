@@ -8,36 +8,56 @@ body.is-live { background: var(--surface-2); }                 /* grey ground so
 .live .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .live-note { margin: 0; font-size: 12.5px; color: var(--muted); max-width: var(--measure); }
 
-/* ── City | A place: the house segmented toggle; the track is one step darker because the page ground is --surface-2 ── */
-.live-switch { display: inline-flex; align-self: flex-start; gap: 0; padding: 4px; background: var(--border); border-radius: var(--r-ctl); }
-.live-switch a { display: inline-flex; align-items: center; height: 30px; padding: 0 16px; border: 1px solid transparent; border-radius: var(--r-pill); font: 700 14px/1 var(--font-ui); color: var(--text-2); text-decoration: none; transition: background .12s; }
+/* ── City | A place: the first choice on both pages. The house segmented toggle as two tiles with a line each; the
+   track is one step darker because the page ground is --surface-2 ── */
+.live-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; max-width: 720px; padding: 4px; background: var(--border); border-radius: var(--r-ctl); }
+.live-switch a { display: block; padding: 10px 18px; border: 1px solid transparent; border-radius: var(--r-pill); color: var(--text-2); text-decoration: none; transition: background .12s; }
+.live-switch a b { display: block; font: 700 19px/1.3 var(--font-ui); }
+.live-switch a span { display: block; font-size: 14px; line-height: 1.35; color: var(--muted); }
 .live-switch a.on { background: var(--surface); border-color: var(--border); color: var(--ink); }
+.live-switch a:not(.on):hover { background: rgba(255, 255, 255, .55); }
 .live-switch a:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
 
-/* ── Early warning row (City view): a heading with the city's level, then four house cards ── */
-.ew-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; margin-bottom: 12px; }
-.ew-head h2 { margin: 0; font: 700 24px/1.25 var(--font-ui); color: var(--ink); }
-.ew-head p { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 15px; color: var(--text-2); }
-.ew-head p b { color: var(--ink); }
+/* ── the place this device remembers: one line under the tiles ── */
+.live-yours { align-self: flex-start; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 9px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); font-size: 15px; color: var(--text-2); }
+.live-yours b { color: var(--ink); }
+.live-yours .ew-dot { align-self: center; }
+@media (max-width: 767px) { .live-yours { display: block; } .live-yours .ew-dot { display: inline-block; margin-right: 8px; } .live-yours a { margin-left: 10px; } }
+.live-yours a { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; color: var(--ink); white-space: nowrap; text-decoration: underline; text-decoration-color: var(--border-2); text-underline-offset: 3px; }
+.live-yours a:hover { text-decoration-color: var(--ink); }
+
+/* ── group headings (Forecast and warning, Now), with the city's level beside the first ── */
+.live-grp { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; margin: 12px 0 12px; }
+.live-grp h2 { margin: 0; font: 700 24px/1.25 var(--font-ui); color: var(--ink); }
+.live-grp p { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 15px; color: var(--text-2); }
+.live-grp p b { color: var(--ink); }
+.live-level { display: flex; align-items: baseline; gap: 8px; margin: 4px 0 0; font-size: 16px; line-height: 1.45; color: var(--text-2); }
+.live-level b { color: var(--ink); }
+.live-level .ew-dot { align-self: center; }
+/* the two tabs inside City and A place: plain words on a line, the open one underlined */
+.live-tabs { display: flex; align-items: flex-end; gap: 28px; border-bottom: 1px solid var(--border-2); }
+.live-tabs button { margin: 0 0 -1px; padding: 10px 2px 9px; border: 0; border-bottom: 3px solid transparent; background: none; font: 700 19px/1.3 var(--font-ui); color: var(--text-2); cursor: pointer; }
+.live-tabs button:hover { color: var(--ink); }
+.live-tabs button.on { color: var(--ink); border-bottom-color: var(--ink); }
+.live-tabs button:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+@media (max-width: 767px) { .live-tabs { gap: 20px; } .live-tabs button { padding: 8px 0 7px; font-size: 16px; } .live-level { font-size: 15px; } }
 .ew-dot { display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .15); }
 .ew-dot.small { width: 10px; height: 10px; margin-right: 6px; }
-.ew-cards { display: grid; grid-template-columns: 1fr; gap: 16px; }
-@media (min-width: 768px) { .ew-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1100px) { .ew-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.ew-card { display: flex; flex-direction: column; min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: 22px 24px; }
-.ew-card h3 { margin: 0 0 6px; font: 700 19px/1.3 var(--font-ui); color: var(--ink); }
-.ew-grow { flex: 1; }
-.ew-num { font: 700 44px/1.1 var(--font-ui); color: var(--ink); }
-.ew-num small { margin-left: 6px; font: 400 16px var(--font-ui); color: var(--text-2); }
-.ew-line { margin: 6px 0 0; font-size: 15px; color: var(--text-2); }
-.ew-line b { color: var(--ink); }
-.ew-date { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }
-.ew-thumb { display: block; width: 100%; height: 120px; object-fit: cover; object-position: 50% 45%; border: 1px solid var(--border); border-radius: var(--r-card); }
-.ew-open { align-self: flex-start; display: inline-flex; align-items: center; height: 32px; margin-top: 12px; padding: 0 12px; border: 1px solid var(--border-2); border-radius: var(--r-ctl); font: 700 13.5px/1 var(--font-ui); color: var(--ink); text-decoration: none; }
-.ew-open:hover { border-color: var(--ink); }
-.ew-open:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
-.ew { margin-bottom: 12px; }
-@media (max-width: 767px) { .ew-num { font-size: 36px; } .ew-card { padding: 18px 20px; } }
+/* the three forecast cards are .live-card; their pictures sit at the foot of the right half with a caption */
+.live-card-graphic.ew-gfx { flex-direction: column; justify-content: flex-end; }
+.ew .live-unit { letter-spacing: 0; }
+.ew-thumb { display: block; width: 100%; height: 150px; object-fit: cover; object-position: 35% 45%; border: 1px solid var(--border); border-radius: var(--r-card); }
+.fg { width: 100%; }
+.fg svg { display: block; }
+.fg-axis { font: 400 11px var(--font-ui); fill: var(--muted); }
+.fg-axis.b { font-weight: 700; fill: var(--ink); }
+.fg-cap { margin: 4px 0 0; font-size: 12.5px; line-height: 1.3; color: var(--muted); }
+@media (max-width: 767px) {
+  .live-switch a { padding: 8px 12px; }
+  .live-switch a b { font-size: 17px; }
+  .live-switch a span { font-size: 12.5px; }
+  .live-grp h2 { font-size: 20px; }
+}
 
 /* ── grid: three columns, filled top to bottom ── */
 .live-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin: 0; }

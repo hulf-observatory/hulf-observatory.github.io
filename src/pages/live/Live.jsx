@@ -7,7 +7,8 @@ import LiveSwitch from './LiveSwitch';
 import EarlyWarning from './EarlyWarning';
 import './live.css';
 
-// /live/ — the summary: one card per theme, each opening its full view (/live/<theme>/).
+// /live/ — the summary: one card per theme, each opening its full view (/live/<theme>/). The cards are the Now tab;
+// EarlyWarning draws the two tabs and the Forecast and warning cards, and shows these under Now.
 export default function Live() {
   useDocumentTitle('Live');
   // a light grey page behind the white cards, on this page only (Teja, 25 Oct)
@@ -18,7 +19,7 @@ export default function Live() {
       {/* no visible title (Teja, 25 Oct): the cards start at the top; the heading stays for screen readers */}
       <h1 className="sr-only">Hyderabad live: latest readings across the HMDA region</h1>
       <LiveSwitch at="city" />
-      <EarlyWarning />
+      <EarlyWarning>
       {error && !data && <p className="live-note">The live numbers could not be loaded. Try again in a few minutes.</p>}
       {!data && !error && <p className="live-note">Loading the latest readings…</p>}
       {data && (
@@ -29,6 +30,7 @@ export default function Live() {
           {Object.keys(data.errors || {}).length > 0 && <p className="live-note">Some cards could not be updated this time.</p>}
         </>
       )}
+      </EarlyWarning>
     </main>
   );
 }

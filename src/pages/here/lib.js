@@ -68,8 +68,9 @@ export function nearest(list, lat, lon, ok = () => true) {
 
 // ── time (always India time, whatever the reader's clock) ──────────────────────────────────────────────────────
 const IST = { timeZone: 'Asia/Kolkata' };
-const dayKey = (t) => new Date(t).toLocaleDateString('en-CA', IST);
+export const dayKey = (t) => new Date(t).toLocaleDateString('en-CA', IST);
 export const fmtDay = (t) => new Date(t).toLocaleDateString('en-GB', { ...IST, weekday: 'short', day: 'numeric', month: 'short' });
+export const wkDay = (t) => new Date(t).toLocaleDateString('en-GB', { ...IST, weekday: 'short' });
 export const fmtTime = (t) => new Date(t).toLocaleTimeString('en-GB', { ...IST, hour: '2-digit', minute: '2-digit' });
 export const fmtStamp = (s) => { if (!s) return ''; const d = new Date(s); return Number.isNaN(+d) ? String(s) : d.toLocaleString('en-GB', { ...IST, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
 
@@ -126,12 +127,44 @@ export function forecast(D, cell) {
   const days = [];
   for (const s of steps) { const k = dayKey(s.t); let d = days.find((x) => x.k === k); if (!d) days.push(d = { k, t: s.t, s: [] }); d.s.push(s); }
   const max = (a) => Math.max(...a); const his = (d) => d.s.map((x) => x.hi).filter((v) => v != null);
+  const kept = days.filter((d, i) => i === 0 || d.s.length >= 6);
   return {
     next: steps[0],
-    days: days.filter((d, i) => i === 0 || d.s.length >= 6).map((d) => ({
+    steps: kept.flatMap((d) => d.s),          // the 3-hour steps of the days listed, for the graphs
+    days: kept.map((d) => ({
       t: d.t, max: max(d.s.map((x) => x.temp)), min: Math.min(...d.s.map((x) => x.temp)), rain: d.s.reduce((a, x) => a + x.rain, 0), hi: his(d).length ? max(his(d)) : null,
     })),
   };
+}
+
+// A square's or a place's warning level from its days ahead: the highest of each day's rain class and heat index band,
+// with what raises it and on which day. days: [{ t, rain, hi }]
+export function daysLevel(days) {
+  let best = { level: 0 };
+  for (const d of days || []) {
+    const r = rainBand(d.rain); if (r[3] > best.level) best = { level: r[3], what: r[1], t: d.t, v: `${d.rain.toFixed(0)} mm in a day`, n: d.rain.toFixed(0) };
+    if (d.hi != null) { const h = hiBand(d.hi); if (h[3] > best.level) best = { level: h[3], what: `Heat index ${Math.round(d.hi)} °C`, t: d.t, v: `${Math.round(d.hi)} °C`, n: `${Math.round(d.hi)}°` }; }
+  }
+  return best;
+}
+export const onDay = (t) => (dayKey(t) === dayKey(Date.now()) ? 'the rest of today' : fmtDay(t));
+
+// ── the place this device remembers ─────────────────────────────────────────────────────────────────────────────
+// Kept in this browser only (localStorage), never sent to us: A place opens on it again, and the City page and the
+// phone home page show its warning first.
+const PLACE_KEY = 'obs-place';
+export function savedPlace() {
+  try { const p = JSON.parse(localStorage.getItem(PLACE_KEY)); return p && Number.isFinite(p.lat) && Number.isFinite(p.lon) ? p : null; } catch { return null; }
+}
+export function savePlace(p) {
+  try { localStorage.setItem(PLACE_KEY, JSON.stringify({ lat: +(+p.lat).toFixed(5), lon: +(+p.lon).toFixed(5), label: p.label || null })); } catch { /* private window */ }
+}
+// the remembered place's level and next three hours, from the forecast grid alone
+export function placeBrief(grid, p) {
+  if (!grid || !p) return null;
+  const f = forecast({ grid }, square({ grid }, p.lat, p.lon).cell);
+  if (!f?.days) return null;
+  return { lv: daysLevel(f.days), next: f.next };
 }
 
 // ── lookups that need their own request for each place ─────────────────────────────────────────────────────────

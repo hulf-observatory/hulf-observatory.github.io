@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MAPS_URL, TOOLS_URL, STORIES_URL, CONTRIBUTE_URL } from '../lib/links';
+import { MAPS_URL, TOOLS_URL, STORIES_URL, CONTRIBUTE_URL, LIVE_API } from '../lib/links';
+import { savedPlace, placeBrief, LEVEL, LEVEL_COL } from './here/lib';
 import useDocumentTitle from '../lib/useDocumentTitle';
 
 // the map viewer, the tools and the stories are each their own site; Live is a page of this one
@@ -16,6 +17,25 @@ const ArrowIcon = () => (
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 17 17 7M8 7h9v9" />
   </svg>
 );
+
+// Phones only: one button above the others that takes people to their own place (Teja, 31 Dec 2026). When this phone
+// remembers a place, the button names it and says its warning level, from the forecast grid.
+function PlaceButton() {
+  const [p] = useState(savedPlace);
+  const [grid, setGrid] = useState(null);
+  useEffect(() => {
+    if (!p || !window.matchMedia('(max-width: 767px)').matches) return;
+    fetch(`${LIVE_API}/forecast-grid.json`).then((r) => (r.ok ? r.json() : null)).then(setGrid).catch(() => {});
+  }, [p]);
+  const b = placeBrief(grid, p);
+  return (
+    <Link to="/live/here" className="home-action home-place">
+      {b && <i className="home-place-dot" style={{ background: LEVEL_COL[b.lv.level] }} aria-hidden="true" />}
+      <span>{!p ? 'Warning and forecast for your place' : b ? `${p.label || 'Your place'}: ${LEVEL[b.lv.level]}` : `Your place: ${p.label || 'open'}`}</span>
+      <ArrowIcon />
+    </Link>
+  );
+}
 
 export default function Home() {
   useDocumentTitle();
@@ -40,6 +60,7 @@ export default function Home() {
     <main className="home-main">
       {hint && <p className="home-hint">Dive deeper — explore the city's layers, tools and stories</p>}
       <div className={`home-actions${hint ? ' is-hint' : ''}`}>
+        <PlaceButton />
         <Link to="/live" className="home-action home-action--live"><i className="obs-live-dot" aria-hidden="true" />Live<ArrowIcon /></Link>
         {ACTIONS.map(({ label, href }) => (
           <a key={label} href={href} rel="noopener" className="home-action">

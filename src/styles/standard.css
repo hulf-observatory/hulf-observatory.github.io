@@ -161,3 +161,12 @@ body { background: var(--canvas); font-size: 16px; line-height: 1.6; }
 .obs-header .obs-live-bar + .obs-burger { margin-left: -4px; }
 @media (min-width: 1024px) { .obs-live-bar { display: none; } }
 .home-action--live .obs-live-dot { margin-right: -4px; }
+/* phones: the button to your own place, above the others, filled so it reads first */
+.home-action.home-place { display: none; }
+@media (max-width: 767px) {
+  .home-action.home-place { display: inline-flex; grid-column: 1 / -1; background: var(--ink); color: #fff; }
+  .home-action.home-place span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .home-place ~ .home-action:last-child { grid-column: 1 / -1; }     /* Contribute keeps its full row */
+  .home-place-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(255,255,255,.6); margin-right: -4px; }
+  .home-hint { bottom: 200px; }
+}

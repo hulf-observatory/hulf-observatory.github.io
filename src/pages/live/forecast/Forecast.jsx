@@ -1,116 +1,86 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import useDocumentTitle from '../../../lib/useDocumentTitle';
 import { useLiveJson } from '../data';
-import { squares, ranked } from '../warning';
-import { hiBand, rainBand, fmtStamp, loadMapLibre, radarPicture } from '../../here/lib';
+import { squares, bandOf, wettestByDay } from '../warning';
+import { hiBand, rainBand, LEVEL, LEVEL_COL, fmtStamp, loadMapLibre, radarPicture, onDay } from '../../here/lib';
+import { BandGraph, DayBars } from '../ForecastGraphs';
 import '../live.css';
 import './forecast.css';
 
-// /live/forecast/ — the city side of the forecast: IMD Mausamgram's 56 squares over HMDA, which square has how much
-// and where the most is. Opened from the Early warning cards on /live/. A square opens its spot in the place view.
-
-const VIEWS = {
-  temp: { name: 'Temperature', unit: '°C', what: 'Highest temperature', dp: 0, ramp: ['#FCEBD9', '#F7C694', '#EE9550', '#D3612A', '#8F3212'] },
-  rain: { name: 'Rain', unit: 'mm', what: 'Rain in a day', dp: 1 },
-  hi: { name: 'Heat index', unit: '°C', what: 'Highest heat index', dp: 0 },
-};
-const HI_STEPS = [['#A9D5B4', '≤ 35'], ['#F3E08C', '36–45'], ['#F2B46E', '46–55'], ['#D9665B', '> 55']];
-// IMD's classes for rain in 24 hours (the colours of rainBand in ../../here/lib.js); very and extremely heavy share the darkest
-const RAIN_STEPS = [['#F3F4F6', '0'], ['#E4EDF6', '≤ 2.4'], ['#B7CDE4', '≤ 15.5'], ['#7FA6CE', '≤ 64.4'], ['#3F76B0', '≤ 115.5'], ['#123F70', 'more']];
-
-// colour for a value: IMD's bands for the heat index and its classes for rain, so a colour means the same every day;
-// temperature takes five equal steps between the lowest and highest square
-function scale(view, vals) {
-  if (view === 'hi') return { col: (v) => hiBand(v)[2], legend: HI_STEPS, note: 'IMD’s bands: no warning, be aware, be prepared, take action' };
-  if (view === 'rain') return { col: (v) => rainBand(v)[2], legend: RAIN_STEPS, note: 'IMD’s classes: no rain, very light, light, moderate, heavy, very heavy and above' };
-  const { ramp, dp } = VIEWS[view]; const lo = Math.min(...vals); const hi = Math.max(...vals);
-  if (hi - lo < 1e-9) return { col: () => ramp[0], legend: [[ramp[0], lo.toFixed(dp)]] };
-  const step = (hi - lo) / 5;
-  return { col: (v) => ramp[Math.min(4, Math.floor((v - lo) / step))], legend: ramp.map((c, i) => [c, `${(lo + i * step).toFixed(dp)}+`]) };
-}
+// /live/forecast/ — the bigger view behind the Forecast and warning cards on /live/ (Teja, 31 Dec 2026): the days
+// ahead as graphs over IMD Mausamgram's 56 squares, and a plain map that shows only the squares with a warning.
+// A click on the map gives that spot's forecast and opens it in the place view.
 
 export default function Forecast() {
-  useDocumentTitle('Forecast by square · Live');
+  useDocumentTitle('Forecast and warning · Live');
   const { data: grid, error } = useLiveJson('forecast-grid.json');
   const { data: radar } = useLiveJson('radar.json');
-  const [params, setParams] = useSearchParams();
-  const view = VIEWS[params.get('view')] ? params.get('view') : 'temp';
-  const [when, setWhen] = useState('all');
-  const [showAll, setShowAll] = useState(false);
-  const [picked, setPicked] = useState(null);
+  const [picked, setPicked] = useState(null);          // { lat, lon, c } — c is the square there, if any
   const navigate = useNavigate();
   const { hash } = useLocation();
 
   const cells = useMemo(() => squares(grid), [grid]);
   const G = grid?.cell_deg || 0.125;
   const days = cells[0]?.days || [];
-  const rows = useMemo(() => ranked(cells, view, when), [cells, view, when]);
-  const sc = useMemo(() => (rows.length ? scale(view, rows.map((r) => r.v)) : null), [rows, view]);
-  const V = VIEWS[view]; const top = rows[0];
-  const dry = view === 'rain' && top && top.v < 0.05;
-  const open = (c) => navigate(`/live/here#${(c.lat + G / 2).toFixed(4)},${(c.lon + G / 2).toFixed(4)}`);
+  const warned = useMemo(() => cells.filter((c) => c.lv.level > 0).sort((a, b) => b.lv.level - a.lv.level), [cells]);
+  const tPts = useMemo(() => bandOf(cells, 'temp'), [cells]);
+  const hiPts = useMemo(() => bandOf(cells, 'hi'), [cells]);
+  const open = (lat, lon) => navigate(`/live/here#${lat.toFixed(4)},${lon.toFixed(4)}`);
+  const pick = (lat, lon) => {
+    const a = Math.floor(lat / G) * G; const o = Math.floor(lon / G) * G;
+    setPicked({ lat, lon, c: cells.find((c) => Math.abs(c.lat - a) < 1e-6 && Math.abs(c.lon - o) < 1e-6) || null });
+  };
 
-  useEffect(() => { if (hash && rows.length) document.getElementById(hash.slice(1))?.scrollIntoView(); }, [hash, rows.length > 0]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (hash && cells.length) document.getElementById(hash.slice(1))?.scrollIntoView(); }, [hash, cells.length > 0]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const day = days.find((d) => d.key === when);
-  const whenTxt = when === 'all' || !day ? 'in the days ahead' : day.label === 'Rest of today' ? 'in the rest of today' : `on ${day.label}`;
-  const title = !top ? '' : dry ? `No rain is forecast in any square ${whenTxt}`
-    : view === 'temp' ? `The hottest square ${whenTxt} is around ${top.c.name}, ${top.v.toFixed(0)} °C`
-      : view === 'rain' ? `The wettest square ${whenTxt} is around ${top.c.name}, ${top.v.toFixed(1)} mm in a day`
-        : `The heat index is highest around ${top.c.name} ${whenTxt}, ${Math.round(top.v)} °C`;
-  const max = Math.max(...rows.map((r) => r.v), 1e-9);
+  const last = days.length ? days[days.length - 1].label : '';
+  const title = !cells.length ? '' : warned.length
+    ? `${warned[0].lv.what} is forecast around ${warned.slice(0, 3).map((c) => c.name).join(', ')}${warned.length > 3 ? ` and ${warned.length - 3} more areas` : ''} on ${onDay(warned[0].lv.t)}`
+    : `No warning anywhere in the region${days.length > 1 ? ` up to ${last}` : ' in the rest of today'}`;
 
   return (
     <main className="content-main content-main--lg fq">
       <div className="fq-body">
         <div className="page-intro lt-intro">
           <span className="eyebrow-live"><Link to="/live">Live</Link> · HMDA</span>
-          <h1>Forecast by square</h1>
+          <h1>Forecast and warning</h1>
         </div>
         {!cells.length && <p className="live-note">{error ? 'The forecast could not be loaded. Try again in a few minutes.' : grid ? 'The latest forecast run has ended. A new one is posted each day around noon.' : 'Loading…'}</p>}
-        {cells.length > 0 && sc && (
+        {cells.length > 0 && (
           <figure className="lt-fig" id="grid">
             <h2 className="lt-fig-title">{title}</h2>
-            <p className="lt-fig-sub">{V.what}, {V.unit} · the {cells.length} forecast squares over HMDA · {when === 'all' || !day ? `${days[0].label.toLowerCase()} to ${days[days.length - 1].label}` : day.label}</p>
-            <div className="fq-ctl">
-              <div className="fq-row"><span className="fq-lab">View</span>
-                <div className="fq-tabs">{Object.entries(VIEWS).map(([k, v]) => <button type="button" key={k} className={k === view ? 'on' : ''} onClick={() => { setPicked(null); setParams({ view: k }, { replace: true }); }}>{v.name}</button>)}</div>
-              </div>
-              <div className="fq-row"><span className="fq-lab">When</span>
-                <div className="fq-tabs">
-                  <button type="button" className={when === 'all' ? 'on' : ''} onClick={() => setWhen('all')}>Days ahead</button>
-                  {days.map((d) => <button type="button" key={d.key} className={when === d.key ? 'on' : ''} onClick={() => setWhen(d.key)}>{d.label}</button>)}
-                </div>
-              </div>
-            </div>
+            <p className="lt-fig-sub">IMD’s forecast for HMDA, in {cells.length} squares of about 14 km · {days[0].label.toLowerCase()}{days.length > 1 ? ` to ${last}` : ''} · 3-hour steps</p>
             <div className="fq-split">
               <div>
-                <SquareMap rows={rows} col={sc.col} dp={V.dp} G={G} outlineTop={!dry} onPick={setPicked} />
-                <div className="fq-legend">
-                  <span>{V.unit}</span>
-                  <div className="fq-steps">{sc.legend.map(([c, l]) => <span key={c + l}><i style={{ background: c }} />{l}</span>)}</div>
-                  <span>{sc.note || 'five equal steps, light = less'}</span>
-                </div>
-                <p className="fq-picked">{picked
-                  ? <>Square around <b>{picked.c.name}</b>: {picked.v.toFixed(V.dp)} {V.unit}. <button type="button" onClick={() => open(picked.c)}>Open this place ↗</button></>
-                  : 'Click a square to see its value, then open it as a place.'}</p>
+                <h3 className="fq-h" id="temp">Temperature <span>· °C, lowest to highest across the region</span></h3>
+                <BandGraph big height={170} pts={tPts} label="Temperature over the days ahead, lowest to highest across the region" />
+                <h3 className="fq-h" id="heat">Heat index <span>· °C, lowest to highest across the region</span></h3>
+                <BandGraph big height={170} pts={hiPts} thresh={36} threshLabel="be aware from 36°" label="Heat index over the days ahead, lowest to highest across the region" />
+                <h3 className="fq-h" id="rain">Rain <span>· mm in a day, the wettest area</span></h3>
+                <DayBars big height={150} days={wettestByDay(cells)} label="Rain in the wettest area on each day ahead" />
               </div>
               <div>
-                <ol className="fq-list">
-                  {(showAll ? rows : rows.slice(0, 10)).map((r, i) => (
-                    <li key={`${r.c.lat},${r.c.lon}`}>
-                      <button type="button" onClick={() => open(r.c)} title="Open this place">
-                        <span className="k">{i + 1}</span><span className="n">{r.c.name} <span className="k">{r.c.district}</span></span><span className="v">{r.v.toFixed(V.dp)} {V.unit}</span>
-                        <span className="bar"><i style={{ width: `${Math.max(0, (r.v / max) * 100)}%`, background: sc.col(r.v) }} /></span>
-                      </button>
-                    </li>
-                  ))}
-                </ol>
-                {rows.length > 10 && <button type="button" className="fq-more" onClick={() => setShowAll(!showAll)}>{showAll ? 'Show the top 10' : `Show all ${rows.length} squares`}</button>}
+                <h3 className="fq-h" id="where">Where <span>· only areas with a warning are coloured</span></h3>
+                <WarnMap warned={warned} G={G} picked={picked} onPick={pick} />
+                <div className="fq-key">
+                  {[1, 2, 3].map((l) => <span key={l}><i style={{ background: LEVEL_COL[l] }} />{LEVEL[l]}</span>)}
+                </div>
+                {picked ? <Spot p={picked} onOpen={() => open(picked.lat, picked.lon)} />
+                  : <p className="fq-picked">Click the map to see the forecast for that spot.</p>}
+                {warned.length > 0 && (
+                  <ul className="fq-wlist">
+                    {warned.map((c) => (
+                      <li key={`${c.lat},${c.lon}`}>
+                        <span><button type="button" onClick={() => open(c.lat + G / 2, c.lon + G / 2)}>{c.name}</button> · {onDay(c.lv.t)}</span>
+                        <span>{c.lv.what}{c.lv.what.startsWith('Heat') ? '' : `, ${c.lv.v}`}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             </div>
-            <p className="lt-fig-foot">Source: IMD Mausamgram, run of {fmtStamp(grid.run_time)}, 3-hourly steps; temperature is its bias-corrected series. Hyderabad Urban Observatory.</p>
+            <p className="lt-fig-foot">Source: IMD Mausamgram, run of {fmtStamp(grid.run_time)}, 3-hourly steps; temperature is its bias-corrected series. Heat index is our sum from the forecast temperature and humidity. Levels: IMD’s rain classes and heat index bands; not an official warning. Hyderabad Urban Observatory.</p>
           </figure>
         )}
 
@@ -130,7 +100,8 @@ export default function Forecast() {
             the circle or mandal at its centre.</p>
           <p>A day&apos;s temperature is the highest of its steps and its rain is the sum of its steps. A day is listed when at
             least six of its eight steps are still ahead; today is the rest of today. The heat index is our sum from the
-            forecast temperature and humidity, by the US National Weather Service formula, shown in IMD&apos;s bands.</p>
+            forecast temperature and humidity, by the US National Weather Service formula, shown in IMD&apos;s bands. A square
+            has a warning when a day&apos;s rain is in IMD&apos;s heavy class or above, or its heat index is 36 °C or more.</p>
           <p>Rain and heat as measured now, station by station, are on the <Link to="/live/weather#s-rain">Weather and air</Link> page.</p>
         </details>
       </div>
@@ -138,46 +109,69 @@ export default function Forecast() {
   );
 }
 
-// the squares on a map: filled by value, the value written on each, the highest outlined
-function SquareMap({ rows, col, dp, G, outlineTop, onPick }) {
-  const box = useRef(null); const map = useRef(null);
+// the forecast for the spot clicked: its square's days, and a way into the place view
+function Spot({ p, onOpen }) {
+  if (!p.c) return <p className="fq-picked">That spot is outside the forecast area. <button type="button" onClick={onOpen}>Open this place ↗</button></p>;
+  const { c } = p;
+  return (
+    <div className="fq-spot">
+      <p className="fq-picked"><i className="ew-dot small" style={{ background: LEVEL_COL[c.lv.level] }} /><b>{LEVEL[c.lv.level]}</b> around <b>{c.name}</b>, {c.district}</p>
+      <table className="fq-days">
+        <thead><tr><th>Day</th><th>Max</th><th>Rain</th><th>Heat index</th></tr></thead>
+        <tbody>
+          {c.days.map((d) => (
+            <tr key={d.t}><td>{d.label}</td><td>{d.temp.toFixed(0)}°</td>
+              <td>{d.rain.toFixed(1)} mm{rainBand(d.rain)[3] > 0 && <i className="ew-dot small" style={{ background: LEVEL_COL[rainBand(d.rain)[3]], marginLeft: 6 }} />}</td>
+              <td>{d.hi != null ? <>{Math.round(d.hi)}°<i className="ew-dot small" style={{ background: hiBand(d.hi)[2], marginLeft: 6 }} /></> : '–'}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <button type="button" className="fq-more" onClick={onOpen}>Open this place ↗</button>
+    </div>
+  );
+}
+
+// a plain map to pan and zoom: the HMDA outline, and only the squares with a warning, filled in their level's colour
+// with the value written on them. A click anywhere picks that spot.
+function WarnMap({ warned, G, picked, onPick }) {
+  const box = useRef(null); const map = useRef(null); const marker = useRef(null); const lib = useRef(null);
   const [ready, setReady] = useState(false);
   const pick = useRef(onPick); pick.current = onPick;
-  const byKey = useRef({});
   useEffect(() => {
     let gone = false;
     loadMapLibre().then((maplibregl) => {
       if (gone || !box.current) return;
+      lib.current = maplibregl;
       const m = new maplibregl.Map({ container: box.current, style: 'https://tiles.openfreemap.org/styles/positron', bounds: [[77.95, 16.85], [79.15, 18.0]], fitBoundsOptions: { padding: 8 }, attributionControl: { compact: true } });
       map.current = m;
+      m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
       m.on('load', () => {
-        const base = import.meta.env.BASE_URL;
         m.addSource('cells', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-        m.addLayer({ id: 'cells', type: 'fill', source: 'cells', paint: { 'fill-color': ['get', 'col'], 'fill-opacity': 0.78, 'fill-outline-color': '#ffffff' } });
-        m.addSource('hmda', { type: 'geojson', data: `${base}live/hmda.geojson` });
+        m.addLayer({ id: 'cells', type: 'fill', source: 'cells', paint: { 'fill-color': ['get', 'col'], 'fill-opacity': 0.8 } });
+        m.addLayer({ id: 'cells-line', type: 'line', source: 'cells', paint: { 'line-color': '#111827', 'line-width': 1.5 } });
+        m.addSource('hmda', { type: 'geojson', data: `${import.meta.env.BASE_URL}live/hmda.geojson` });
         m.addLayer({ id: 'hmda', type: 'line', source: 'hmda', paint: { 'line-color': '#111827', 'line-width': 1.4 } });
-        m.addSource('corp', { type: 'geojson', data: `${base}live/corporations_2026.geojson` });
-        m.addLayer({ id: 'corp', type: 'line', source: 'corp', paint: { 'line-color': '#374151', 'line-width': 0.8 } });
-        m.addLayer({ id: 'top', type: 'line', source: 'cells', filter: ['==', ['get', 'top'], 1], paint: { 'line-color': '#111827', 'line-width': 3 } });
-        m.addLayer({ id: 'lab', type: 'symbol', source: 'cells', layout: { 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-allow-overlap': true }, paint: { 'text-color': '#111827', 'text-halo-color': '#ffffff', 'text-halo-width': 1.2 } });
-        m.on('click', 'cells', (e) => { const r = byKey.current[e.features[0].properties.key]; if (r) pick.current(r); });
-        m.on('mouseenter', 'cells', () => { m.getCanvas().style.cursor = 'pointer'; });
-        m.on('mouseleave', 'cells', () => { m.getCanvas().style.cursor = ''; });
+        m.addLayer({ id: 'lab', type: 'symbol', source: 'cells', layout: { 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Regular'], 'text-size': 12, 'text-allow-overlap': true }, paint: { 'text-color': '#111827', 'text-halo-color': '#ffffff', 'text-halo-width': 1.2 } });
         setReady(true);
       });
+      m.on('click', (e) => pick.current(e.lngLat.lat, e.lngLat.lng));
+      m.getCanvas().style.cursor = 'pointer';
     }).catch(() => {});
     return () => { gone = true; map.current?.remove(); map.current = null; };
   }, []);
   useEffect(() => {
     if (!ready) return;
-    byKey.current = Object.fromEntries(rows.map((r) => [`${r.c.lat},${r.c.lon}`, r]));
     map.current.getSource('cells').setData({
       type: 'FeatureCollection',
-      features: rows.map((r, i) => ({
-        type: 'Feature', properties: { key: `${r.c.lat},${r.c.lon}`, col: col(r.v), label: r.v.toFixed(dp), top: i === 0 && outlineTop ? 1 : 0 },
-        geometry: { type: 'Polygon', coordinates: [[[r.c.lon, r.c.lat], [r.c.lon + G, r.c.lat], [r.c.lon + G, r.c.lat + G], [r.c.lon, r.c.lat + G], [r.c.lon, r.c.lat]]] },
+      features: warned.map((c) => ({
+        type: 'Feature', properties: { col: LEVEL_COL[c.lv.level], label: c.lv.n },
+        geometry: { type: 'Polygon', coordinates: [[[c.lon, c.lat], [c.lon + G, c.lat], [c.lon + G, c.lat + G], [c.lon, c.lat + G], [c.lon, c.lat]]] },
       })),
     });
-  }, [rows, col, dp, G, outlineTop, ready]);
+  }, [warned, G, ready]);
+  useEffect(() => {
+    marker.current?.remove(); marker.current = null;
+    if (picked && map.current && lib.current) marker.current = new lib.current.Marker({ color: '#111827' }).setLngLat([picked.lon, picked.lat]).addTo(map.current);
+  }, [picked]);
   return <div className="fq-map" ref={box} />;
 }
