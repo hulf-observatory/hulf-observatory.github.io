@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveJson } from './data';
-import { squares, ranked, gauges, bandOf, wettestByDay } from './warning';
+import { hmdaSquares, ranked, gauges, bandOf, wettestByDay } from './warning';
 import { API, num, hiBand, rainBand, LEVEL, LEVEL_COL, fmtStamp, savedPlace, placeBrief, onDay } from '../here/lib';
 import { useNowcast, cityNowcast, localNowcast, sayNowcast, clock, rainToday, StationMap, KINDS, nowcastKind, lastNowcastEnd } from './nowcast';
 import { BandGraph, DayBars } from './ForecastGraphs';
@@ -25,7 +25,7 @@ export default function EarlyWarning({ children }) {
   const [rain, setRain] = useState(null);
   useEffect(() => { fetch(`${API}/rain/stations.json`).then((r) => (r.ok ? r.json() : null)).then(setRain).catch(() => {}); }, []);
 
-  const cells = squares(grid);
+  const cells = hmdaSquares(grid);
   const nc = useNowcast(); const city = cityNowcast(nc);
   if (!cells.length) return children;   // no forecast: the group is left out, the cards below stand as before
   const wet = ranked(cells, 'rain')[0]; const hiTop = ranked(cells, 'hi')[0]; const hot = ranked(cells, 'temp')[0];

@@ -4,12 +4,15 @@ import { forecast, hiBand, rainBand, num, fmtDay, daysLevel } from '../here/lib'
 
 // every forecast square with its days ahead: [{ t, label, temp (highest), rain (total), hi (highest) }], its 3-hour
 // steps (for the graphs) and its warning level (lv)
+// A square marked outside is beyond HMDA: only the Forecast page's map draws it (Teja, 1 Jan 2027); hmdaSquares
+// leaves those out, for every card, graph and line that speaks of the region.
+export const hmdaSquares = (grid) => squares(grid).filter((c) => !c.outside);
 export function squares(grid) {
   if (!grid?.cells) return [];
   return grid.cells.map((c) => {
     const f = forecast({ grid }, c);
     const days = (f?.days || []).map((d, i) => ({ t: d.t, key: fmtDay(d.t), label: i === 0 ? 'Rest of today' : fmtDay(d.t), temp: d.max, rain: d.rain, hi: d.hi }));
-    return { lat: c.lat, lon: c.lon, name: c.name, district: c.district, days, steps: f?.steps || [], lv: daysLevel(days) };
+    return { lat: c.lat, lon: c.lon, name: c.name, district: c.district, outside: !!c.outside, days, steps: f?.steps || [], lv: daysLevel(days) };
   }).filter((c) => c.days.length);
 }
 

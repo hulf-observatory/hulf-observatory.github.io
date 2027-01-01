@@ -24,7 +24,8 @@ export default function Forecast() {
   const navigate = useNavigate();
   const { hash } = useLocation();
 
-  const cells = useMemo(() => squares(grid), [grid]);
+  const allCells = useMemo(() => squares(grid), [grid]);                  // the map draws every square in its area
+  const cells = useMemo(() => allCells.filter((c) => !c.outside), [allCells]);   // the rest speaks of HMDA only
   const G = grid?.cell_deg || 0.125;
   const days = cells[0]?.days || [];
   const warned = useMemo(() => cells.filter((c) => c.lv.level > 0).sort((a, b) => b.lv.level - a.lv.level), [cells]);
@@ -83,7 +84,7 @@ export default function Forecast() {
               {/* the map comes first on a phone, and sits at the right on a wide screen */}
               <div className="fq-where">
                 <h3 className="fq-h" id="where">Where <span>· each square in the colour of its warning</span></h3>
-                <WarnMap cells={cells} G={G} picked={picked} onPick={pick} />
+                <WarnMap cells={allCells} G={G} picked={picked} onPick={pick} />
                 {picked ? <Spot p={picked} onOpen={() => open(picked.lat, picked.lon)} />
                   : <p className="fq-picked">Click the map to see the forecast for that spot.</p>}
                 {warned.length > 0 && (
