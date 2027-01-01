@@ -64,7 +64,8 @@ body.is-live { background: var(--surface-2); }                 /* grey ground so
 @media (min-width: 768px) { .live-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1024px) {
   .live-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .live-grid--cols { grid-auto-flow: column; grid-template-rows: repeat(3, auto); }
+  .live-grid--rows { grid-auto-rows: 1fr; }   /* all ten cards one height */
+  .live-card--first { grid-column-start: 1; }
 }
 
 /* ── card: the house card (1 px border, 4 px, 22 × 24 padding); text left, graphic right ── */
@@ -180,8 +181,7 @@ body.is-live { background: var(--surface-2); }                 /* grey ground so
 .radar-scale { display: flex; align-items: center; gap: 6px; margin-top: 5px; font-size: 12.5px; color: var(--muted); }
 .radar-scale { flex-wrap: wrap; }
 .radar-scale i { flex: 1 1 40px; min-width: 40px; max-width: 140px; height: 8px; border: 1px solid var(--border-2); border-radius: 2px; }
-/* the radar card: a tenth card under the nine, in the first column and the same size */
-.live-grid--after { margin-top: 16px; }
+/* the radar card: beside Rain, the same size as the others */
 .live-card--radar .live-card-graphic { align-items: flex-end; }
 
 /* where Live comes from: one small line under the City | Local tiles */

@@ -27,10 +27,9 @@ export default function Live() {
       {!data && !error && <p className="live-note">Loading the latest readings…</p>}
       {data && (
         <>
-          <div className="live-grid live-grid--cols">
-            {ORDER.map((id) => data.cards.find((c) => c.id === id)).filter(Boolean).map((c) => <Card key={c.id} c={c} />)}
+          <div className="live-grid live-grid--rows">
+            {ORDER.map((id) => (id === 'radar' ? <RadarCard key="radar" /> : (() => { const c = data.cards.find((x) => x.id === id); return c ? <Card key={id} c={c} first={FIRST.includes(id)} /> : null; })()))}
           </div>
-          <div className="live-grid live-grid--after"><RadarCard /></div>
           {Object.keys(data.errors || {}).length > 0 && <p className="live-note">Some cards could not be updated this time.</p>}
         </>
       )}
@@ -39,18 +38,20 @@ export default function Live() {
   );
 }
 
-// three columns on wide screens, filled top to bottom: temperature, humidity, heat index | rain, wind, air |
-// reservoirs, groundwater, tankers (Teja, 25 Oct). Narrower screens keep this order, row by row.
+// Four rows on wide screens (Teja, 1 Jan 2027): temperature, humidity, heat index | rain, radar | wind, air |
+// reservoirs, groundwater, tankers. All ten cards are one size, so the two-card rows leave a space at the right.
+// Narrower screens keep this order.
 // IMD's warning level for each heat index colour, as on the Weather and air page (Teja, 25 Oct)
 const HI_LEVEL = { Green: 'no warning', Yellow: 'be aware', Orange: 'be prepared', Red: 'take action' };
 
-const ORDER = ['heat', 'humidity', 'heatindex', 'rain', 'wind', 'air', 'reservoirs', 'groundwater', 'tankers'];
+const ORDER = ['heat', 'humidity', 'heatindex', 'rain', 'radar', 'wind', 'air', 'reservoirs', 'groundwater', 'tankers'];
+const FIRST = ['rain', 'wind', 'reservoirs'];   // each starts a row on wide screens
 
-function Card({ c }) {
+function Card({ c, first }) {
   const t = THEMES[c.id] || { colour: '#185FA5' };
   const { value, unit, line, compare, graphic, asOf, noDate } = describe(c);
   return (
-    <Link to={exploreLink(c.id)} className="live-card">
+    <Link to={exploreLink(c.id)} className={first ? 'live-card live-card--first' : 'live-card'}>
       <div className="live-card-text">
         <h2 className="live-title">{c.title}</h2>
         <div className="live-value">{value}{unit && <span className="live-unit">{unit}</span>}</div>
@@ -67,7 +68,7 @@ function Card({ c }) {
   );
 }
 
-// The radar has its own card under the nine, the same size as each of them (Teja, 1 Jan 2027), so those keep their shape: today at the gauges in
+// The radar has its own card beside Rain, the same size as the others (Teja, 1 Jan 2027), so those keep their shape: today at the gauges in
 // words, and the radar's rain pictures of the last two hours as a loop.
 function RadarCard() {
   const [rain, setRain] = useState(null);
