@@ -72,11 +72,14 @@ function Card({ c, first }) {
 // the radar's rain pictures of the last two hours as a loop. Each is a card of the same size as the others.
 const ARROW = <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 9 L9 3 M4.5 3 H9 V7.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
-// every gauge as a dot where it stands (the box of the gauges): pale when dry, blue when it has rain today
-function GaugeDots({ gs, label }) {
-  const W = 150, H = 150, x = (g) => ((+g.s.longitude - 77.9) / 1.2) * W, y = (g) => ((17.95 - +g.s.latitude) / 1.05) * H;
+// every gauge as a dot where it stands, inside the HMDA outline (the box of the gauges): pale when dry, blue when
+// it has rain today
+function GaugeDots({ gs, ring, label }) {
+  const W = 150, H = 150, px = (lon) => ((lon - 77.9) / 1.2) * W, py = (lat) => ((17.95 - lat) / 1.05) * H;
+  const x = (g) => px(+g.s.longitude), y = (g) => py(+g.s.latitude);
   return (
     <svg className="gauge-dots" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
+      {ring && <path d={`M${ring.map(([lon, lat]) => `${px(lon).toFixed(1)} ${py(lat).toFixed(1)}`).join('L')}Z`} fill="#F9FAFB" stroke="#6B7280" strokeWidth="1" strokeLinejoin="round" />}
       {[...gs].reverse().map((g, i) => <circle key={i} cx={x(g)} cy={y(g)} r={g.v > 0 ? 3 : 2} fill={g.v > 0 ? '#185FA5' : '#B7CDE4'} />)}
     </svg>
   );
@@ -85,6 +88,8 @@ function GaugeDots({ gs, label }) {
 function GaugeCard() {
   const [rain, setRain] = useState(null);
   useEffect(() => { fetch(`${API}/rain/stations.json`).then((r) => (r.ok ? r.json() : null)).then(setRain).catch(() => {}); }, []);
+  const [ring, setRing] = useState(null);   // the HMDA outline, as on the Forecast page's map
+  useEffect(() => { fetch(`${import.meta.env.BASE_URL}live/hmda.geojson`).then((r) => (r.ok ? r.json() : null)).then((d) => setRing(d?.features?.[0]?.geometry?.coordinates?.[0] || null)).catch(() => {}); }, []);
   const gs = rain ? gauges(rain) : null, day = gs ? rainToday(gs) : null;
   const shown = gs ? gs.map((g) => ({ ...g, v: day.real && g.v > 0 ? g.v : 0 })) : [];
   return (
@@ -96,7 +101,7 @@ function GaugeCard() {
         <p className="live-updated">Since 8:30 am · TGDPS{rain ? `, ${fmtStamp(rain.as_of)}` : ''}</p>
         <span className="live-open" aria-label="Explore rain">Explore{ARROW}</span>
       </div>
-      <div className="live-card-graphic">{gs && <GaugeDots gs={shown} label={`The ${gs.length} gauges on a map, those with rain today in blue`} />}</div>
+      <div className="live-card-graphic">{gs && <GaugeDots gs={shown} ring={ring} label={`The ${gs.length} gauges in and around the HMDA boundary, those with rain today in blue`} />}</div>
     </Link>
   );
 }
