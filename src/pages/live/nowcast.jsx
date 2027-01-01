@@ -83,9 +83,21 @@ export const sayNowcast = (n, areas = true) => (n.level > 0
   ? `${LEVEL[n.level]}: ${sayKinds(n.warned) || 'a warning'} in the next 3 hours${areas ? ` around ${sayAreas(n.warned.filter((s) => s.level === n.level))}` : ''}`
   : 'No warning in the next 3 hours');
 
-// ── the station map: dots in the warning colours; with a place, rings at 10, 20 and 30 km around it ─────────────
+// the HMDA outline (public/live/hmda.geojson), fetched once for every small map that draws it
+let ringP = null;
+export function useHmdaRing() {
+  const [ring, setRing] = useState(null);
+  useEffect(() => {
+    ringP ||= fetch(`${BASE}live/hmda.geojson`).then((r) => (r.ok ? r.json() : null)).then((d) => d?.features?.[0]?.geometry?.coordinates?.[0] || null).catch(() => null);
+    let on = true; ringP.then((r) => { if (on) setRing(r); });
+    return () => { on = false; };
+  }, []);
+  return ring;
+}
+
+// ── the station map: the HMDA boundary, dots in the warning colours; with a place, rings at 10, 20 and 30 km around it ─────────────
 export function StationMap({ stations, place, centre = [17.42, 78.45], reach = 62, height = 150, names = 0, label }) {
-  const ref = useRef(null); const [w, setW] = useState(0);
+  const ref = useRef(null); const [w, setW] = useState(0); const ring = useHmdaRing();
   useEffect(() => {
     const el = ref.current; if (!el) return undefined;
     setW(Math.floor(el.clientWidth));
@@ -109,6 +121,7 @@ export function StationMap({ stations, place, centre = [17.42, 78.45], reach = 6
               <text className="fg-axis" x={w / 2 + r * k * 0.71 + 3} y={height / 2 + r * k * 0.71 + 9}>{r} km</text>
             </g>
           )).reverse()}
+          {ring && <path d={`M${ring.map(([lon, lat]) => xy(lat, lon).map((v) => v.toFixed(1)).join(' ')).join('L')}Z`} fill={place ? 'none' : '#F9FAFB'} stroke="#6B7280" strokeWidth="1" strokeLinejoin="round" />}
           {inside.map(({ s, p }) => (
             <g key={s.station}>
               <circle cx={p[0]} cy={p[1]} r={s.level > 0 ? 6 : 4.5} fill={ncColour(s.level)} stroke="rgba(0,0,0,.35)" />
