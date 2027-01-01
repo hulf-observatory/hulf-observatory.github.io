@@ -164,3 +164,11 @@ button.here-warnhead { cursor: pointer; }
 /* the phone Summary, once above the tabs */
 .here-sum { margin: 0 0 12px; }
 @media (min-width: 768px) { .here-sum.m-only { display: none; } }
+
+/* the phone Summary as small card rows (Teja, 1 Jan 2027): each row is its own little card with an arrow, and opens its card */
+.here-card.here-sum { padding: 0; border: 0; background: none; }
+.here-sum .here-srows { columns: 1; margin-top: 0; display: grid; gap: 6px; }
+.here-sum .here-srow { align-items: center; padding: 11px 12px 11px 14px; border: 1px solid var(--border); border-radius: var(--r-ctl); background: var(--surface); }
+.here-sum .here-srow b { flex: 1; }
+.here-sum .here-srow i { flex: none; font: 400 20px/1 var(--font-ui); color: var(--muted); }
+.here-sum .live-src { margin-top: 10px; }

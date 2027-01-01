@@ -73,7 +73,7 @@ export default function Here() {
   const copy = () => { navigator.clipboard?.writeText(link()).then(() => setCopied(true)).catch(() => {}); };
 
   // each card belongs to one tab, by its group; the Summary (phones only) opens both
-  const all = useMemo(() => { let t = 'h3'; return (view?.cards || []).map((c) => { if (c.group) t = { 'Next 3 hours': 'h3', 'Next 5 days': 'd5' }[c.group] || 'now'; return { ...c, tab: c.phone ? 'top' : t }; }); }, [view]);
+  const all = useMemo(() => { let t = 'live'; return (view?.cards || []).map((c) => { if (c.group) t = c.group === 'Next 5 days' ? 'fc' : 'live'; return { ...c, tab: c.phone ? 'top' : t }; }); }, [view]);
   const shown = all.filter((c) => !c.tab || c.tab === tab);
   const show = (id) => {
     const i = shown.findIndex((c) => c.id === id); if (i < 0) return;
@@ -127,8 +127,8 @@ export default function Here() {
       {!picking && view && !view.outside && (
         <>
           <div className="here-level">{all.find((c) => c.id === 'next3')?.groupNote}</div>
-          {/* phones: the Summary is the way in, under Now only; a row opens its card under the right tab */}
-          {tab === 'now' && all.filter((c) => c.tab === 'top').map((c) => <article key={c.id} id={`here-${c.id}`} className="here-card here-sum m-only"><div className="here-main"><div className="here-body">{c.body(go)}</div></div></article>)}
+          {/* phones: the Summary is the way in, under Live only: small rows, each opening its card under the right tab */}
+          {tab === 'live' && all.filter((c) => c.tab === 'top').map((c) => <article key={c.id} id={`here-${c.id}`} className="here-card here-sum m-only"><div className="here-main"><div className="here-body">{c.body(go)}</div></div></article>)}
           <LiveTabs tab={tab} onTab={setTab} />
           <div className="here-deck" ref={deck}>
             {shown.map((c) => (
@@ -351,7 +351,7 @@ function build(D, place, late) {
   const cards = [
     { id: 'sum', name: 'Summary', phone: true,
       body: (go) => {
-        const Row = ({ to, k, v }) => <button type="button" className="here-srow" onClick={() => go(to)}><span>{k}</span><b>{v}</b></button>;
+        const Row = ({ to, k, v }) => <button type="button" className="here-srow" onClick={() => go(to)}><span>{k}</span><b>{v}</b><i aria-hidden="true">›</i></button>;
         return (
           <>
             <div className="here-srows">

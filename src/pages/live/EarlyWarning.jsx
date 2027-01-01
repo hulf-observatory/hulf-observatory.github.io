@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLiveJson } from './data';
 import { squares, ranked, gauges, bandOf, wettestByDay } from './warning';
 import { API, num, hiBand, rainBand, LEVEL, LEVEL_COL, fmtStamp, savedPlace, placeBrief, onDay } from '../here/lib';
-import { useNowcast, cityNowcast, localNowcast, sayNowcast, clock, rainToday, StationMap, RadarLoop, KINDS, nowcastKind, lastNowcastEnd } from './nowcast';
+import { useNowcast, cityNowcast, localNowcast, sayNowcast, clock, rainToday, StationMap, KINDS, nowcastKind, lastNowcastEnd } from './nowcast';
 import { BandGraph, DayBars } from './ForecastGraphs';
 import LiveTabs, { useLiveTab } from './LiveTabs';
 
@@ -51,16 +51,15 @@ export default function EarlyWarning({ children }) {
       <p className="live-level"><i className="ew-dot" style={{ background: LEVEL_COL[top] }} />
             {top ? <span><b>{LEVEL[top]}</b>: {why.join('; ')}.</span> : <span><b>No warning</b> anywhere in the region: in the next 3 hours, in the days ahead or at any station.</span>}</p>
       <LiveTabs tab={tab} onTab={setTab} />
-      {tab === 'now' ? children : (
       <section className="ew" aria-label="Forecast and warning">
         {/* by theme (Teja, 1 Jan 2027): IMD's nowcast for the next three hours, then its grid for the days ahead */}
-        {tab === 'h3' && <>
+        {tab === 'live' && <>
         <p className="live-fold-src">{city ? `IMD nowcast, issued ${clock(city.issued)}, valid up to ${clock(city.until)}` : lastNowcastEnd(nc) ? `IMD’s last nowcast ran up to ${clock(lastNowcastEnd(nc))}. The next one has not come yet.` : 'IMD has no nowcast for the stations here.'}</p>
         {city && <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><i className="ew-dot small" style={{ background: LEVEL_COL[i] }} />{l}</span>)}</p>}
         {/* a theme with no warning is a plain button-like tag, in the home page's look; only a warned theme gets a card */}
         {city && <p className="nc-quiet">{KINDS.slice(0, 3).filter(([kind]) => !nowcastKind(city, kind).warned.length).map(([kind, title]) => <span key={kind}><i className="ew-dot small" style={{ background: LEVEL_COL[0] }} />{title}<small>No warning</small></span>)}</p>}
-        <div className="live-grid">
-          {city && KINDS.map(([kind, title]) => ({ kind, title, k: nowcastKind(city, kind) })).filter((x) => x.k.warned.length).map(({ kind, title, k }) => (
+        {city && city.level > 0 && <div className="live-grid">
+          {KINDS.map(([kind, title]) => ({ kind, title, k: nowcastKind(city, kind) })).filter((x) => x.k.warned.length).map(({ kind, title, k }) => (
             // the name with its colour dot; a map only where areas are warned; no Explore, as there is nothing more to open
             <div key={kind} className="live-card nc-card">
               <div className="live-card-text">
@@ -70,17 +69,9 @@ export default function EarlyWarning({ children }) {
               {k.warned.length > 0 && <div className="live-card-graphic ew-gfx"><StationMap warnedOnly stations={k.stations} label={`The areas in and around HMDA warned for ${kind}`} /><p className="fg-cap">Map: OpenFreeMap, OpenStreetMap</p></div>}
             </div>
           ))}
-          {/* the radar's moving picture sits with the warnings: where it is raining now and which way it is going */}
-          <Link to="/live/forecast#radar" className="live-card live-card--radar">
-            <div className="live-card-text">
-              <h3 className="live-title">Radar</h3>
-              <span className="live-open" aria-label="Explore the radar">Explore <Arrow /></span>
-            </div>
-            <div className="live-card-graphic"><RadarLoop radar={radar} /></div>
-          </Link>
-        </div>
+        </div>}
         </>}
-        {tab === 'd5' && <>
+        {tab === 'fc' && <>
         <p className="live-fold-src">{run}. The band runs from the lowest to the highest area.</p>
         <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><i className="ew-dot small" style={{ background: LEVEL_COL[i] }} />{l}</span>)}</p>
         {/* the two themes that carry a warning level, each opening its card below */}
@@ -116,7 +107,8 @@ export default function EarlyWarning({ children }) {
         </div>
         </>}
       </section>
-      )}
+      {/* Live: the warnings for the next three hours sit above the readings now */}
+      {tab === 'live' && children}
     </>
   );
 }
