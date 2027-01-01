@@ -20,7 +20,7 @@ function YourPlace({ grid }) {
   return (
     <p className="live-yours">
       {b && <i className="ew-dot small" style={{ background: LEVEL_COL[b.lv.level] }} />}
-      <span>Your place: <b>{p.label || 'the place you last opened'}</b>
+      <span>Local warning: <b>{p.label || 'the place you last opened'}</b>
         {b && <> · <b>{LEVEL[b.lv.level]}</b>{b.lv.level > 0 && `, ${b.lv.what.toLowerCase()} forecast on ${onDay(b.lv.t)}`} · next 3 hours {Math.round(b.next.temp)} °C, {b.next.rain > 0.05 ? `${b.next.rain.toFixed(1)} mm rain` : 'no rain'}</>}
       </span>
       <Link to="/live/here">Open <Arrow /></Link>

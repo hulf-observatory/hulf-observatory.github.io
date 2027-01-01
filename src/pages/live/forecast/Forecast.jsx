@@ -111,7 +111,7 @@ export default function Forecast() {
 
 // the forecast for the spot clicked: its square's days, and a way into the place view
 function Spot({ p, onOpen }) {
-  if (!p.c) return <p className="fq-picked">That spot is outside the forecast area. <button type="button" onClick={onOpen}>Open this place ↗</button></p>;
+  if (!p.c) return <p className="fq-picked">That spot is outside the forecast area. <button type="button" onClick={onOpen}>Local warning and forecast ↗</button></p>;
   const { c } = p;
   return (
     <div className="fq-spot">
@@ -126,7 +126,7 @@ function Spot({ p, onOpen }) {
           ))}
         </tbody>
       </table>
-      <button type="button" className="fq-more" onClick={onOpen}>Open this place ↗</button>
+      <button type="button" className="fq-more" onClick={onOpen}>Local warning and forecast ↗</button>
     </div>
   );
 }

@@ -31,7 +31,7 @@ function PlaceButton() {
   return (
     <Link to="/live/here" className="home-action home-place">
       {b && <i className="home-place-dot" style={{ background: LEVEL_COL[b.lv.level] }} aria-hidden="true" />}
-      <span>{!p ? 'Warning and forecast for your place' : b ? `${p.label || 'Your place'}: ${LEVEL[b.lv.level]}` : `Your place: ${p.label || 'open'}`}</span>
+      <span>{!p ? 'Local warning and forecast' : b ? `Local warning: ${p.label ? `${p.label} · ` : ''}${LEVEL[b.lv.level]}` : `Local warning${p.label ? `: ${p.label}` : ''}`}</span>
       <ArrowIcon />
     </Link>
   );

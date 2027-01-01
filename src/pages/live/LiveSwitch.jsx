@@ -9,7 +9,7 @@ export default function LiveSwitch({ at }) {
   return (
     <nav className="live-switch" aria-label="Live view">
       {seg('city', '/live', 'City', 'The whole Hyderabad region (HMDA)')}
-      {seg('place', '/live/here', 'A place', 'Your own area: its warning, forecast and readings')}
+      {seg('place', '/live/here', 'Local', 'Your own area: its warning, forecast and readings')}
     </nav>
   );
 }

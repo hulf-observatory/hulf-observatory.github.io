@@ -114,7 +114,7 @@ export default function Here() {
               <div className="here-row"><button type="button" className="here-btn" onClick={copy}>{copied ? 'Link copied' : 'Copy link to this place'}</button><button type="button" className="here-btn" onClick={() => setKeep(false)}>Close</button></div>
             </div>
           )}
-          {!picking && !keep && view && !view.outside && <p className="here-hint d-only">This device remembers this place: the City page shows its warning first. Click the map to move the pin.</p>}
+          {!picking && !keep && view && !view.outside && <p className="here-hint d-only">This device remembers this place: the City page shows its local warning first. Click the map to move the pin.</p>}
           {picking && <Picker onPick={choose} onNote={setNote} />}
           {choosing && place && <button type="button" className="here-back" onClick={() => setChoosing(false)}>← Back to {view?.title || 'the place'}</button>}
         </div>
@@ -301,7 +301,7 @@ function build(D, place, late) {
         const Row = ({ to, k, v }) => <button type="button" className="here-srow" onClick={() => go(to)}><span>{k}</span><b>{v}</b></button>;
         return (
           <>
-            <button type="button" className="here-warnhead" onClick={() => go('rainnow')}><Dot c={LEVEL_COL[top]} /><span className="here-num">{LEVEL[top]}</span><span className="here-line">{top ? reasons : 'for this place'}</span></button>
+            <button type="button" className="here-warnhead" onClick={() => go('rainnow')}><Dot c={LEVEL_COL[top]} /><span className="here-line">Local warning</span><span className="here-num">{LEVEL[top]}</span>{top > 0 && <span className="here-line">{reasons}</span>}</button>
             <div className="here-srows">
               <Row to="rainnow" k="Rain" v={rainNow != null ? `${rainNow.toFixed(1)} mm since 8:30 am` : '–'} />
               <Row to="rainfc" k="Next 3 hours" v={fc?.next ? `${fc.next.temp.toFixed(0)} °C, ${fc.next.rain < 0.05 ? 'no rain' : `${fc.next.rain.toFixed(1)} mm rain`}` : '–'} />
@@ -319,7 +319,7 @@ function build(D, place, late) {
       } },
 
     { id: 'rainnow', name: 'Rain now', title: 'Rain now', group: 'Forecast and warning',
-      groupNote: <p><Dot c={LEVEL_COL[top]} /><span><b>{LEVEL[top]}</b>{top ? `: ${lv.level === top ? `${lv.what.toLowerCase()} forecast on ${onDay(lv.t)}` : reasons.toLowerCase()}.` : ' for this place: nothing in its forecast or the nearest readings calls for one.'}</span></p>,
+      groupNote: <p><Dot c={LEVEL_COL[top]} /><span>Local warning: <b>{LEVEL[top]}</b>{top ? `, ${lv.level === top ? `${lv.what.toLowerCase()} forecast on ${onDay(lv.t)}` : reasons.toLowerCase()}.` : '. Nothing in the forecast or the nearest readings here calls for one.'}</span></p>,
       body: () => (st ? (
         <>
           <Big v={rainNow.toFixed(1)} unit="mm today" />
