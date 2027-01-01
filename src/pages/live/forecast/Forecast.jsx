@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Arrow from '../../../components/ui/Arrow';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import useDocumentTitle from '../../../lib/useDocumentTitle';
 import { useLiveJson } from '../data';
@@ -116,7 +117,7 @@ export default function Forecast() {
 
 // the forecast for the spot clicked: its square's days, and a way into the place view
 function Spot({ p, onOpen }) {
-  if (!p.c) return <p className="fq-picked">That spot is outside the forecast area. <button type="button" onClick={onOpen}>Local warning and forecast ↗</button></p>;
+  if (!p.c) return <p className="fq-picked">That spot is outside the forecast area. <button type="button" onClick={onOpen}>Local warning and forecast<Arrow /></button></p>;
   const { c } = p;
   return (
     <div className="fq-spot">
@@ -131,7 +132,7 @@ function Spot({ p, onOpen }) {
           ))}
         </tbody>
       </table>
-      <button type="button" className="fq-more" onClick={onOpen}>Local warning and forecast ↗</button>
+      <button type="button" className="fq-more" onClick={onOpen}>Local warning and forecast<Arrow /></button>
     </div>
   );
 }
