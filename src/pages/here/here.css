@@ -152,3 +152,7 @@ button.here-warnhead { cursor: pointer; }
 .here-about summary { cursor: pointer; width: fit-content; color: var(--text-2); text-decoration: underline; text-underline-offset: 2px; list-style: none; }
 .here-about summary::-webkit-details-marker { display: none; }
 .here-about[open] summary { margin-bottom: 4px; }
+
+/* the words under a number are small and quiet, as on the City page */
+.here-card .here-line { font-size: 13.5px; line-height: 1.4; color: var(--muted); }
+.here-card .here-line b { color: var(--text-2); }

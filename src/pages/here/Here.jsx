@@ -410,7 +410,7 @@ function build(D, place, late) {
       body: () => (noFc || !hiDay ? <p className="here-line">{noFc || 'No heat index in this forecast.'}</p> : (
         <>
           <Big v={Math.round(hiDay.hi)} unit="°C feels like" />
-          <p className="here-line">Highest on <b>{onDay(hiDay.t)}</b>. Air up to {tMax.toFixed(0)} °C. Next 3 hours: {fc.next.temp.toFixed(0)} °C.</p>
+          <p className="here-line">Highest on <b>{onDay(hiDay.t)}</b>.</p>
           <p className="here-line"><Tag b={hiBand(hiDay.hi)} /></p>
         </>
       )),
@@ -421,7 +421,7 @@ function build(D, place, late) {
       body: () => (noFc ? <p className="here-line">{noFc}</p> : (
         <>
           <Big v={wetDay.rain.toFixed(wetDay.rain < 10 ? 1 : 0)} unit="mm in a day" />
-          <p className="here-line">{wetDay.rain > 0.05 ? <>The most on any day ahead, on <b>{onDay(wetDay.t)}</b>.</> : 'No rain is forecast here in the days ahead.'} Next 3 hours: {fc.next.rain > 0.05 ? `${fc.next.rain.toFixed(1)} mm` : 'no rain'}.</p>
+          <p className="here-line">{wetDay.rain > 0.05 ? <>Most on <b>{onDay(wetDay.t)}</b>.</> : 'No rain forecast.'}</p>
           <p className="here-line"><Tag b={rainBand(wetDay.rain)} /></p>
         </>
       )),
