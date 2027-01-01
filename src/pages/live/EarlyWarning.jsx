@@ -53,14 +53,20 @@ export default function EarlyWarning({ children }) {
       <section className="ew" aria-label="Forecast and warning">
         {/* by theme (Teja, 1 Jan 2027): IMD's nowcast for the next three hours, then its grid for the days ahead */}
         {tab === 'h3' && <>
-        <p className="live-fold-src">{city ? `IMD nowcast, issued ${clock(city.issued)}, valid up to ${clock(city.until)}. ` : 'IMD has no current nowcast for the stations here.'}</p>
+        {!city && <p className="live-fold-src">IMD has no current nowcast for the stations here.</p>}
         {city && (
         <div className="live-grid">
           {KINDS.map(([kind, title], i) => ({ kind, title, k: nowcastKind(city, kind), always: i < 3 })).filter((x) => x.always || x.k.warned.length).map(({ kind, title, k }) => (
-            <Card key={kind} title={title} value={k.warned.length} unit={`of ${city.on.length} areas warned`} band={[0, LEVEL[k.level], LEVEL_COL[k.level]]} to="/live/forecast"
-              graphic={<><StationMap warnedOnly names={3} stations={k.stations} label={k.warned.length ? `The areas in and around HMDA warned for ${kind}` : `No ${kind} warning in or around HMDA`} /><p className="fg-cap">{k.warned.length ? 'The areas warned, in the colour of the warning. ' : ''}Map: OpenFreeMap, OpenStreetMap</p></>}>
-              {k.warned.length ? <><b>{k.what.replace(/^./, (ch) => ch.toUpperCase())}</b> around {sayAreas(k.warned)}.</> : `No ${kind} warning.`}
-            </Card>
+            // the name with its colour dot; a map only where areas are warned; no Explore, as there is nothing more to open
+            <div key={kind} className="live-card nc-card">
+              <div className="live-card-text">
+                <h3 className="live-title"><i className="ew-dot" style={{ background: LEVEL_COL[k.level] }} />{title}</h3>
+                {k.warned.length > 0 && <div className="live-value">{k.warned.length}<span className="live-unit">of {city.on.length} areas warned</span></div>}
+                <p className="live-line">{k.warned.length ? <><b>{k.what.replace(/^./, (ch) => ch.toUpperCase())}</b> around {sayAreas(k.warned)}.</> : 'No warning'}</p>
+                <p className="live-updated">IMD nowcast, issued {clock(city.issued)}, valid up to {clock(city.until)}</p>
+              </div>
+              {k.warned.length > 0 && <div className="live-card-graphic ew-gfx"><StationMap warnedOnly stations={k.stations} label={`The areas in and around HMDA warned for ${kind}`} /><p className="fg-cap">Map: OpenFreeMap, OpenStreetMap</p></div>}
+            </div>
           ))}
           {/* the radar's moving picture sits with the warnings: where it is raining now and which way it is going */}
           <Link to="/live/forecast#radar" className="live-card live-card--radar">

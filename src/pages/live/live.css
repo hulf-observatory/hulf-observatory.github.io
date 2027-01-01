@@ -207,3 +207,7 @@ body.is-live { background: var(--surface-2); }                 /* grey ground so
 .live-fold[open] .less { display: inline; }
 .live-fold[open] > summary { margin-bottom: 10px; }
 .live-fold-src { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+
+/* a nowcast theme: its name with the colour dot beside it */
+.nc-card .live-title { display: flex; align-items: center; gap: 10px; }
+.nc-card .live-title .ew-dot { flex: none; }
