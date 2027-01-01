@@ -15,6 +15,8 @@ import LiveTabs, { useLiveTab } from './LiveTabs';
 
 const Arrow = () => <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 9 L9 3 M4.5 3 H9 V7.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
+const jump = (id) => () => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });   // a warning box opens its card
+
 export default function EarlyWarning({ children }) {
   const [tab, setTab] = useLiveTab();
   const { data: grid } = useLiveJson('forecast-grid.json');
@@ -80,6 +82,12 @@ export default function EarlyWarning({ children }) {
         </>}
         {tab === 'd5' && <>
         <p className="live-fold-src">{run}. The band runs from the lowest to the highest area.</p>
+        <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><i className="ew-dot small" style={{ background: LEVEL_COL[i] }} />{l}</span>)}</p>
+        {/* the two themes that carry a warning level, each opening its card below */}
+        <p className="nc-quiet">
+          <button type="button" onClick={jump('fc-rain')}><i className="ew-dot small" style={{ background: LEVEL_COL[rainBand(wet.v)[3]] }} />Rain<small>{rainBand(wet.v)[3] > 0 ? `${rainBand(wet.v)[1]} around ${wet.c.name}` : 'No warning'}</small></button>
+          {hiTop && <button type="button" onClick={jump('fc-heat')}><i className="ew-dot small" style={{ background: LEVEL_COL[hiBand(hiTop.v)[3]] }} />Heat<small>{hiBand(hiTop.v)[3] > 0 ? `${LEVEL[hiBand(hiTop.v)[3]]} around ${hiTop.c.name}` : 'No warning'}</small></button>}
+        </p>
         <div className="live-grid">
           <Card title="Temperature" value={hot ? Math.round(hot.v) : '–'} unit="°C" to="/live/forecast#temp"
             graphic={<><BandGraph pts={bandOf(cells, 'temp')} label="Temperature over the days ahead, lowest to highest across the region" /></>}>
@@ -89,11 +97,11 @@ export default function EarlyWarning({ children }) {
             graphic={<><BandGraph pts={bandOf(cells, 'rh')} colour="#3F76B0" fill="#E3ECF5" unit="%" label="Humidity over the days ahead, lowest to highest across the region" /></>}>
             Highest around <b>{peak('rh').c.name}</b>.
           </Card>
-          <Card title="Heat index" value={hiTop ? Math.round(hiTop.v) : '–'} unit="°C feels like" band={hiTop ? hiBand(hiTop.v) : null} to="/live/forecast#heat"
+          <Card id="fc-heat" title="Heat index" value={hiTop ? Math.round(hiTop.v) : '–'} unit="°C feels like" band={hiTop ? hiBand(hiTop.v) : null} to="/live/forecast#heat"
             graphic={hiPts.length > 1 && <><BandGraph pts={hiPts} thresh={36} label="Heat index over the days ahead, lowest to highest across the region" /><p className="fg-cap">Dashes: “be aware” from 36°</p></>}>
             {hiTop && <>Highest around <b>{hiTop.c.name}</b>.</>}
           </Card>
-          <Card title="Rain" value={wet.v.toFixed(wet.v < 10 ? 1 : 0)} unit="mm in a day" band={rainBand(wet.v)} to="/live/forecast#rain"
+          <Card id="fc-rain" title="Rain" value={wet.v.toFixed(wet.v < 10 ? 1 : 0)} unit="mm in a day" band={rainBand(wet.v)} to="/live/forecast#rain"
             graphic={<><DayBars days={wettestByDay(cells)} label="Rain in the wettest area on each day ahead" /><p className="fg-cap">The wettest area each day, mm</p></>}>
             {wet.v > 0.05 ? <>Highest around <b>{wet.c.name}</b>.</> : 'No rain is forecast anywhere in the region.'}
           </Card>
@@ -113,9 +121,9 @@ export default function EarlyWarning({ children }) {
   );
 }
 
-function Card({ title, value, unit, band, date, to, graphic, children }) {
+function Card({ id, title, value, unit, band, date, to, graphic, children }) {
   return (
-    <Link to={to} className="live-card">
+    <Link to={to} id={id} className="live-card">
       <div className="live-card-text">
         <h3 className="live-title">{title}</h3>
         <div className="live-value">{value}<span className="live-unit">{unit}</span></div>

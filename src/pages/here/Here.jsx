@@ -126,7 +126,7 @@ export default function Here() {
       {!picking && view && view.outside && <p className="here-empty">This place is outside the Hyderabad metropolitan area (HMDA). The Observatory covers HMDA only.</p>}
       {!picking && view && !view.outside && (
         <>
-          <div className="here-level d-only">{all.find((c) => c.id === 'next3')?.groupNote}</div>
+          <div className="here-level">{all.find((c) => c.id === 'next3')?.groupNote}</div>
           {/* phones: the Summary is the way in, under Now only; a row opens its card under the right tab */}
           {tab === 'now' && all.filter((c) => c.tab === 'top').map((c) => <article key={c.id} id={`here-${c.id}`} className="here-card here-sum m-only"><div className="here-main"><div className="here-body">{c.body(go)}</div></div></article>)}
           <LiveTabs tab={tab} onTab={setTab} />
@@ -282,6 +282,7 @@ function FlowMap({ D, place, lk }) {
 }
 
 // ── small pieces ───────────────────────────────────────────────────────────────────────────────────────────────
+const jump = (id) => () => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });   // a warning box opens its card
 const say = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;   // 1 report, 4 reports
 const Dot = ({ c, small }) => <i className={`here-dot${small ? ' small' : ''}`} style={{ background: c }} />;
 const Tag = ({ b }) => <span className="here-tag" style={{ background: b[2] }}>{b[1]}</span>;
@@ -353,7 +354,6 @@ function build(D, place, late) {
         const Row = ({ to, k, v }) => <button type="button" className="here-srow" onClick={() => go(to)}><span>{k}</span><b>{v}</b></button>;
         return (
           <>
-            <button type="button" className="here-warnhead" onClick={() => go('next3')}><Dot c={LEVEL_COL[top]} /><span className="here-line">Local warning</span><span className="here-num">{LEVEL[top]}</span>{top > 0 && <span className="here-line">{reasons}</span>}</button>
             <div className="here-srows">
               <Row to="rain" k="Rain" v={rainNow != null ? `${rainNow.toFixed(1)} mm since 8:30 am` : '–'} />
               <Row to="next3" k="Next 3 hours" v={nc ? (nc.level > 0 ? `${LEVEL[nc.level]}: ${sayKinds(nc.warned) || 'a warning'}` : 'No warning') : '–'} />
@@ -391,7 +391,16 @@ function build(D, place, late) {
       )) },
 
     // the days ahead, in the City page's themes (Teja, 1 Jan 2027): temperature, humidity, heat index · rain, wind, cloud
-    { id: 'tempfc', name: 'Temperature', title: 'Temperature', group: 'Next 5 days', groupNote: <p className="live-fold-src here-top">{fcSource}</p>,
+    { id: 'tempfc', name: 'Temperature', title: 'Temperature', group: 'Next 5 days', groupNote: (
+        <div className="here-top">
+          <p className="live-fold-src">{fcSource}</p>
+          {!noFc && <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><Dot c={LEVEL_COL[i]} small />{l}</span>)}</p>}
+          {!noFc && <p className="nc-quiet">
+            <button type="button" onClick={jump('here-rainfc')}><Dot c={LEVEL_COL[rainBand(wetDay.rain)[3]]} small />Rain<small>{rainBand(wetDay.rain)[3] > 0 ? `${rainBand(wetDay.rain)[1]}, ${onDay(wetDay.t)}` : 'No warning'}</small></button>
+            {hiDay && <button type="button" onClick={jump('here-heatfc')}><Dot c={LEVEL_COL[hiBand(hiDay.hi)[3]]} small />Heat<small>{hiBand(hiDay.hi)[3] > 0 ? `${LEVEL[hiBand(hiDay.hi)[3]]}, ${onDay(hiDay.t)}` : 'No warning'}</small></button>}
+          </p>}
+        </div>
+      ),
       body: () => (noFc || !stepTop('temp') ? <p className="here-line">{noFc || 'Not in this forecast.'}</p> : (
         <>
           <Big v={Math.round(stepTop('temp').temp)} unit="°C" />

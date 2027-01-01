@@ -222,3 +222,9 @@ body.is-live { background: var(--surface-2); }                 /* grey ground so
 }
 /* the ring map under a warned theme keeps a card's width on desktop */
 .here-card.bare .nc-map, .here-card.bare .fg-cap { max-width: 520px; }
+
+/* a warning box that opens its card: the same look, as a button */
+.nc-quiet button { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; border: 1px solid var(--ink); border-radius: var(--r-ctl); background: var(--surface); font: 700 15px/1.2 var(--font-ui); color: var(--ink); cursor: pointer; }
+.nc-quiet button:hover, .nc-quiet button:focus-visible { background: var(--surface-2); }
+@media (max-width: 767px) { .nc-quiet button { flex: 1 1 100%; } }
+.live-card, .here-card { scroll-margin-top: 12px; }
