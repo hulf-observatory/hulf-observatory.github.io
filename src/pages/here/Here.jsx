@@ -373,7 +373,7 @@ function build(D, place, late) {
       } },
 
     { id: 'next3', name: 'Next 3 hours', wide: true, bare: true, group: 'Next 3 hours',
-      groupNote: <p><Dot c={LEVEL_COL[top]} /><span>Local warning: <b>{LEVEL[top]}</b>{top > 0 && <>. {!nc ? 'No nowcast' : nc.level > 0 ? `${(sayKinds(nc.warned) || 'a warning').replace(/^./, (ch) => ch.toUpperCase())} in the next 3 hours` : 'No warning in the next 3 hours'}; {lv.level > 0 ? `${lv.what.toLowerCase()} forecast on ${onDay(lv.t)}` : 'no warning in the days ahead'}{rows.some((r) => r.when === 'Now' && (r.b?.[3] ?? 0) > 0) ? `; ${reasons.toLowerCase()}` : ''}</>}.</span></p>,
+      groupNote: <p><Dot c={LEVEL_COL[top]} /><span><b>{LEVEL[top]}</b>{top > 0 && <>. {!nc ? 'No nowcast' : nc.level > 0 ? `${(sayKinds(nc.warned) || 'a warning').replace(/^./, (ch) => ch.toUpperCase())} in the next 3 hours` : 'No warning in the next 3 hours'}; {lv.level > 0 ? `${lv.what.toLowerCase()} forecast on ${onDay(lv.t)}` : 'no warning in the days ahead'}{rows.some((r) => r.when === 'Now' && (r.b?.[3] ?? 0) > 0) ? `; ${reasons.toLowerCase()}` : ''}</>}.</span></p>,
       // as on the City page: the issue time and the legend once, a plain tag for a theme with no warning, and for a
       // warned theme its stations; the ring map only when something is warned
       body: () => (!nc ? <p className="live-fold-src">{lastNowcastEnd(D.nc) ? `IMD’s last nowcast ran up to ${clock(lastNowcastEnd(D.nc))}. The next one has not come yet.` : 'IMD has no nowcast for the stations around here.'}</p> : (

@@ -57,22 +57,11 @@ export default function Forecast() {
             <h2 className="lt-fig-title">{title}</h2>
             <p className="lt-fig-sub">IMD’s forecast for HMDA, in {cells.length} squares of about 14 km · {days[0].label.toLowerCase()}{days.length > 1 ? ` to ${last}` : ''} · 3-hour steps</p>
             {city && <p className="live-level"><i className="ew-dot" style={{ background: LEVEL_COL[city.level] }} /><span><b>Next 3 hours:</b> {sayNowcast(city).replace(/ in the next 3 hours/, '')}{city.level === 0 ? ' at IMD’s nowcast stations' : ''}. <span className="fg-cap">IMD nowcast, valid up to {clock(city.until)}</span></span></p>}
+            {/* shortcuts to each part below */}
+            <p className="fq-jump">{[['temp', 'Temperature'], ['heat', 'Heat index'], ['rain', 'Rain'], ['humidity', 'Humidity'], ['wind', 'Wind'], ['cloud', 'Cloud'], ['radar', 'Radar']].map(([id, t]) => <button type="button" key={id} onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>{t}</button>)}</p>
             <div className="fq-split">
-              <div>
-                <h3 className="fq-h" id="temp">Temperature <span>· °C, lowest to highest across the region</span></h3>
-                <BandGraph big height={170} pts={tPts} label="Temperature over the days ahead, lowest to highest across the region" />
-                <h3 className="fq-h" id="heat">Heat index <span>· °C, lowest to highest across the region</span></h3>
-                <BandGraph big height={170} pts={hiPts} thresh={36} threshLabel="be aware from 36°" label="Heat index over the days ahead, lowest to highest across the region" />
-                <h3 className="fq-h" id="rain">Rain <span>· mm in a day, the wettest area</span></h3>
-                <DayBars big height={150} days={wettestByDay(cells)} label="Rain in the wettest area on each day ahead" />
-                <h3 className="fq-h" id="humidity">Humidity <span>· %, lowest to highest across the region</span></h3>
-                <BandGraph big height={150} pts={bandOf(cells, 'rh')} colour="#3F76B0" fill="#E3ECF5" unit="%" label="Humidity over the days ahead, lowest to highest across the region" />
-                <h3 className="fq-h" id="wind">Wind <span>· km/h, lowest to highest across the region</span></h3>
-                <BandGraph big height={150} pts={bandOf(cells, 'wind')} colour="#3F76B0" fill="#E3ECF5" unit="" label="Wind speed over the days ahead, lowest to highest across the region" />
-                <h3 className="fq-h" id="cloud">Cloud <span>· % of the sky, lowest to highest across the region</span></h3>
-                <BandGraph big height={150} pts={bandOf(cells, 'cloud')} colour="#6B7280" fill="#ECEEF1" unit="%" label="Cloud cover over the days ahead, lowest to highest across the region" />
-              </div>
-              <div>
+              {/* the map comes first on a phone, and sits at the right on a wide screen */}
+              <div className="fq-where">
                 <h3 className="fq-h" id="where">Where <span>· only areas with a warning are coloured</span></h3>
                 <WarnMap warned={warned} G={G} picked={picked} onPick={pick} />
                 <div className="fq-key">
@@ -90,6 +79,20 @@ export default function Forecast() {
                     ))}
                   </ul>
                 )}
+              </div>
+              <div>
+                <h3 className="fq-h" id="temp">Temperature <span>· °C, lowest to highest across the region</span></h3>
+                <BandGraph big height={170} pts={tPts} label="Temperature over the days ahead, lowest to highest across the region" />
+                <h3 className="fq-h" id="heat">Heat index <span>· °C, lowest to highest across the region</span></h3>
+                <BandGraph big height={170} pts={hiPts} thresh={36} threshLabel="be aware from 36°" label="Heat index over the days ahead, lowest to highest across the region" />
+                <h3 className="fq-h" id="rain">Rain <span>· mm in a day, the wettest area</span></h3>
+                <DayBars big height={150} days={wettestByDay(cells)} label="Rain in the wettest area on each day ahead" />
+                <h3 className="fq-h" id="humidity">Humidity <span>· %, lowest to highest across the region</span></h3>
+                <BandGraph big height={150} pts={bandOf(cells, 'rh')} colour="#3F76B0" fill="#E3ECF5" unit="%" label="Humidity over the days ahead, lowest to highest across the region" />
+                <h3 className="fq-h" id="wind">Wind <span>· km/h, lowest to highest across the region</span></h3>
+                <BandGraph big height={150} pts={bandOf(cells, 'wind')} colour="#3F76B0" fill="#E3ECF5" unit="" label="Wind speed over the days ahead, lowest to highest across the region" />
+                <h3 className="fq-h" id="cloud">Cloud <span>· % of the sky, lowest to highest across the region</span></h3>
+                <BandGraph big height={150} pts={bandOf(cells, 'cloud')} colour="#6B7280" fill="#ECEEF1" unit="%" label="Cloud cover over the days ahead, lowest to highest across the region" />
               </div>
             </div>
             <p className="lt-fig-foot">Source: IMD Mausamgram, run of {fmtStamp(grid.run_time)}, 3-hourly steps; temperature is its bias-corrected series. Heat index is our sum from the forecast temperature and humidity. Levels: IMD’s rain classes and heat index bands; not an official warning. Hyderabad Urban Observatory.</p>

@@ -48,7 +48,7 @@ export function BandGraph({ pts, thresh, threshLabel, big = false, height = 130,
     const top = pts.map((p) => `${x(p.t).toFixed(1)},${y(p.hi).toFixed(1)}`);
     const bot = pts.map((p) => `${x(p.t).toFixed(1)},${y(p.lo).toFixed(1)}`).reverse();
     const single = pts.every((p) => p.lo === p.hi);
-    const step = hi - lo > 12 ? 5 : 2; const ticks = [];
+    const step = hi - lo > 60 ? 25 : hi - lo > 30 ? 10 : hi - lo > 12 ? 5 : 2; const ticks = [];   // few enough lines that the numbers never touch
     if (big) for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) ticks.push(v);
     const peak = pts.reduce((a, p) => (p.hi > a.hi ? p : a));
     svg = (

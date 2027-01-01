@@ -36,3 +36,10 @@
 /* the radar loop, large */
 .fq-radar-loop { max-width: 560px; }
 .fq-radar-loop .radar-pic { height: auto; aspect-ratio: 1; }
+
+/* the map first on a phone, at the right on a wide screen; shortcuts to each graph below (Teja, 1 Jan 2027) */
+@media (min-width: 768px) { .fq-where { order: 2; } }
+.fq-jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+.fq-jump button { padding: 8px 14px; border: 1px solid var(--ink); border-radius: var(--r-ctl); background: var(--surface); font: 700 14px/1.2 var(--font-ui); color: var(--ink); cursor: pointer; }
+.fq-jump button:hover, .fq-jump button:focus-visible { background: var(--surface-2); }
+.fq-h, .fq-blk { scroll-margin-top: 12px; }
