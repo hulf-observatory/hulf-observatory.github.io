@@ -96,7 +96,9 @@ export function useHmdaRing() {
 }
 
 // ── the station map: the HMDA boundary, dots in the warning colours; with a place, rings at 10, 20 and 30 km around it ─────────────
-export function StationMap({ stations, place, centre = [17.42, 78.45], reach = 62, height = 150, names = 0, label }) {
+// warnedOnly (the City's theme cards, Teja 1 Jan 2027): only the stations with a warning are drawn, named; with none,
+// the boundary is filled in the no-warning green and says so.
+export function StationMap({ stations, place, centre = [17.42, 78.45], reach = 62, height = 150, names = 0, warnedOnly = false, label }) {
   const ref = useRef(null); const [w, setW] = useState(0); const ring = useHmdaRing();
   useEffect(() => {
     const el = ref.current; if (!el) return undefined;
@@ -108,9 +110,10 @@ export function StationMap({ stations, place, centre = [17.42, 78.45], reach = 6
   const [lat0, lon0] = place ? [place.lat, place.lon] : centre;
   const k = (Math.min(w, height) / 2 - 8) / reach;          // px per km
   const xy = (lat, lon) => [w / 2 + (lon - lon0) * 111.32 * Math.cos((lat0 * Math.PI) / 180) * k, height / 2 - (lat - lat0) * 110.57 * k];
-  const inside = (stations || []).map((s) => ({ s, p: xy(s.lat, s.lon) })).filter(({ p }) => p[0] > 6 && p[0] < w - 6 && p[1] > 6 && p[1] < height - 6);
+  const quiet = warnedOnly && !(stations || []).some((s) => s.level > 0);
+  const inside = (stations || []).filter((s) => !warnedOnly || s.level > 0).map((s) => ({ s, p: xy(s.lat, s.lon) })).filter(({ p }) => p[0] > 6 && p[0] < w - 6 && p[1] > 6 && p[1] < height - 6);
   // names: the warned ones first, then the nearest to the middle; left of the dot when there is no room on the right
-  const named = new Set([...inside].filter((x) => names > 0 || x.s.level > 0).sort((a, b) => (b.s.level || 0) - (a.s.level || 0) || Math.hypot(a.p[0] - w / 2, a.p[1] - height / 2) - Math.hypot(b.p[0] - w / 2, b.p[1] - height / 2)).slice(0, names || 2).map((x) => x.s.station));
+  const named = new Set([...inside].filter((x) => (names > 0 && !place) || x.s.level > 0).sort((a, b) => (b.s.level || 0) - (a.s.level || 0) || Math.hypot(a.p[0] - w / 2, a.p[1] - height / 2) - Math.hypot(b.p[0] - w / 2, b.p[1] - height / 2)).slice(0, names || 2).map((x) => x.s.station));
   return (
     <div className="nc-map" ref={ref} style={{ height }}>
       {w > 0 && (
@@ -118,14 +121,15 @@ export function StationMap({ stations, place, centre = [17.42, 78.45], reach = 6
           {place && RINGS.map((r) => (
             <g key={r}>
               <circle cx={w / 2} cy={height / 2} r={r * k} fill={r === RINGS[RINGS.length - 1] ? '#F9FAFB' : 'none'} stroke="#9CA3AF" strokeDasharray="3 3" />
-              <text className="fg-axis" x={w / 2 + r * k * 0.71 + 3} y={height / 2 + r * k * 0.71 + 9}>{r} km</text>
+              <text className="fg-axis" x={w / 2} y={height / 2 + r * k + 3} textAnchor="middle" stroke="#fff" strokeWidth="3" paintOrder="stroke">{r} km</text>
             </g>
           )).reverse()}
-          {ring && <path d={`M${ring.map(([lon, lat]) => xy(lat, lon).map((v) => v.toFixed(1)).join(' ')).join('L')}Z`} fill={place ? 'none' : '#F9FAFB'} stroke="#6B7280" strokeWidth="1" strokeLinejoin="round" />}
+          {ring && <path d={`M${ring.map(([lon, lat]) => xy(lat, lon).map((v) => v.toFixed(1)).join(' ')).join('L')}Z`} fill={place ? 'none' : quiet ? ncColour(0) : '#F9FAFB'} fillOpacity={quiet ? 0.45 : 1} stroke="#6B7280" strokeWidth="1" strokeLinejoin="round" />}
+          {quiet && <text className="fg-axis b" x={w / 2} y={height / 2 + 4} textAnchor="middle">No warning</text>}
           {inside.map(({ s, p }) => (
             <g key={s.station}>
               <circle cx={p[0]} cy={p[1]} r={s.level > 0 ? 6 : 4.5} fill={ncColour(s.level)} stroke="rgba(0,0,0,.35)" />
-              {named.has(s.station) && <text className={`fg-axis${s.level > 0 ? ' b' : ''}`} x={p[0] > w - 90 ? p[0] - 8 : p[0] + 8} y={p[1] + 4} textAnchor={p[0] > w - 90 ? 'end' : 'start'}>{s.station}</text>}
+              {named.has(s.station) && <text className={`fg-axis${s.level > 0 ? ' b' : ''}`} x={p[0] > w - 90 ? p[0] - 8 : p[0] + 8} y={p[1] + 4} textAnchor={p[0] > w - 90 ? 'end' : 'start'} stroke="#fff" strokeWidth="3" paintOrder="stroke">{s.station}</text>}
             </g>
           ))}
           {place && <path d={`M${w / 2} ${height / 2} l-5 -11 a5.5 5.5 0 1 1 10 0 z`} fill="#111827" />}

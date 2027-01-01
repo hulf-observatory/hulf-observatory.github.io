@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLiveJson } from './data';
 import { squares, ranked, gauges, bandOf, wettestByDay } from './warning';
 import { API, num, hiBand, rainBand, LEVEL, LEVEL_COL, fmtStamp, savedPlace, placeBrief, onDay } from '../here/lib';
-import { useNowcast, cityNowcast, localNowcast, sayNowcast, sayAreas, clock, rainToday, StationMap, KINDS, nowcastKind } from './nowcast';
+import { useNowcast, cityNowcast, localNowcast, sayNowcast, sayThemes, sayAreas, clock, rainToday, StationMap, KINDS, nowcastKind } from './nowcast';
 import { BandGraph, DayBars } from './ForecastGraphs';
 import LiveTabs, { useLiveTab } from './LiveTabs';
 
@@ -56,6 +56,7 @@ export default function EarlyWarning({ children }) {
   ].filter(Boolean);
   const run = `IMD Mausamgram, run of ${fmtStamp(grid.run_time)}`;
   const hiPts = bandOf(cells, 'hi');
+  const days5 = Math.max(0, ...cells.map((c) => c.lv.level));
   // the highest 3-hour value of one measure over the days ahead, and the area that has it
   const peak = (key) => cells.map((c) => ({ c, v: Math.max(-Infinity, ...c.steps.map((x) => x[key]).filter((v) => v != null)) })).sort((a, b) => b.v - a.v)[0];
 
@@ -68,18 +69,23 @@ export default function EarlyWarning({ children }) {
       {tab === 'now' ? children : (
       <section className="ew" aria-label="Forecast and warning">
         {/* by theme (Teja, 1 Jan 2027): IMD's nowcast for the next three hours, then its grid for the days ahead */}
-        <div className="live-grp"><h2>Next 3 hours</h2><p>{city ? `IMD nowcast, issued ${clock(city.issued)}, valid up to ${clock(city.until)}` : 'IMD has no current nowcast for the stations here.'}</p></div>
+        {/* each group opens with one line; the cards are folded under it, open from the start when there is a warning (Teja, 1 Jan 2027) */}
+        <Fold title="Next 3 hours" level={city?.level} open={city?.level > 0}
+          line={!city ? 'IMD has no current nowcast for the stations here.' : city.level > 0 ? <><b>{LEVEL[city.level]}</b>: {sayThemes(city.warned)} around {sayAreas(city.warned)}.</> : 'No warning in the next 3 hours.'}
+          source={city && `IMD nowcast, issued ${clock(city.issued)}, valid up to ${clock(city.until)}`}>
         {city && (
         <div className="live-grid">
           {KINDS.map(([kind, title], i) => ({ kind, title, k: nowcastKind(city, kind), always: i < 3 })).filter((x) => x.always || x.k.warned.length).map(({ kind, title, k }) => (
             <Card key={kind} title={title} value={k.warned.length} unit={`of ${city.on.length} areas warned`} band={[0, LEVEL[k.level], LEVEL_COL[k.level]]} to="/live/forecast"
-              graphic={<><StationMap stations={k.stations} label={`IMD nowcast stations in and around HMDA, coloured where ${kind} is warned`} /><p className="fg-cap">IMD’s nowcast stations</p></>}>
+              graphic={<><StationMap warnedOnly names={3} stations={k.stations} label={k.warned.length ? `The areas in and around HMDA warned for ${kind}` : `No ${kind} warning in or around HMDA`} /><p className="fg-cap">{k.warned.length ? 'The areas warned, in the colour of the warning' : 'HMDA'}</p></>}>
               {k.warned.length ? <><b>{k.what.replace(/^./, (ch) => ch.toUpperCase())}</b> around {sayAreas(k.warned)}.</> : `No ${kind} warning.`}
             </Card>
           ))}
         </div>
         )}
-        <div className="live-grp"><h2>Next 5 days</h2><p>{run}, for the whole region</p></div>
+        </Fold>
+        <Fold title="Next 5 days" level={days5} open={days5 > 0} source={`${run}, for the whole region`}
+          line={<>{days5 > 0 && <><b>{LEVEL[days5]}</b>: {warned[0].lv.what.toLowerCase()} forecast on {onDay(warned[0].lv.t)}. </>}Up to {hot ? Math.round(hot.v) : '–'} °C{hiTop && <>, feels like up to {Math.round(hiTop.v)} °C</>}; {wet.v > 0.05 ? `up to ${wet.v.toFixed(wet.v < 10 ? 1 : 0)} mm of rain in a day` : 'no rain'}; wind up to {Math.round(peak('wind').v)} km/h.</>}>
         <div className="live-grid">
           <Card title="Temperature" value={hot ? Math.round(hot.v) : '–'} unit="°C" to="/live/forecast#temp"
             graphic={<><BandGraph pts={bandOf(cells, 'temp')} label="Temperature over the days ahead, lowest to highest across the region" /><p className="fg-cap">Lowest to highest across the region</p></>}>
@@ -106,9 +112,25 @@ export default function EarlyWarning({ children }) {
             The most in the days ahead, around <b>{peak('cloud').c.name}</b>.
           </Card>
         </div>
+        </Fold>
       </section>
       )}
     </>
+  );
+}
+
+// a group: its name, one line that says it all, and the cards folded under "Show details"
+function Fold({ title, level, line, source, open, children }) {
+  return (
+    <details className="live-fold" open={open || undefined}>
+      <summary>
+        <span className="live-fold-head"><i className="ew-dot small" style={{ background: LEVEL_COL[level || 0] }} /><b>{title}</b></span>
+        <span className="live-fold-line">{line}</span>
+        <span className="live-fold-more"><span className="more">Show details</span><span className="less">Hide details</span></span>
+      </summary>
+      {source && <p className="live-fold-src">{source}</p>}
+      {children}
+    </details>
   );
 }
 

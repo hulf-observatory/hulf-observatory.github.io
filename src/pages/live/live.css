@@ -192,3 +192,18 @@ body.is-live { background: var(--surface-2); }                 /* grey ground so
 .live-src a { color: var(--text-2); text-decoration: underline; text-underline-offset: 2px; }
 .live-src .src-short { display: none; }
 @media (max-width: 767px) { .live-src .src-long { display: none; } .live-src .src-short { display: inline; } }
+
+/* a group folded under one line (Forecast and warning) */
+.live-fold { margin: 0 0 12px; }
+.live-fold > summary { display: flex; align-items: center; gap: 6px 16px; flex-wrap: wrap; padding: 14px 16px; background: #fff; border: 1px solid var(--line, #E5E7EB); border-radius: 4px; cursor: pointer; list-style: none; font-size: 15px; color: var(--text-2); }
+.live-fold > summary::-webkit-details-marker { display: none; }
+.live-fold-head { display: inline-flex; align-items: center; gap: 8px; font-size: 18px; color: var(--ink); white-space: nowrap; }
+.live-fold-line { flex: 1 1 260px; min-width: 0; }
+.live-fold-line b { color: var(--ink); }
+.live-fold-more { font-weight: 700; color: var(--ink); border: 1px solid var(--line, #D1D5DB); border-radius: 4px; padding: 7px 12px; font-size: 13px; white-space: nowrap; }
+.live-fold-more::after { content: ' +'; }
+.live-fold[open] .live-fold-more::after { content: ' −'; }
+.live-fold .less, .live-fold[open] .more { display: none; }
+.live-fold[open] .less { display: inline; }
+.live-fold[open] > summary { margin-bottom: 10px; }
+.live-fold-src { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
