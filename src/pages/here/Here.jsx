@@ -139,8 +139,8 @@ export default function Here() {
                       <div className="here-body">{c.body(go)}</div>
                       {(c.source || c.link) && (
                         <div className="here-foot">
-                          <span>{c.source}</span>
                           {c.link && (c.link.to ? <Link to={c.link.to}>{c.link.label}<Arrow /></Link> : <a href={c.link.href} rel="noopener">{c.link.label}<Arrow /></a>)}
+                          {c.source && <details className="here-about"><summary>About this</summary><span>{c.source}</span></details>}
                         </div>
                       )}
                     </div>

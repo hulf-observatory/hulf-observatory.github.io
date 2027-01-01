@@ -52,7 +52,7 @@ export default function EarlyWarning({ children }) {
       <section className="ew" aria-label="Forecast and warning">
         {/* by theme (Teja, 1 Jan 2027): IMD's nowcast for the next three hours, then its grid for the days ahead */}
         {tab === 'h3' && <>
-        <p className="live-fold-src">{city ? `IMD nowcast, issued ${clock(city.issued)}, valid up to ${clock(city.until)}. Each warning is for the area around its station.` : 'IMD has no current nowcast for the stations here.'}</p>
+        <p className="live-fold-src">{city ? `IMD nowcast, issued ${clock(city.issued)}, valid up to ${clock(city.until)}. ` : 'IMD has no current nowcast for the stations here.'}</p>
         {city && (
         <div className="live-grid">
           {KINDS.map(([kind, title], i) => ({ kind, title, k: nowcastKind(city, kind), always: i < 3 })).filter((x) => x.always || x.k.warned.length).map(({ kind, title, k }) => (
@@ -65,31 +65,31 @@ export default function EarlyWarning({ children }) {
         )}
         </>}
         {tab === 'd5' && <>
-        <p className="live-fold-src">{run}, for the whole region. The highest and lowest area at each time.</p>
+        <p className="live-fold-src">{run}. The band runs from the lowest to the highest area.</p>
         <div className="live-grid">
           <Card title="Temperature" value={hot ? Math.round(hot.v) : '–'} unit="°C" to="/live/forecast#temp"
-            graphic={<><BandGraph pts={bandOf(cells, 'temp')} label="Temperature over the days ahead, lowest to highest across the region" /><p className="fg-cap">Lowest to highest across the region</p></>}>
-            {hot && <>The highest in the days ahead, around <b>{hot.c.name}</b>.</>}
+            graphic={<><BandGraph pts={bandOf(cells, 'temp')} label="Temperature over the days ahead, lowest to highest across the region" /></>}>
+            {hot && <>Highest around <b>{hot.c.name}</b>.</>}
           </Card>
           <Card title="Humidity" value={Math.round(peak('rh').v)} unit="%" to="/live/forecast"
-            graphic={<><BandGraph pts={bandOf(cells, 'rh')} colour="#3F76B0" fill="#E3ECF5" unit="%" label="Humidity over the days ahead, lowest to highest across the region" /><p className="fg-cap">Lowest to highest across the region</p></>}>
-            The highest in the days ahead, around <b>{peak('rh').c.name}</b>.
+            graphic={<><BandGraph pts={bandOf(cells, 'rh')} colour="#3F76B0" fill="#E3ECF5" unit="%" label="Humidity over the days ahead, lowest to highest across the region" /></>}>
+            Highest around <b>{peak('rh').c.name}</b>.
           </Card>
           <Card title="Heat index" value={hiTop ? Math.round(hiTop.v) : '–'} unit="°C feels like" band={hiTop ? hiBand(hiTop.v) : null} to="/live/forecast#heat"
-            graphic={hiPts.length > 1 && <><BandGraph pts={hiPts} thresh={36} label="Heat index over the days ahead, lowest to highest across the region" /><p className="fg-cap">Lowest to highest. Dashes: “be aware” from 36°</p></>}>
-            {hiTop && <>The highest in the days ahead, around <b>{hiTop.c.name}</b>.</>}
+            graphic={hiPts.length > 1 && <><BandGraph pts={hiPts} thresh={36} label="Heat index over the days ahead, lowest to highest across the region" /><p className="fg-cap">Dashes: “be aware” from 36°</p></>}>
+            {hiTop && <>Highest around <b>{hiTop.c.name}</b>.</>}
           </Card>
           <Card title="Rain" value={wet.v.toFixed(wet.v < 10 ? 1 : 0)} unit="mm in a day" band={rainBand(wet.v)} to="/live/forecast#rain"
             graphic={<><DayBars days={wettestByDay(cells)} label="Rain in the wettest area on each day ahead" /><p className="fg-cap">The wettest area each day, mm</p></>}>
-            {wet.v > 0.05 ? <>The highest in the days ahead, around <b>{wet.c.name}</b>.</> : 'No rain is forecast anywhere in the region.'}
+            {wet.v > 0.05 ? <>Highest around <b>{wet.c.name}</b>.</> : 'No rain is forecast anywhere in the region.'}
           </Card>
           <Card title="Wind" value={Math.round(peak('wind').v)} unit="km/h" to="/live/forecast"
-            graphic={<><BandGraph pts={bandOf(cells, 'wind')} colour="#3F76B0" fill="#E3ECF5" unit="" label="Wind speed over the days ahead, lowest to highest across the region" /><p className="fg-cap">Lowest to highest across the region, km/h</p></>}>
-            The strongest in the days ahead, around <b>{peak('wind').c.name}</b>.
+            graphic={<><BandGraph pts={bandOf(cells, 'wind')} colour="#3F76B0" fill="#E3ECF5" unit="" label="Wind speed over the days ahead, lowest to highest across the region" /></>}>
+            Strongest around <b>{peak('wind').c.name}</b>.
           </Card>
           <Card title="Cloud" value={Math.round(peak('cloud').v)} unit="% of the sky" to="/live/forecast"
-            graphic={<><BandGraph pts={bandOf(cells, 'cloud')} colour="#6B7280" fill="#ECEEF1" unit="%" label="Cloud cover over the days ahead, lowest to highest across the region" /><p className="fg-cap">Lowest to highest across the region</p></>}>
-            The most in the days ahead, around <b>{peak('cloud').c.name}</b>.
+            graphic={<><BandGraph pts={bandOf(cells, 'cloud')} colour="#6B7280" fill="#ECEEF1" unit="%" label="Cloud cover over the days ahead, lowest to highest across the region" /></>}>
+            Most around <b>{peak('cloud').c.name}</b>.
           </Card>
         </div>
         </>}

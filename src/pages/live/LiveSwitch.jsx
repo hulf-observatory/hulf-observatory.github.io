@@ -9,20 +9,19 @@ export default function LiveSwitch({ at }) {
   return (
     <>
     <nav className="live-switch" aria-label="Live view">
-      {seg('city', '/live', 'City', 'The whole Hyderabad region (HMDA)')}
-      {seg('place', '/live/here', 'Local', 'Your own area: its warning, forecast and readings')}
+      {seg('city', '/live', 'City', 'All of Hyderabad')}
+      {seg('place', '/live/here', 'Local', 'Your own area')}
     </nav>
     <LiveSource />
     </>
   );
 }
 
-// Where all of Live comes from, at the top of each Live page (Teja, 1 Jan 2027). Phones get the short form.
+// Where all of Live comes from, at the top of each Live page (Teja, 1 Jan 2027), in one short line.
 export function LiveSource() {
   return (
     <p className="live-src">
-      <span className="src-long">Readings, forecasts and warnings here are gathered from public sources (IMD, TGDPS, CPCB and others) and shown as published. For official warnings, follow IMD and the local authorities. </span>
-      <span className="src-short">From public sources, shown as published. For official warnings, follow IMD. </span>
+      From public sources, shown as published. For official warnings, follow IMD.{' '}
       <Link to="/disclaimer">Disclaimer</Link>
     </p>
   );

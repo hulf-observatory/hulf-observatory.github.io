@@ -147,3 +147,8 @@ button.here-warnhead { cursor: pointer; }
 .here-nc li { display: flex; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--border); }
 .here-nc li span { flex: none; color: var(--text-2); }
 .here-nc li b { flex: 1; min-width: 0; color: var(--ink); text-align: right; }
+
+/* sources and method notes sit behind a small "About this" */
+.here-about summary { cursor: pointer; width: fit-content; color: var(--text-2); text-decoration: underline; text-underline-offset: 2px; list-style: none; }
+.here-about summary::-webkit-details-marker { display: none; }
+.here-about[open] summary { margin-bottom: 4px; }

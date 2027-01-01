@@ -187,3 +187,9 @@ body { background: var(--canvas); font-size: 16px; line-height: 1.6; }
 .home-panel-kv div { display: flex; gap: 10px; padding: 3px 0; }
 .home-panel-kv dt { flex: none; width: 48px; color: var(--muted, #6B7280); }
 .home-panel-kv dd { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 14px; }
+@media (max-width: 767px) {
+  .home-panel { position: fixed; left: 16px; right: 16px; bottom: 200px; z-index: 20; width: auto; padding: 12px; }
+  .home-panel h2 { font-size: 15px; margin-bottom: 8px; }
+  .home-panel-btn { padding: 9px 10px; font-size: 13px; }
+  .home-panel-kv { margin: 8px 0 10px; padding: 6px 0; font-size: 13px; }
+}
