@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { LIVE_API } from '../../lib/links';
-import { km, num, LEVEL, LEVEL_COL } from '../here/lib';
+import { km, num, LEVEL, LEVEL_COL, loadMapLibre } from '../here/lib';
 
 // The next three hours, and the rain now (Teja, 1 Jan 2027).
 // - IMD's station nowcast (live-feed/nowcast.py → nowcast.json): a warning for the area around each named station,
@@ -83,60 +83,37 @@ export const sayNowcast = (n, areas = true) => (n.level > 0
   ? `${LEVEL[n.level]}: ${sayKinds(n.warned) || 'a warning'} in the next 3 hours${areas ? ` around ${sayAreas(n.warned.filter((s) => s.level === n.level))}` : ''}`
   : 'No warning in the next 3 hours');
 
-// the HMDA outline (public/live/hmda.geojson), fetched once for every small map that draws it
-let ringP = null;
-export function useHmdaRing() {
-  const [ring, setRing] = useState(null);
-  useEffect(() => {
-    ringP ||= fetch(`${BASE}live/hmda.geojson`).then((r) => (r.ok ? r.json() : null)).then((d) => d?.features?.[0]?.geometry?.coordinates?.[0] || null).catch(() => null);
-    let on = true; ringP.then((r) => { if (on) setRing(r); });
-    return () => { on = false; };
-  }, []);
-  return ring;
-}
-
 // ── the station map: the HMDA boundary, dots in the warning colours; with a place, rings at 10, 20 and 30 km around it ─────────────
 // warnedOnly (the City's theme cards, Teja 1 Jan 2027): only the stations with a warning are drawn, named; with none,
 // the boundary is filled in the no-warning green and says so.
-export function StationMap({ stations, place, centre = [17.42, 78.45], reach = 62, height = 150, names = 0, warnedOnly = false, label }) {
-  const ref = useRef(null); const [w, setW] = useState(0); const ring = useHmdaRing();
+export function StationMap({ stations, place, reach = 62, height = 150, warnedOnly = false, label }) {
+  const box = useRef(null);
+  const shown = (stations || []).filter((s) => !warnedOnly || s.level > 0);
+  const key = shown.map((s) => `${s.station}:${s.level}`).join('|');
   useEffect(() => {
-    const el = ref.current; if (!el) return undefined;
-    setW(Math.floor(el.clientWidth));
-    if (typeof ResizeObserver === 'undefined') return undefined;
-    const ro = new ResizeObserver(([e]) => setW(Math.floor(e.contentRect.width))); ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  const [lat0, lon0] = place ? [place.lat, place.lon] : centre;
-  const k = (Math.min(w, height) / 2 - 8) / reach;          // px per km
-  const xy = (lat, lon) => [w / 2 + (lon - lon0) * 111.32 * Math.cos((lat0 * Math.PI) / 180) * k, height / 2 - (lat - lat0) * 110.57 * k];
-  const quiet = warnedOnly && !(stations || []).some((s) => s.level > 0);
-  const inside = (stations || []).filter((s) => !warnedOnly || s.level > 0).map((s) => ({ s, p: xy(s.lat, s.lon) })).filter(({ p }) => p[0] > 6 && p[0] < w - 6 && p[1] > 6 && p[1] < height - 6);
-  // names: the warned ones first, then the nearest to the middle; left of the dot when there is no room on the right
-  const named = new Set([...inside].filter((x) => (names > 0 && !place) || x.s.level > 0).sort((a, b) => (b.s.level || 0) - (a.s.level || 0) || Math.hypot(a.p[0] - w / 2, a.p[1] - height / 2) - Math.hypot(b.p[0] - w / 2, b.p[1] - height / 2)).slice(0, names || 2).map((x) => x.s.station));
-  return (
-    <div className="nc-map" ref={ref} style={{ height }}>
-      {w > 0 && (
-        <svg width={w} height={height} role="img" aria-label={label}>
-          {place && RINGS.map((r) => (
-            <g key={r}>
-              <circle cx={w / 2} cy={height / 2} r={r * k} fill={r === RINGS[RINGS.length - 1] ? '#F9FAFB' : 'none'} stroke="#9CA3AF" strokeDasharray="3 3" />
-              <text className="fg-axis" x={w / 2} y={height / 2 + r * k + 3} textAnchor="middle" stroke="#fff" strokeWidth="3" paintOrder="stroke">{r} km</text>
-            </g>
-          )).reverse()}
-          {ring && <path d={`M${ring.map(([lon, lat]) => xy(lat, lon).map((v) => v.toFixed(1)).join(' ')).join('L')}Z`} fill={place ? 'none' : quiet ? ncColour(0) : '#F9FAFB'} fillOpacity={quiet ? 0.45 : 1} stroke="#6B7280" strokeWidth="1" strokeLinejoin="round" />}
-          {quiet && <text className="fg-axis b" x={w / 2} y={height / 2 + 4} textAnchor="middle">No warning</text>}
-          {inside.map(({ s, p }) => (
-            <g key={s.station}>
-              <circle cx={p[0]} cy={p[1]} r={s.level > 0 ? 6 : 4.5} fill={ncColour(s.level)} stroke="rgba(0,0,0,.35)" />
-              {named.has(s.station) && <text className={`fg-axis${s.level > 0 ? ' b' : ''}`} x={p[0] > w - 90 ? p[0] - 8 : p[0] + 8} y={p[1] + 4} textAnchor={p[0] > w - 90 ? 'end' : 'start'} stroke="#fff" strokeWidth="3" paintOrder="stroke">{s.station}</text>}
-            </g>
-          ))}
-          {place && <path d={`M${w / 2} ${height / 2} l-5 -11 a5.5 5.5 0 1 1 10 0 z`} fill="#111827" />}
-        </svg>
-      )}
-    </div>
-  );
+    let gone = false; let m = null;
+    Promise.all([loadMapLibre(), fetch(`${BASE}live/hmda.geojson`).then((r) => (r.ok ? r.json() : null)).catch(() => null)]).then(([maplibregl, hmda]) => {
+      if (gone || !box.current) return;
+      const dLat = reach / 110.57; const lat0 = place ? place.lat : 17.42; const lon0 = place ? place.lon : 78.45; const dLon = reach / (111.32 * Math.cos((lat0 * Math.PI) / 180));
+      m = new maplibregl.Map({ container: box.current, style: 'https://tiles.openfreemap.org/styles/positron', bounds: [[lon0 - dLon, lat0 - dLat], [lon0 + dLon, lat0 + dLat]], fitBoundsOptions: { padding: 4 }, interactive: false, attributionControl: false });
+      m.on('load', () => {
+        if (gone) return;
+        if (hmda) { m.addSource('hmda', { type: 'geojson', data: hmda }); m.addLayer({ id: 'hmda', type: 'line', source: 'hmda', paint: { 'line-color': '#374151', 'line-width': 1.2 } }); }
+        if (place) {
+          const circle = (r) => ({ type: 'Feature', properties: { r: `${r} km` }, geometry: { type: 'LineString', coordinates: Array.from({ length: 73 }, (_, i) => { const a = (i * 5 * Math.PI) / 180; return [place.lon + (r / (111.32 * Math.cos((place.lat * Math.PI) / 180))) * Math.sin(a), place.lat + (r / 110.57) * Math.cos(a)]; }) } });
+          m.addSource('rings', { type: 'geojson', data: { type: 'FeatureCollection', features: RINGS.map(circle) } });
+          m.addLayer({ id: 'rings', type: 'line', source: 'rings', paint: { 'line-color': '#4B5563', 'line-width': 1, 'line-dasharray': [3, 3] } });
+          m.addLayer({ id: 'ring-names', type: 'symbol', source: 'rings', layout: { 'symbol-placement': 'line', 'text-field': ['get', 'r'], 'text-size': 10, 'text-font': ['Noto Sans Regular'], 'symbol-spacing': 600 }, paint: { 'text-color': '#374151', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
+        }
+        m.addSource('st', { type: 'geojson', data: { type: 'FeatureCollection', features: shown.map((s) => ({ type: 'Feature', properties: { name: s.level > 0 ? s.station : '', colour: ncColour(s.level), r: s.level > 0 ? 7 : 5 }, geometry: { type: 'Point', coordinates: [s.lon, s.lat] } })) } });
+        m.addLayer({ id: 'st', type: 'circle', source: 'st', paint: { 'circle-radius': ['get', 'r'], 'circle-color': ['get', 'colour'], 'circle-stroke-color': 'rgba(0,0,0,.5)', 'circle-stroke-width': 1 } });
+        m.addLayer({ id: 'st-names', type: 'symbol', source: 'st', layout: { 'text-field': ['get', 'name'], 'text-size': 11, 'text-font': ['Noto Sans Bold'], 'text-offset': [0, 1.1], 'text-anchor': 'top' }, paint: { 'text-color': '#111827', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
+        if (place) new maplibregl.Marker({ color: '#111827', scale: 0.7 }).setLngLat([place.lon, place.lat]).addTo(m);
+      });
+    }).catch(() => {});
+    return () => { gone = true; m?.remove(); };
+  }, [key, place?.lat, place?.lon, reach]);   // eslint-disable-line react-hooks/exhaustive-deps
+  return <div className="nc-map" ref={box} style={{ height }} role="img" aria-label={label} />;
 }
 
 // ── the radar loop ──────────────────────────────────────────────────────────────────────────────────────────────

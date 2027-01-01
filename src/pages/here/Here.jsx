@@ -73,7 +73,7 @@ export default function Here() {
   const copy = () => { navigator.clipboard?.writeText(link()).then(() => setCopied(true)).catch(() => {}); };
 
   // each card belongs to one tab, by its group; the Summary (phones only) opens both
-  const all = useMemo(() => { let t = 'fc'; return (view?.cards || []).map((c) => { if (c.group) t = c.group === 'Forecast and warning' ? 'fc' : 'now'; return { ...c, tab: c.phone ? null : t }; }); }, [view]);
+  const all = useMemo(() => { let t = 'h3'; return (view?.cards || []).map((c) => { if (c.group) t = { 'Next 3 hours': 'h3', 'Next 5 days': 'd5' }[c.group] || 'now'; return { ...c, tab: c.phone ? null : t }; }); }, [view]);
   const shown = all.filter((c) => !c.tab || c.tab === tab);
   const show = (id) => {
     const i = shown.findIndex((c) => c.id === id); if (i < 0) return;
@@ -365,7 +365,7 @@ function build(D, place, late) {
         );
       } },
 
-    { id: 'next3', name: 'Next 3 hours', title: 'Next 3 hours', wide: true, group: 'Forecast and warning',
+    { id: 'next3', name: 'Next 3 hours', title: 'Next 3 hours', wide: true, group: 'Next 3 hours',
       groupNote: <p><Dot c={LEVEL_COL[top]} /><span>Local warning: <b>{LEVEL[top]}</b>. {!nc ? 'No nowcast' : nc.level > 0 ? `${(sayKinds(nc.warned) || 'a warning').replace(/^./, (ch) => ch.toUpperCase())} in the next 3 hours` : 'No warning in the next 3 hours'}; {lv.level > 0 ? `${lv.what.toLowerCase()} forecast on ${onDay(lv.t)}` : 'no warning in the days ahead'}{rows.some((r) => r.when === 'Now' && (r.b?.[3] ?? 0) > 0) ? `; ${reasons.toLowerCase()}` : ''}.</span></p>,
       body: () => (!nc ? <p className="here-line">IMD has no current nowcast for the stations around here.</p> : (
         <>
@@ -376,11 +376,11 @@ function build(D, place, late) {
           </ul>
         </>
       )),
-      gfx: nc && <><StationMap height={isPhone() ? 180 : 230} reach={40} names={6} place={place} stations={nc.around} label="IMD nowcast stations around this place, in the colour of their warning, with rings at 10, 20 and 30 km" /><p className="fg-cap">IMD’s nowcast stations around this place.<span className="d-only"> Each warning is for the area around its station.</span></p></>,
+      gfx: nc && <><StationMap height={isPhone() ? 180 : 230} reach={40} names={6} place={place} stations={nc.around} label="IMD nowcast stations around this place, in the colour of their warning, with rings at 10, 20 and 30 km" /><p className="fg-cap">IMD’s nowcast stations around this place, with rings at 10, 20 and 30 km. Map: OpenFreeMap, OpenStreetMap.<span className="d-only"> Each warning is for the area around its station.</span></p></>,
       source: nc ? `IMD nowcast, issued ${clock(nc.issued)}, valid up to ${clock(nc.until)}.` : 'IMD nowcast', link: { label: 'See the city forecast', to: '/live/forecast' } },
 
     // the days ahead, in the City page's themes (Teja, 1 Jan 2027): temperature, humidity, heat index · rain, wind, cloud
-    { id: 'tempfc', name: 'Temperature', title: 'Temperature',
+    { id: 'tempfc', name: 'Temperature', title: 'Temperature', group: 'Next 5 days',
       body: () => (noFc || !stepTop('temp') ? <p className="here-line">{noFc || 'Not in this forecast.'}</p> : (
         <>
           <Big v={Math.round(stepTop('temp').temp)} unit="°C" />

@@ -4,10 +4,11 @@ import { useState } from 'react';
 // The tab last opened is kept for this visit, so coming back from an Explore page lands where one left.
 const KEY = 'obs-live-tab';
 // Now is the main one and opens first (Teja, 31 Dec). They are big tiles like City | Local (Teja, 1 Jan 2027).
-export const TABS = [['now', 'Now', 'The latest readings'], ['fc', 'Forecast and warning', 'The next 3 hours and the days ahead']];
+// Three since 1 Jan 2027 (Teja): the forecast split into IMD's nowcast and its five-day grid.
+export const TABS = [['now', 'Now', 'The latest readings'], ['h3', 'Next 3 hours', 'IMD’s warnings'], ['d5', 'Next 5 days', 'IMD’s forecast']];
 
 export function useLiveTab() {
-  const [tab, set] = useState(() => { try { return sessionStorage.getItem(KEY) === 'fc' ? 'fc' : 'now'; } catch { return 'now'; } });
+  const [tab, set] = useState(() => { try { const t = sessionStorage.getItem(KEY); return t === 'h3' || t === 'd5' ? t : t === 'fc' ? 'h3' : 'now'; } catch { return 'now'; } });
   const setTab = (t) => { set(t); try { sessionStorage.setItem(KEY, t); } catch { /* private mode */ } };
   return [tab, setTab];
 }

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLiveJson } from './data';
 import { squares, ranked, gauges, bandOf, wettestByDay } from './warning';
 import { API, num, hiBand, rainBand, LEVEL, LEVEL_COL, fmtStamp, savedPlace, placeBrief, onDay } from '../here/lib';
-import { useNowcast, cityNowcast, localNowcast, sayNowcast, sayThemes, sayAreas, clock, rainToday, StationMap, KINDS, nowcastKind } from './nowcast';
+import { useNowcast, cityNowcast, localNowcast, sayNowcast, sayAreas, clock, rainToday, StationMap, KINDS, nowcastKind } from './nowcast';
 import { BandGraph, DayBars } from './ForecastGraphs';
 import LiveTabs, { useLiveTab } from './LiveTabs';
 
@@ -15,23 +15,6 @@ import LiveTabs, { useLiveTab } from './LiveTabs';
 
 const Arrow = () => <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 9 L9 3 M4.5 3 H9 V7.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
-function YourPlace({ grid, nc }) {
-  const [p] = useState(savedPlace);
-  if (!p) return null;
-  const b = placeBrief(grid, p); const n = localNowcast(nc, p.lat, p.lon);
-  const lv = Math.max(b?.lv.level || 0, n?.level || 0);
-  return (
-    <p className="live-yours">
-      {(b || n) && <i className="ew-dot small" style={{ background: LEVEL_COL[lv] }} />}
-      <span>Local warning: <b>{p.label || 'the place you last opened'}</b>
-        {n && <> · {n.level > 0 ? <b>{sayNowcast(n, false)}</b> : sayNowcast(n)}</>}
-        {b && <> · {b.lv.level > 0 ? <b>{LEVEL[b.lv.level]}: {b.lv.what.toLowerCase()} forecast on {onDay(b.lv.t)}</b> : 'no warning in the days ahead'}</>}
-      </span>
-      <Link to="/live/here">Open <Arrow /></Link>
-    </p>
-  );
-}
-
 export default function EarlyWarning({ children }) {
   const [tab, setTab] = useLiveTab();
   const { data: grid } = useLiveJson('forecast-grid.json');
@@ -41,7 +24,7 @@ export default function EarlyWarning({ children }) {
 
   const cells = squares(grid);
   const nc = useNowcast(); const city = cityNowcast(nc);
-  if (!cells.length) return <><YourPlace grid={null} nc={nc} />{children}</>;   // no forecast: the group is left out, the cards below stand as before
+  if (!cells.length) return children;   // no forecast: the group is left out, the cards below stand as before
   const wet = ranked(cells, 'rain')[0]; const hiTop = ranked(cells, 'hi')[0]; const hot = ranked(cells, 'temp')[0];
   const rainTop = rainToday(gauges(rain)).top;
   const hiNow = (hi?.stations || []).filter((s) => !s.doubtful).map((s) => ({ s, v: num(s.heat_index_c) })).filter((x) => x.v != null).sort((a, b) => b.v - a.v)[0];
@@ -62,30 +45,27 @@ export default function EarlyWarning({ children }) {
 
   return (
     <>
-      <YourPlace grid={grid} nc={nc} />
       <p className="live-level"><i className="ew-dot" style={{ background: LEVEL_COL[top] }} />
             {top ? <span><b>{LEVEL[top]}</b>: {why.join('; ')}.</span> : <span><b>No warning</b> anywhere in the region: in the next 3 hours, in the days ahead or at any station.</span>}</p>
       <LiveTabs tab={tab} onTab={setTab} />
       {tab === 'now' ? children : (
       <section className="ew" aria-label="Forecast and warning">
         {/* by theme (Teja, 1 Jan 2027): IMD's nowcast for the next three hours, then its grid for the days ahead */}
-        {/* each group opens with one line; the cards are folded under it, open from the start when there is a warning (Teja, 1 Jan 2027) */}
-        <Fold title="Next 3 hours" level={city?.level} open={city?.level > 0}
-          line={!city ? 'IMD has no current nowcast for the stations here.' : city.level > 0 ? <><b>{LEVEL[city.level]}</b>: {sayThemes(city.warned)} around {sayAreas(city.warned)}.</> : 'No warning in the next 3 hours.'}
-          source={city && `IMD nowcast, issued ${clock(city.issued)}, valid up to ${clock(city.until)}`}>
+        {tab === 'h3' && <>
+        <p className="live-fold-src">{city ? `IMD nowcast, issued ${clock(city.issued)}, valid up to ${clock(city.until)}. Each warning is for the area around its station.` : 'IMD has no current nowcast for the stations here.'}</p>
         {city && (
         <div className="live-grid">
           {KINDS.map(([kind, title], i) => ({ kind, title, k: nowcastKind(city, kind), always: i < 3 })).filter((x) => x.always || x.k.warned.length).map(({ kind, title, k }) => (
             <Card key={kind} title={title} value={k.warned.length} unit={`of ${city.on.length} areas warned`} band={[0, LEVEL[k.level], LEVEL_COL[k.level]]} to="/live/forecast"
-              graphic={<><StationMap warnedOnly names={3} stations={k.stations} label={k.warned.length ? `The areas in and around HMDA warned for ${kind}` : `No ${kind} warning in or around HMDA`} /><p className="fg-cap">{k.warned.length ? 'The areas warned, in the colour of the warning' : 'HMDA'}</p></>}>
+              graphic={<><StationMap warnedOnly names={3} stations={k.stations} label={k.warned.length ? `The areas in and around HMDA warned for ${kind}` : `No ${kind} warning in or around HMDA`} /><p className="fg-cap">{k.warned.length ? 'The areas warned, in the colour of the warning. ' : ''}Map: OpenFreeMap, OpenStreetMap</p></>}>
               {k.warned.length ? <><b>{k.what.replace(/^./, (ch) => ch.toUpperCase())}</b> around {sayAreas(k.warned)}.</> : `No ${kind} warning.`}
             </Card>
           ))}
         </div>
         )}
-        </Fold>
-        <Fold title="Next 5 days" level={days5} open={days5 > 0} source={`${run}, for the whole region`}
-          line={<>{days5 > 0 && <><b>{LEVEL[days5]}</b>: {warned[0].lv.what.toLowerCase()} forecast on {onDay(warned[0].lv.t)}. </>}Up to {hot ? Math.round(hot.v) : '–'} °C{hiTop && <>, feels like up to {Math.round(hiTop.v)} °C</>}; {wet.v > 0.05 ? `up to ${wet.v.toFixed(wet.v < 10 ? 1 : 0)} mm of rain in a day` : 'no rain'}; wind up to {Math.round(peak('wind').v)} km/h.</>}>
+        </>}
+        {tab === 'd5' && <>
+        <p className="live-fold-src">{run}, for the whole region. The highest and lowest area at each time.</p>
         <div className="live-grid">
           <Card title="Temperature" value={hot ? Math.round(hot.v) : '–'} unit="°C" to="/live/forecast#temp"
             graphic={<><BandGraph pts={bandOf(cells, 'temp')} label="Temperature over the days ahead, lowest to highest across the region" /><p className="fg-cap">Lowest to highest across the region</p></>}>
@@ -112,25 +92,10 @@ export default function EarlyWarning({ children }) {
             The most in the days ahead, around <b>{peak('cloud').c.name}</b>.
           </Card>
         </div>
-        </Fold>
+        </>}
       </section>
       )}
     </>
-  );
-}
-
-// a group: its name, one line that says it all, and the cards folded under "Show details"
-function Fold({ title, level, line, source, open, children }) {
-  return (
-    <details className="live-fold" open={open || undefined}>
-      <summary>
-        <span className="live-fold-head"><i className="ew-dot small" style={{ background: LEVEL_COL[level || 0] }} /><b>{title}</b></span>
-        <span className="live-fold-line">{line}</span>
-        <span className="live-fold-more"><span className="more">Show details</span><span className="less">Hide details</span></span>
-      </summary>
-      {source && <p className="live-fold-src">{source}</p>}
-      {children}
-    </details>
   );
 }
 
