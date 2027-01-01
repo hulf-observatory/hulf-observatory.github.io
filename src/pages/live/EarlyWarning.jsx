@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLiveJson } from './data';
 import { squares, ranked, gauges, bandOf, wettestByDay } from './warning';
 import { API, num, hiBand, rainBand, LEVEL, LEVEL_COL, fmtStamp, savedPlace, placeBrief, onDay } from '../here/lib';
-import { useNowcast, cityNowcast, localNowcast, sayNowcast, sayAreas, clock, rainToday, StationMap, RadarLoop, KINDS, nowcastKind } from './nowcast';
+import { useNowcast, cityNowcast, localNowcast, sayNowcast, clock, rainToday, StationMap, RadarLoop, KINDS, nowcastKind } from './nowcast';
 import { BandGraph, DayBars } from './ForecastGraphs';
 import LiveTabs, { useLiveTab } from './LiveTabs';
 
@@ -53,7 +53,8 @@ export default function EarlyWarning({ children }) {
       <section className="ew" aria-label="Forecast and warning">
         {/* by theme (Teja, 1 Jan 2027): IMD's nowcast for the next three hours, then its grid for the days ahead */}
         {tab === 'h3' && <>
-        {!city && <p className="live-fold-src">IMD has no current nowcast for the stations here.</p>}
+        <p className="live-fold-src">{city ? `IMD nowcast, issued ${clock(city.issued)}, valid up to ${clock(city.until)}` : 'IMD has no current nowcast for the stations here.'}</p>
+        {city && <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><i className="ew-dot small" style={{ background: LEVEL_COL[i] }} />{l}</span>)}</p>}
         {city && (
         <div className="live-grid">
           {KINDS.map(([kind, title], i) => ({ kind, title, k: nowcastKind(city, kind), always: i < 3 })).filter((x) => x.always || x.k.warned.length).map(({ kind, title, k }) => (
@@ -61,9 +62,7 @@ export default function EarlyWarning({ children }) {
             <div key={kind} className="live-card nc-card">
               <div className="live-card-text">
                 <h3 className="live-title"><i className="ew-dot" style={{ background: LEVEL_COL[k.level] }} />{title}</h3>
-                {k.warned.length > 0 && <div className="live-value">{k.warned.length}<span className="live-unit">of {city.on.length} areas warned</span></div>}
-                <p className="live-line">{k.warned.length ? <><b>{k.what.replace(/^./, (ch) => ch.toUpperCase())}</b> around {sayAreas(k.warned)}.</> : 'No warning'}</p>
-                <p className="live-updated">IMD nowcast, issued {clock(city.issued)}, valid up to {clock(city.until)}</p>
+                {k.warned.length ? <ul className="nc-list">{k.warned.map((st) => <li key={st.station}><i className="ew-dot small" style={{ background: LEVEL_COL[st.level] }} /><b>{st.station}</b><span>{st.say}</span></li>)}</ul> : <p className="nc-say">No warning</p>}
               </div>
               {k.warned.length > 0 && <div className="live-card-graphic ew-gfx"><StationMap warnedOnly stations={k.stations} label={`The areas in and around HMDA warned for ${kind}`} /><p className="fg-cap">Map: OpenFreeMap, OpenStreetMap</p></div>}
             </div>
@@ -72,7 +71,6 @@ export default function EarlyWarning({ children }) {
           <Link to="/live/forecast#radar" className="live-card live-card--radar">
             <div className="live-card-text">
               <h3 className="live-title">Radar</h3>
-              <p className="live-line">Where it is raining now and how the rain is moving.</p>
               <span className="live-open" aria-label="Explore the radar">Explore <Arrow /></span>
             </div>
             <div className="live-card-graphic"><RadarLoop radar={radar} /></div>

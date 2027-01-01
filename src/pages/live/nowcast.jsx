@@ -35,7 +35,7 @@ export const KINDS = [['rain', 'Rain'], ['thunderstorm', 'Thunderstorm and gusts
 // n: cityNowcast() or localNowcast(); its stations: n.stations (city) or n.around (a place)
 export function nowcastKind(n, kind) {
   const ids = KIND[kind]; const has = (s) => (s.cats || []).some((c) => ids.includes(c));
-  const warned = n.warned.filter(has);
+  const warned = n.warned.filter(has).map((s) => ({ ...s, say: SHORT[[...ids].reverse().find((c) => s.cats.includes(c))] }));   // each with its own wording
   const cat = [...ids].reverse().find((c) => warned.some((s) => (s.cats || []).includes(c)));
   return { warned, level: Math.max(0, ...warned.map((s) => s.level || 0)), what: cat ? SHORT[cat] : null,
     stations: (n.stations || n.around || []).map((s) => (s.level == null ? s : { ...s, level: has(s) ? s.level : 0 })) };

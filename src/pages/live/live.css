@@ -211,3 +211,10 @@ body.is-live { background: var(--surface-2); }                 /* grey ground so
 /* a nowcast theme: its name with the colour dot beside it */
 .nc-card .live-title { display: flex; align-items: center; gap: 10px; }
 .nc-card .live-title .ew-dot { flex: none; }
+.nc-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 10px; font-size: 13px; color: var(--text-2); }
+.nc-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.nc-say { margin: 4px 0 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.nc-say b { color: var(--ink); }
+.nc-list { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13.5px; }
+.nc-list li { display: flex; align-items: baseline; gap: 8px; padding: 4px 0; border-top: 1px solid var(--border); }
+.nc-list li span { margin-left: auto; color: var(--text-2); text-align: right; }
