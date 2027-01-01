@@ -35,12 +35,15 @@ body.is-live { background: var(--surface-2); }                 /* grey ground so
 .live-level b { color: var(--ink); }
 .live-level .ew-dot { align-self: center; }
 /* the two tabs inside City and A place: plain words on a line, the open one underlined */
-.live-tabs { display: flex; align-items: flex-end; gap: 28px; border-bottom: 1px solid var(--border-2); }
-.live-tabs button { margin: 0 0 -1px; padding: 10px 2px 9px; border: 0; border-bottom: 3px solid transparent; background: none; font: 700 19px/1.3 var(--font-ui); color: var(--text-2); cursor: pointer; }
-.live-tabs button:hover { color: var(--ink); }
-.live-tabs button.on { color: var(--ink); border-bottom-color: var(--ink); }
+.live-tabs { display: flex; align-items: flex-end; gap: 12px; }
+.live-tabs-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 1; max-width: 720px; padding: 4px; background: var(--border); border-radius: var(--r-ctl); }
+.live-tabs button { display: block; margin: 0; padding: 10px 18px; border: 1px solid transparent; border-radius: var(--r-pill); background: none; color: var(--text-2); text-align: left; cursor: pointer; transition: background .12s; }
+.live-tabs button b { display: block; font: 700 19px/1.3 var(--font-ui); }
+.live-tabs button span { display: block; font: 400 14px/1.35 var(--font-ui); color: var(--muted); }
+.live-tabs button.on { background: var(--surface); border-color: var(--border); color: var(--ink); }
+.live-tabs button:not(.on):hover { background: rgba(255, 255, 255, .55); }
 .live-tabs button:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
-@media (max-width: 767px) { .live-tabs { gap: 20px; } .live-tabs button { padding: 8px 0 7px; font-size: 16px; } .live-level { font-size: 15px; } }
+@media (max-width: 767px) { .live-tabs button { padding: 7px 10px; } .live-tabs button b { font-size: 15px; } .live-tabs button span { display: none; } .live-level { font-size: 15px; } }
 .ew-dot { display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .15); }
 .ew-dot.small { width: 10px; height: 10px; margin-right: 6px; }
 /* the three forecast cards are .live-card; their pictures sit at the foot of the right half with a caption */

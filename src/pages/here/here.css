@@ -141,7 +141,10 @@ button.here-warnhead { cursor: pointer; }
   .here-keep p { margin-top: 3px; }
   .here-keep .here-btn { height: 30px; padding: 0 10px; font-size: 13px; }
   .here .live-tabs { flex: none; margin: 4px 12px 8px; }
-  .here .live-tabs .here-count { display: block; margin: 0 0 9px auto; font-size: 12.5px; color: var(--muted); }
+  .here .live-tabs-seg { padding: 3px; }
+  .here .live-tabs button { padding: 4px 8px; }
+  .here .live-tabs button b { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; font-size: 13.5px; white-space: nowrap; }
+  .here .live-tabs .tab-note { font: 400 12px/1 var(--font-ui); color: var(--muted); }
   .here-deck::-webkit-scrollbar { display: none; }
   .here-deck { display: flex; flex: 1; min-height: 0; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .here-slide { display: flex; flex-direction: column; flex: 0 0 100%; padding: 0 12px 12px; overflow-y: auto; scroll-snap-align: start; scroll-snap-stop: always; }

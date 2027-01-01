@@ -128,9 +128,8 @@ export default function Here() {
       {!picking && view && !view.outside && (
         <>
           <div className="here-level d-only">{all.find((c) => c.id === 'next3')?.groupNote}</div>
-          <LiveTabs tab={tab} onTab={setTab}>
-            <span className="here-count m-only" aria-live="polite">{Math.min(slide, shown.length - 1) + 1} of {shown.length} · swipe</span>
-          </LiveTabs>
+          {/* on a phone the open tab carries the card count, so the tabs stay one short row */}
+          <LiveTabs tab={tab} onTab={setTab} note={`${Math.min(slide, shown.length - 1) + 1}/${shown.length}`} />
           <div className="here-deck" ref={deck} onScroll={onScroll}>
             {shown.map((c) => (
               <Fragment key={c.id}>
