@@ -348,6 +348,7 @@ function build(D, place, late) {
   const inside = (id) => (find(D, id, lat, lon) ? 'Inside' : 'Outside');
   const pin = at('pincodes'); const asm = at('assembly');
 
+  const fcWarned = !noFc && (rainBand(wetDay.rain)[3] > 0 || (hiDay && hiBand(hiDay.hi)[3] > 0));
   const cards = [
     { id: 'sum', name: 'Summary', phone: true,
       body: (go) => {
@@ -372,14 +373,15 @@ function build(D, place, late) {
       } },
 
     { id: 'next3', name: 'Next 3 hours', wide: true, bare: true, group: 'Next 3 hours',
-      groupNote: <p><Dot c={LEVEL_COL[top]} /><span>Local warning: <b>{LEVEL[top]}</b>. {!nc ? 'No nowcast' : nc.level > 0 ? `${(sayKinds(nc.warned) || 'a warning').replace(/^./, (ch) => ch.toUpperCase())} in the next 3 hours` : 'No warning in the next 3 hours'}; {lv.level > 0 ? `${lv.what.toLowerCase()} forecast on ${onDay(lv.t)}` : 'no warning in the days ahead'}{rows.some((r) => r.when === 'Now' && (r.b?.[3] ?? 0) > 0) ? `; ${reasons.toLowerCase()}` : ''}.</span></p>,
+      groupNote: <p><Dot c={LEVEL_COL[top]} /><span>Local warning: <b>{LEVEL[top]}</b>{top > 0 && <>. {!nc ? 'No nowcast' : nc.level > 0 ? `${(sayKinds(nc.warned) || 'a warning').replace(/^./, (ch) => ch.toUpperCase())} in the next 3 hours` : 'No warning in the next 3 hours'}; {lv.level > 0 ? `${lv.what.toLowerCase()} forecast on ${onDay(lv.t)}` : 'no warning in the days ahead'}{rows.some((r) => r.when === 'Now' && (r.b?.[3] ?? 0) > 0) ? `; ${reasons.toLowerCase()}` : ''}</>}.</span></p>,
       // as on the City page: the issue time and the legend once, a plain tag for a theme with no warning, and for a
       // warned theme its stations; the ring map only when something is warned
       body: () => (!nc ? <p className="live-fold-src">{lastNowcastEnd(D.nc) ? `IMD’s last nowcast ran up to ${clock(lastNowcastEnd(D.nc))}. The next one has not come yet.` : 'IMD has no nowcast for the stations around here.'}</p> : (
         <>
           <p className="live-fold-src">IMD nowcast, issued {clock(nc.issued)}, valid up to {clock(nc.until)}</p>
-          <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><Dot c={LEVEL_COL[i]} small />{l}</span>)}</p>
-          <p className="nc-quiet">{KINDS.slice(0, 3).filter(([kind]) => !nowcastKind(nc, kind).warned.length).map(([kind, title]) => <span key={kind}><Dot c={LEVEL_COL[0]} small />{title}<small>No warning</small></span>)}</p>
+          {/* the legend and the themes' tags only when something is warned: else the line on top has said it */}
+          {nc.level > 0 && <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><Dot c={LEVEL_COL[i]} small />{l}</span>)}</p>}
+          {nc.level > 0 && <p className="nc-quiet">{KINDS.slice(0, 3).filter(([kind]) => !nowcastKind(nc, kind).warned.length).map(([kind, title]) => <span key={kind}><Dot c={LEVEL_COL[0]} small />{title}<small>No warning</small></span>)}</p>}
           {KINDS.map(([kind, title]) => ({ kind, title, k: nowcastKind(nc, kind) })).filter((x) => x.k.warned.length).map(({ kind, title, k }) => (
             <div key={kind} className="live-card nc-card nc-local">
               <h3 className="live-title"><Dot c={LEVEL_COL[k.level]} />{title}</h3>
@@ -394,8 +396,8 @@ function build(D, place, late) {
     { id: 'tempfc', name: 'Temperature', title: 'Temperature', group: 'Next 5 days', groupNote: (
         <div className="here-top">
           <p className="live-fold-src">{fcSource}</p>
-          {!noFc && <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><Dot c={LEVEL_COL[i]} small />{l}</span>)}</p>}
-          {!noFc && <p className="nc-quiet">
+          {fcWarned && <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><Dot c={LEVEL_COL[i]} small />{l}</span>)}</p>}
+          {fcWarned && <p className="nc-quiet">
             <button type="button" onClick={jump('here-rainfc')}><Dot c={LEVEL_COL[rainBand(wetDay.rain)[3]]} small />Rain<small>{rainBand(wetDay.rain)[3] > 0 ? `${rainBand(wetDay.rain)[1]}, ${onDay(wetDay.t)}` : 'No warning'}</small></button>
             {hiDay && <button type="button" onClick={jump('here-heatfc')}><Dot c={LEVEL_COL[hiBand(hiDay.hi)[3]]} small />Heat<small>{hiBand(hiDay.hi)[3] > 0 ? `${LEVEL[hiBand(hiDay.hi)[3]]}, ${onDay(hiDay.t)}` : 'No warning'}</small></button>}
           </p>}

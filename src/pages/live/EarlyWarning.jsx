@@ -46,6 +46,9 @@ export default function EarlyWarning({ children }) {
   // the highest 3-hour value of one measure over the days ahead, and the area that has it
   const peak = (key) => cells.map((c) => ({ c, v: Math.max(-Infinity, ...c.steps.map((x) => x[key]).filter((v) => v != null)) })).sort((a, b) => b.v - a.v)[0];
 
+  // the legend and the theme boxes show only when something is warned: else the line on top has said it once
+  const fcWarned = (wet && rainBand(wet.v)[3] > 0) || (hiTop && hiBand(hiTop.v)[3] > 0);
+
   return (
     <>
       <p className="live-level"><i className="ew-dot" style={{ background: LEVEL_COL[top] }} />
@@ -55,9 +58,9 @@ export default function EarlyWarning({ children }) {
         {/* by theme (Teja, 1 Jan 2027): IMD's nowcast for the next three hours, then its grid for the days ahead */}
         {tab === 'live' && <>
         <p className="live-fold-src">{city ? `IMD nowcast, issued ${clock(city.issued)}, valid up to ${clock(city.until)}` : lastNowcastEnd(nc) ? `IMD’s last nowcast ran up to ${clock(lastNowcastEnd(nc))}. The next one has not come yet.` : 'IMD has no nowcast for the stations here.'}</p>
-        {city && <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><i className="ew-dot small" style={{ background: LEVEL_COL[i] }} />{l}</span>)}</p>}
+        {city && city.level > 0 && <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><i className="ew-dot small" style={{ background: LEVEL_COL[i] }} />{l}</span>)}</p>}
         {/* a theme with no warning is a plain button-like tag, in the home page's look; only a warned theme gets a card */}
-        {city && <p className="nc-quiet">{KINDS.slice(0, 3).filter(([kind]) => !nowcastKind(city, kind).warned.length).map(([kind, title]) => <span key={kind}><i className="ew-dot small" style={{ background: LEVEL_COL[0] }} />{title}<small>No warning</small></span>)}</p>}
+        {city && city.level > 0 && <p className="nc-quiet">{KINDS.slice(0, 3).filter(([kind]) => !nowcastKind(city, kind).warned.length).map(([kind, title]) => <span key={kind}><i className="ew-dot small" style={{ background: LEVEL_COL[0] }} />{title}<small>No warning</small></span>)}</p>}
         {city && city.level > 0 && <div className="live-grid">
           {KINDS.map(([kind, title]) => ({ kind, title, k: nowcastKind(city, kind) })).filter((x) => x.k.warned.length).map(({ kind, title, k }) => (
             // the name with its colour dot; a map only where areas are warned; no Explore, as there is nothing more to open
@@ -73,12 +76,12 @@ export default function EarlyWarning({ children }) {
         </>}
         {tab === 'fc' && <>
         <p className="live-fold-src">{run}. The band runs from the lowest to the highest area.</p>
-        <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><i className="ew-dot small" style={{ background: LEVEL_COL[i] }} />{l}</span>)}</p>
+        {fcWarned && <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><i className="ew-dot small" style={{ background: LEVEL_COL[i] }} />{l}</span>)}</p>}
         {/* the two themes that carry a warning level, each opening its card below */}
-        <p className="nc-quiet">
+        {fcWarned && <p className="nc-quiet">
           <button type="button" onClick={jump('fc-rain')}><i className="ew-dot small" style={{ background: LEVEL_COL[rainBand(wet.v)[3]] }} />Rain<small>{rainBand(wet.v)[3] > 0 ? `${rainBand(wet.v)[1]} around ${wet.c.name}` : 'No warning'}</small></button>
           {hiTop && <button type="button" onClick={jump('fc-heat')}><i className="ew-dot small" style={{ background: LEVEL_COL[hiBand(hiTop.v)[3]] }} />Heat<small>{hiBand(hiTop.v)[3] > 0 ? `${LEVEL[hiBand(hiTop.v)[3]]} around ${hiTop.c.name}` : 'No warning'}</small></button>}
-        </p>
+        </p>}
         <div className="live-grid">
           <Card title="Temperature" value={hot ? Math.round(hot.v) : '–'} unit="°C" to="/live/forecast#temp"
             graphic={<><BandGraph pts={bandOf(cells, 'temp')} label="Temperature over the days ahead, lowest to highest across the region" /></>}>
