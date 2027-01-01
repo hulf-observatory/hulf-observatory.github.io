@@ -218,3 +218,8 @@ body.is-live { background: var(--surface-2); }                 /* grey ground so
 .nc-list { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13.5px; }
 .nc-list li { display: flex; align-items: baseline; gap: 8px; padding: 4px 0; border-top: 1px solid var(--border); }
 .nc-list li span { margin-left: auto; color: var(--text-2); text-align: right; }
+.nc-quiet { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 12px; }
+.nc-quiet:empty { display: none; }
+.nc-quiet span { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; border: 1px solid var(--ink); border-radius: var(--r-ctl); background: var(--surface); font: 700 15px/1.2 var(--font-ui); color: var(--ink); }
+.nc-quiet small { font: 400 13px/1.2 var(--font-ui); color: var(--muted); }
+@media (max-width: 767px) { .nc-quiet span { flex: 1 1 100%; } .nc-quiet small { margin-left: auto; } }

@@ -55,9 +55,11 @@ export default function EarlyWarning({ children }) {
         {tab === 'h3' && <>
         <p className="live-fold-src">{city ? `IMD nowcast, issued ${clock(city.issued)}, valid up to ${clock(city.until)}` : 'IMD has no current nowcast for the stations here.'}</p>
         {city && <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><i className="ew-dot small" style={{ background: LEVEL_COL[i] }} />{l}</span>)}</p>}
+        {/* a theme with no warning is a plain button-like tag, in the home page's look; only a warned theme gets a card */}
+        {city && <p className="nc-quiet">{KINDS.slice(0, 3).filter(([kind]) => !nowcastKind(city, kind).warned.length).map(([kind, title]) => <span key={kind}><i className="ew-dot small" style={{ background: LEVEL_COL[0] }} />{title}<small>No warning</small></span>)}</p>}
         {city && (
         <div className="live-grid">
-          {KINDS.map(([kind, title], i) => ({ kind, title, k: nowcastKind(city, kind), always: i < 3 })).filter((x) => x.always || x.k.warned.length).map(({ kind, title, k }) => (
+          {KINDS.map(([kind, title]) => ({ kind, title, k: nowcastKind(city, kind) })).filter((x) => x.k.warned.length).map(({ kind, title, k }) => (
             // the name with its colour dot; a map only where areas are warned; no Explore, as there is nothing more to open
             <div key={kind} className="live-card nc-card">
               <div className="live-card-text">
