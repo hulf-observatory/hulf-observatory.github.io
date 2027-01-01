@@ -14,7 +14,7 @@ import LiveTabs, { useLiveTab } from '../live/LiveTabs';
 import { BandGraph, DayBars } from '../live/ForecastGraphs';
 import { CategoryBar, DotDensity, WindGrid, AQI, HEAT_INDEX } from '../live/Graphics';
 import { gauges } from '../live/warning';
-import { localNowcast, sayThemes, sayKinds, themes, clock, gaugeHere, ncColour, StationMap, RadarLoop, KINDS, nowcastKind } from '../live/nowcast';
+import { localNowcast, sayThemes, sayKinds, themes, clock, gaugeHere, ncColour, StationMap, RadarLoop, KINDS, nowcastKind, gaugePoints } from '../live/nowcast';
 import '../live/live.css';
 import './here.css';
 
@@ -394,7 +394,7 @@ function build(D, place, late) {
         </>
       )),
       gfx: !noFc && stepTop('temp') && <><BandGraph height={GH()} pts={stepLine('temp')} colour="#D3612A" fill="#FCEBD9" unit="G°C" label="Temperature forecast for the days ahead" /><p className="fg-cap">Temperature at this place, every 3 hours</p></>,
-      link: { label: 'See the city forecast', to: '/live/forecast#temp' } },
+      link: { label: 'Forecast', to: '/live/forecast#temp' } },
 
     { id: 'humfc', name: 'Humidity', title: 'Humidity',
       body: () => (noFc || !stepTop('rh') ? <p className="here-line">{noFc || 'Not in this forecast.'}</p> : (
@@ -404,7 +404,7 @@ function build(D, place, late) {
         </>
       )),
       gfx: !noFc && stepTop('rh') && <><BandGraph height={GH()} pts={stepLine('rh')} colour="#3F76B0" fill="#E3ECF5" unit="G%" label="Humidity forecast for the days ahead" /><p className="fg-cap">Humidity at this place, every 3 hours</p></>,
-      link: { label: 'See the city forecast', to: '/live/forecast' } },
+      link: { label: 'Forecast', to: '/live/forecast' } },
 
     { id: 'heatfc', name: 'Heat forecast', title: 'Heat index',
       body: () => (noFc || !hiDay ? <p className="here-line">{noFc || 'No heat index in this forecast.'}</p> : (
@@ -415,7 +415,7 @@ function build(D, place, late) {
         </>
       )),
       gfx: !noFc && hiDay && <><BandGraph height={GH()} pts={fc.steps.filter((x) => x.hi != null).map((x) => ({ t: x.t, lo: x.hi, hi: x.hi }))} thresh={36} label="Heat index forecast for the days ahead" /><p className="fg-cap">Heat index at this place. Dashes: “be aware” from 36°</p></>,
-      source: 'Heat index is our sum, from the forecast temperature and humidity.', link: { label: 'See the city forecast', to: '/live/forecast#heat' } },
+      source: 'Heat index is our sum, from the forecast temperature and humidity.', link: { label: 'Forecast', to: '/live/forecast#heat' } },
 
     { id: 'rainfc', name: 'Rain forecast', title: 'Rain',
       body: () => (noFc ? <p className="here-line">{noFc}</p> : (
@@ -426,7 +426,7 @@ function build(D, place, late) {
         </>
       )),
       gfx: !noFc && <><DayBars height={GH()} days={fc.days.map((d) => ({ t: d.t, v: d.rain }))} label="Rain forecast for each day ahead" /><p className="fg-cap">Rain each day at this place, mm</p></>,
-      link: { label: 'See the city forecast', to: '/live/forecast#rain' } },
+      link: { label: 'Forecast', to: '/live/forecast#rain' } },
 
     { id: 'windfc', name: 'Wind', title: 'Wind',
       body: () => (noFc || !stepTop('wind') ? <p className="here-line">{noFc || 'Not in this forecast.'}</p> : (
@@ -436,7 +436,7 @@ function build(D, place, late) {
         </>
       )),
       gfx: !noFc && stepTop('wind') && <><BandGraph height={GH()} pts={stepLine('wind')} colour="#3F76B0" fill="#E3ECF5" unit="Gkm/h" label="Wind forecast for the days ahead" /><p className="fg-cap">Wind at this place, every 3 hours, km/h</p></>,
-      link: { label: 'See the city forecast', to: '/live/forecast' } },
+      link: { label: 'Forecast', to: '/live/forecast' } },
 
     { id: 'cloudfc', name: 'Cloud', title: 'Cloud',
       body: () => (noFc || !stepTop('cloud') ? <p className="here-line">{noFc || 'Not in this forecast.'}</p> : (
@@ -446,7 +446,7 @@ function build(D, place, late) {
         </>
       )),
       gfx: !noFc && stepTop('cloud') && <><BandGraph height={GH()} pts={stepLine('cloud')} colour="#6B7280" fill="#ECEEF1" unit="G% of the sky" label="Cloud forecast for the days ahead" /><p className="fg-cap">Cloud over this place, every 3 hours</p></>,
-      link: { label: 'See the city forecast', to: '/live/forecast' } },
+      link: { label: 'Forecast', to: '/live/forecast' } },
 
     // Now, in the City page's order (Teja, 1 Jan 2027): temperature, humidity, heat index · rain, radar · wind, air · water
     { id: 'temp', name: 'Temperature', title: 'Temperature', group: 'Now', groupNote: <p>The nearest stations to this place</p>,
@@ -456,7 +456,7 @@ function build(D, place, late) {
           <p className="here-line">At the nearest station, <b>{hiSt.s.name}</b>, {fmtKm(hiSt.d)} away.</p>
         </>
       ) : <p className="here-line">No reading near here.</p>),
-      source: `TGDPS. As of ${fmtStamp(D.hi?.as_of)}.`, link: { label: 'See temperature across the city', to: '/live/weather#s-temp' } },
+      source: `TGDPS. As of ${fmtStamp(D.hi?.as_of)}.`, link: { label: 'Temperature', to: '/live/weather#s-temp' } },
 
     { id: 'humid', name: 'Humidity', title: 'Humidity',
       gfx: hiSt && <DotDensity value={num(hiSt.s.rh_pct)} colour="#185FA5" label={`Humidity ${Math.round(num(hiSt.s.rh_pct))} %`} />,
@@ -466,7 +466,7 @@ function build(D, place, late) {
           <p className="here-line">At the nearest station, <b>{hiSt.s.name}</b>, {fmtKm(hiSt.d)} away.</p>
         </>
       ) : <p className="here-line">No reading near here.</p>),
-      source: `TGDPS. As of ${fmtStamp(D.hi?.as_of)}.`, link: { label: 'See humidity across the city', to: '/live/weather#s-rh' } },
+      source: `TGDPS. As of ${fmtStamp(D.hi?.as_of)}.`, link: { label: 'Humidity', to: '/live/weather#s-rh' } },
 
     { id: 'heat', name: 'Heat', title: 'Heat index',
       gfx: hiNow != null && <CategoryBar value={Math.round(hiNow)} {...HEAT_INDEX} unit="°" label={`Heat index ${Math.round(hiNow)} °C`} />,
@@ -477,7 +477,7 @@ function build(D, place, late) {
           <p className="here-line">From the temperature and humidity at <b>{hiSt.s.name}</b>.</p>
         </>
       ) : <p className="here-line">No reading near here.</p>),
-      source: `TGDPS; heat index by the US National Weather Service formula, IMD’s bands. As of ${fmtStamp(D.hi?.as_of)}.`, link: { label: 'See heat across the city', to: '/live/weather#s-hi' } },
+      source: `TGDPS; heat index by the US National Weather Service formula, IMD’s bands. As of ${fmtStamp(D.hi?.as_of)}.`, link: { label: 'Heat index', to: '/live/weather#s-hi' } },
 
     { id: 'rain', name: 'Rain', title: 'Rain',
       body: () => (st ? (
@@ -487,13 +487,14 @@ function build(D, place, late) {
           <p className="here-line"><Tag b={rainBand(rainNow)} /></p>
         </>
       ) : <p className="here-line">No gauge reading near here.</p>),
-      source: `Since 8:30 am · TGDPS${st ? `, ${fmtStamp(st.s.time)}` : ''}`, link: { label: 'See rain across the city', to: '/live/weather#s-rain' } },
+      gfx: st && <><StationMap height={GH()} reach={9} rings={false} place={place} points={gaugePoints(gauges(D.rain).map((g) => ({ ...g, v: gaugeHere(g.s, gauges(D.rain)) }))).map((p) => ({ ...p, name: '' }))} label="The rain gauges around this place, those with rain today in blue" /><p className="fg-cap">Gauges around this place. Map: OpenFreeMap, OpenStreetMap</p></>,
+      source: `Since 8:30 am · TGDPS${st ? `, ${fmtStamp(st.s.time)}` : ''}`, link: { label: 'Rain', to: '/live/weather#s-rain' } },
 
     // the radar in a card of its own, as on the City page (Teja, 1 Jan 2027)
     { id: 'radar', name: 'Radar', title: 'Radar',
       body: () => null,
       gfx: <RadarLoop radar={D.radar} devCopy={radarDevCopy} />,
-      link: { label: 'See rain across the city', to: '/live/weather#s-rain' } },
+      link: { label: 'Rain', to: '/live/weather#s-rain' } },
 
     { id: 'wind', name: 'Wind', title: 'Wind',
       gfx: wind && num(wind.s.from_deg) != null && <WindGrid from={num(wind.s.from_deg)} colour="#185FA5" label="Arrows pointing where the wind is going" />,
@@ -504,7 +505,7 @@ function build(D, place, late) {
           <p className="here-line">At the nearest station, <b>{wind.s.name.split(',')[0]}</b>, {fmtKm(wind.d)} away.</p>
         </>
       ) : <p className="here-line">No wind reading near here.</p>),
-      source: `${D.wind?.source || 'CPCB/TSPCB and Weather Union'}.${D.wind?.as_of ? ` As of ${fmtStamp(D.wind.as_of)}.` : ''}`, link: { label: 'See wind across the city', to: '/live/weather#s-wind' } },
+      source: `${D.wind?.source || 'CPCB/TSPCB and Weather Union'}.${D.wind?.as_of ? ` As of ${fmtStamp(D.wind.as_of)}.` : ''}`, link: { label: 'Wind', to: '/live/weather#s-wind' } },
 
     { id: 'air', name: 'Air', title: 'Air quality',
       gfx: aqi != null && <CategoryBar value={Math.round(aqi)} {...AQI} label={`AQI ${Math.round(aqi)}`} />,
@@ -516,7 +517,7 @@ function build(D, place, late) {
           {air.d > 5 && <p className="here-line">The nearest monitor is far from here, so this may not match the air at this spot.</p>}
         </>
       ) : <p className="here-line">No monitor reading.</p>),
-      source: `${D.air?.source || 'CPCB/TSPCB'}. As of ${fmtStamp(D.air?.as_of)}.`, link: { label: 'See air quality across the city', to: '/live/weather#s-air' } },
+      source: `${D.air?.source || 'CPCB/TSPCB'}. As of ${fmtStamp(D.air?.as_of)}.`, link: { label: 'Air quality', to: '/live/weather#s-air' } },
 
     { id: 'water', name: 'Water', title: 'Water',
       body: () => (
@@ -529,7 +530,7 @@ function build(D, place, late) {
           {sec && sec.d > 4 && <p className="here-line">The nearest tanker section is far from here.</p>}
         </>
       ),
-      source: 'Telangana Ground Water Dept and CGWB; HMWSSB', link: { label: 'See water across the city', to: '/live' } },
+      source: 'Telangana Ground Water Dept and CGWB; HMWSSB', link: { label: 'Water', to: '/live' } },
 
     { id: 'now', name: 'Today', title: 'Where this is today', group: 'About this place', groupNote: <p>Boundaries, walking times and where the rain goes</p>,
       body: () => <KV rows={[
@@ -537,7 +538,7 @@ function build(D, place, late) {
         find(D, 'scb', lat, lon) ? ['Cantonment', 'Secunderabad Cantonment Board'] : null, mandal ? ['Mandal', mandal.mandal, `${titleCase(mandal.district)} district`] : null,
         asm ? ['Assembly seat', asm.name] : null, pin ? ['Pincode', pin.pincode, pin.office] : null,
       ]} />,
-      source: 'GHMC ward map, Dec 2025; Govt of Telangana; Chief Electoral Officer; Dept of Posts.', link: { label: 'See this on the map', href: `${MAPS_URL}/` } },
+      source: 'GHMC ward map, Dec 2025; Govt of Telangana; Chief Electoral Officer; Dept of Posts.', link: { label: 'Layers', href: `${MAPS_URL}/` } },
 
     { id: 'old', name: 'Before', title: 'Where this was before',
       body: () => <KV rows={[
@@ -547,7 +548,7 @@ function build(D, place, late) {
         ['GHMC (to 2025)', inside('ghmc')], ['MCH (old city corporation)', inside('mch')], ['HUDA · CDA · HADA', ['huda', 'cda', 'hada'].map(inside).join(' · ')],
         old.d10 ? ['District (10 districts)', titleCase(old.d10.district)] : null,
       ]} />,
-      source: 'GHMC; HMDA; Census of India, 2011; Survey of India.', link: { label: 'See this on the map', href: `${MAPS_URL}/` } },
+      source: 'GHMC; HMDA; Census of India, 2011; Survey of India.', link: { label: 'Layers', href: `${MAPS_URL}/` } },
 
     { id: 'access', name: 'On foot', title: 'On foot from here',
       body: () => (!late ? <p className="here-line">Loading…</p> : !acc?.near ? <p className="here-line">No walking data for this spot.</p> : (
@@ -559,21 +560,20 @@ function build(D, place, late) {
           </tbody>
         </table>
       )),
-      source: 'Accessibility Atlas: walking time along streets, up to 15 minutes.', link: { label: 'See walking times on the map', href: `${SITE}/access/` } },
+      source: 'Accessibility Atlas: walking time along streets, up to 15 minutes.', link: { label: 'Accessibility Atlas', href: `${SITE}/access/` } },
 
     { id: 'catch', name: 'Catchment', title: 'Where the rain goes',
       body: () => (!late ? <p className="here-line">Loading…</p> : !lk ? <p className="here-line">No catchment data for this spot.</p> : (
         <>
-          <p className="here-line first">Rain falling here flows to</p>
           <div className="here-num mid">{lk.lake || lk.river ? flowsTo : 'no lake or river found'}</div>
           <KV rows={[
             lk.lake?.tr ? ['Then towards', `the ${lk.lake.tr}`] : null, !lk.lake && lk.river && lk.toRiver ? ['Distance to the river', fmtKm(lk.toRiver / 1000)] : null,
             lk.lake?.ca ? ['The lake’s catchment', `${(lk.lake.ca / 1e6).toFixed(1)} sq km`] : null, lk.elev != null ? ['Ground height here', `${Math.round(lk.elev)} m above sea level`] : null,
           ]} />
-          {(lk.lake || lk.river) && <><FlowMap D={D} place={place} lk={lk} /><p className="fg-cap">{lk.lake ? 'This place, the lake (dark blue) and the path of its water onward.' : 'This place, the streams around it and the river.'}</p></>}
+          {(lk.lake || lk.river) && <><FlowMap D={D} place={place} lk={lk} /><p className="fg-cap">Map: OpenFreeMap, OpenStreetMap</p></>}
         </>
       )),
-      source: 'Lake Atlas: flow paths worked out from terrain; lake outlines from HMDA. Base map © OpenStreetMap contributors, OpenFreeMap.', link: { label: lk?.lake ? 'See this lake on the map' : 'See this river on the map', href: `${SITE}/lakes/?pt=${lon.toFixed(5)},${lat.toFixed(5)}` } },
+      source: 'Lake Atlas: flow paths worked out from terrain; lake outlines from HMDA. Base map © OpenStreetMap contributors, OpenFreeMap.', link: { label: 'Lake Atlas', href: `${SITE}/lakes/?pt=${lon.toFixed(5)},${lat.toFixed(5)}` } },
 
     { id: 'contrib', name: 'Contribute', two: true, title: 'What people have told us near here',
       body: () => (
@@ -593,7 +593,7 @@ function build(D, place, late) {
           </div>
         </>
       ),
-      source: 'Community reports to the Observatory.', link: { label: 'See all reports', href: CONTRIBUTE_URL } },
+      source: 'Community reports to the Observatory.', link: { label: 'Contribute', href: CONTRIBUTE_URL } },
   ];
   return { title, sub, cards };
 }

@@ -86,10 +86,12 @@ export const sayNowcast = (n, areas = true) => (n.level > 0
 // ── the station map: the HMDA boundary, dots in the warning colours; with a place, rings at 10, 20 and 30 km around it ─────────────
 // warnedOnly (the City's theme cards, Teja 1 Jan 2027): only the stations with a warning are drawn, named; with none,
 // the boundary is filled in the no-warning green and says so.
-export function StationMap({ stations, place, reach = 62, height = 150, warnedOnly = false, label }) {
+// `points` ([{ lat, lon, colour, r, name }]) draws any dots in the same look: the rain gauges use it.
+export function StationMap({ stations, points, place, reach = 62, height = 150, warnedOnly = false, rings = true, label }) {
   const box = useRef(null);
   const shown = (stations || []).filter((s) => !warnedOnly || s.level > 0);
-  const key = shown.map((s) => `${s.station}:${s.level}`).join('|');
+  const dots = points || shown.map((s) => ({ lat: s.lat, lon: s.lon, name: s.level > 0 ? s.station : '', colour: ncColour(s.level), r: s.level > 0 ? 7 : 5 }));
+  const key = dots.map((d) => `${d.lat},${d.lon},${d.colour},${d.r}`).join('|');
   useEffect(() => {
     let gone = false; let m = null;
     Promise.all([loadMapLibre(), fetch(`${BASE}live/hmda.geojson`).then((r) => (r.ok ? r.json() : null)).catch(() => null)]).then(([maplibregl, hmda]) => {
@@ -99,14 +101,14 @@ export function StationMap({ stations, place, reach = 62, height = 150, warnedOn
       m.on('load', () => {
         if (gone) return;
         if (hmda) { m.addSource('hmda', { type: 'geojson', data: hmda }); m.addLayer({ id: 'hmda', type: 'line', source: 'hmda', paint: { 'line-color': '#374151', 'line-width': 1.2 } }); }
-        if (place) {
+        if (place && rings) {
           const circle = (r) => ({ type: 'Feature', properties: { r: `${r} km` }, geometry: { type: 'LineString', coordinates: Array.from({ length: 73 }, (_, i) => { const a = (i * 5 * Math.PI) / 180; return [place.lon + (r / (111.32 * Math.cos((place.lat * Math.PI) / 180))) * Math.sin(a), place.lat + (r / 110.57) * Math.cos(a)]; }) } });
           m.addSource('rings', { type: 'geojson', data: { type: 'FeatureCollection', features: RINGS.map(circle) } });
           m.addLayer({ id: 'rings', type: 'line', source: 'rings', paint: { 'line-color': '#4B5563', 'line-width': 1, 'line-dasharray': [3, 3] } });
           m.addLayer({ id: 'ring-names', type: 'symbol', source: 'rings', layout: { 'symbol-placement': 'line', 'text-field': ['get', 'r'], 'text-size': 10, 'text-font': ['Noto Sans Regular'], 'symbol-spacing': 600 }, paint: { 'text-color': '#374151', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
         }
-        m.addSource('st', { type: 'geojson', data: { type: 'FeatureCollection', features: shown.map((s) => ({ type: 'Feature', properties: { name: s.level > 0 ? s.station : '', colour: ncColour(s.level), r: s.level > 0 ? 7 : 5 }, geometry: { type: 'Point', coordinates: [s.lon, s.lat] } })) } });
-        m.addLayer({ id: 'st', type: 'circle', source: 'st', paint: { 'circle-radius': ['get', 'r'], 'circle-color': ['get', 'colour'], 'circle-stroke-color': 'rgba(0,0,0,.5)', 'circle-stroke-width': 1 } });
+        m.addSource('st', { type: 'geojson', data: { type: 'FeatureCollection', features: dots.map((d) => ({ type: 'Feature', properties: { name: d.name || '', colour: d.colour, r: d.r }, geometry: { type: 'Point', coordinates: [d.lon, d.lat] } })) } });
+        m.addLayer({ id: 'st', type: 'circle', source: 'st', paint: { 'circle-radius': ['get', 'r'], 'circle-color': ['get', 'colour'], 'circle-stroke-color': 'rgba(0,0,0,.45)', 'circle-stroke-width': ['case', ['>', ['get', 'r'], 3], 1, 0.4] } });
         m.addLayer({ id: 'st-names', type: 'symbol', source: 'st', layout: { 'text-field': ['get', 'name'], 'text-size': 11, 'text-font': ['Noto Sans Bold'], 'text-offset': [0, 1.1], 'text-anchor': 'top' }, paint: { 'text-color': '#111827', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
         if (place) new maplibregl.Marker({ color: '#111827', scale: 0.7 }).setLngLat([place.lon, place.lat]).addTo(m);
       });
@@ -160,6 +162,8 @@ export function rainToday(gs) {
   return { real: real.length > 0, top: real[0] || null, wet: real.length, n: (gs || []).length };
 }
 // one gauge near a place: its reading, or 0 when it is a lone small one. st: the gauge's row in stations.json
+// the gauges as dots for the station map: dry ones small and pale, wet ones blue
+export const gaugePoints = (gs) => [...(gs || [])].reverse().map((g) => ({ lat: +g.s.latitude, lon: +g.s.longitude, colour: g.v > 0 ? '#185FA5' : '#B7CDE4', r: g.v > 0 ? 5 : 2.5, name: g.v >= 0.5 ? g.s.location : '' }));
 export function gaugeHere(st, gs) {
   const v = num(st?.rainfall_mm) ?? 0;
   if (v <= 0 || v >= 0.5) return v;
