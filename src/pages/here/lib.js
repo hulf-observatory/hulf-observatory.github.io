@@ -179,7 +179,7 @@ export async function lakeLookup(D, lat, lon) {
   for (const cell of t?.cells || []) { const d = (cell[0] - lon) ** 2 + (cell[1] - lat) ** 2; if (d < bd) { bd = d; best = cell; } }
   if (!best) return null;
   const id = best[3] != null ? m.lake_ids[best[3]] : null;
-  return { elev: best[2], lake: id ? D.lgraph?.lakes?.[id] || null : null, river: best[4] != null ? (m.river_names[best[4]] || '').trim() || null : null, toRiver: best[5] ?? null };
+  return { elev: best[2], lakeId: id, lake: id ? D.lgraph?.lakes?.[id] || null : null, river: best[4] != null ? (m.river_names[best[4]] || '').trim() || null : null, toRiver: best[5] ?? null };
 }
 
 // Accessibility Atlas: walking minutes to the nearest of each kind, per 65 m hexagon (H3 level 10, files per level-7 parent).
@@ -205,6 +205,19 @@ export function loadMapLibre() {
   });
   return ml;
 }
+
+// The Lake Atlas's map file (lakes, streams, rivers, flow paths) is read with the PMTiles library, loaded like
+// MapLibre only when a card needs it.
+let pm = null;
+export function loadLakeTiles() {
+  pm ||= loadMapLibre().then((maplibregl) => new Promise((resolve, reject) => {
+    const reg = () => { maplibregl.addProtocol('pmtiles', new window.pmtiles.Protocol().tile); resolve(maplibregl); };
+    if (window.pmtiles) { reg(); return; }
+    const s = document.createElement('script'); s.src = `${BASE}here/vendor/pmtiles.js`; s.onload = reg; s.onerror = reject; document.head.appendChild(s);
+  }));
+  return pm;
+}
+export const LAKE_TILES = `pmtiles://${API}/lakes/lakes.pmtiles`;
 
 // Place search: Photon (komoot's public OpenStreetMap geocoder), limited to a box around HMDA.
 export const searchPlaces = (q) => json(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=17.4&lon=78.47&limit=5&bbox=77.9,16.9,79.1,17.95`)

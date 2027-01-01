@@ -6,6 +6,7 @@ import {
   num, titleCase, hiBand, rainBand, aqiBand, LEVEL, LEVEL_COL, km, fmtKm, nearest, fmtDay, fmtStamp,
   loadAll, find, square, forecast, lakeLookup, accessLookup, loadMapLibre, searchPlaces, radarDevCopy,
   savedPlace, savePlace, daysLevel, onDay,
+  loadLakeTiles, LAKE_TILES,
 } from './lib';
 import LiveSwitch, { LiveSource } from '../live/LiveSwitch';
 import LiveTabs, { useLiveTab } from '../live/LiveTabs';
@@ -230,6 +231,50 @@ function PlaceMap({ D, place, onPick }) {
   return <div className="here-map" ref={box} />;
 }
 
+// the small map of the "Where the rain goes" card: the pin, the lake the rain here flows into (filled) with the
+// path its water takes onward, or the streams and the river when the rain goes straight to a river. The route
+// from the pin to the lake or river is not drawn: the Lake Atlas keeps paths from each lake, not from each spot.
+function FlowMap({ D, place, lk }) {
+  const box = useRef(null);
+  useEffect(() => {
+    let gone = false; let m = null;
+    loadLakeTiles().then((maplibregl) => {
+      if (gone || !box.current) return;
+      const ids = []; let id = lk.lakeId;
+      while (id && D.lgraph?.lakes?.[id] && ids.length < 60 && !ids.includes(id)) { ids.push(id); id = D.lgraph.lakes[id].d?.[0]; }
+      const bb = lk.lake?.bb; const r = Math.max(0.012, ((lk.toRiver || 0) / 111000) * 1.4);
+      const bounds = bb ? [[Math.min(bb[0], place.lon), Math.min(bb[1], place.lat)], [Math.max(bb[2], place.lon), Math.max(bb[3], place.lat)]]
+        : [[place.lon - r, place.lat - r], [place.lon + r, place.lat + r]];
+      m = box.current.__map = new maplibregl.Map({ container: box.current, style: 'https://tiles.openfreemap.org/styles/positron', bounds, fitBoundsOptions: { padding: { top: 48, right: 28, bottom: 24, left: 28 }, maxZoom: 15 }, minZoom: 9.6, interactive: false, attributionControl: false });   // the credit is in the card's source line
+      m.on('load', () => {
+        if (gone) return;
+        const first = m.getStyle().layers.find((l) => l.type === 'symbol')?.id;   // ours go under the base map's names
+        const add = (l) => m.addLayer({ source: 'lk', ...l }, first);
+        m.addSource('lk', { type: 'vector', url: LAKE_TILES, attribution: 'Lake Atlas' });
+        add({ id: 'streams', type: 'line', 'source-layer': 'streams', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#3F76B0', 'line-width': 1, 'line-opacity': 0.6 } });
+        add({ id: 'rivers', type: 'fill', 'source-layer': 'rivers', paint: { 'fill-color': '#123F70', 'fill-opacity': 0.75 } });
+        add({ id: 'lakes', type: 'fill', 'source-layer': 'lakes', paint: { 'fill-color': '#B7CDE4', 'fill-opacity': 0.9 } });
+        if (ids.length) {
+          add({ id: 'path', type: 'line', 'source-layer': 'paths', filter: ['in', ['get', 'lake'], ['literal', ids]], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#123F70', 'line-width': 2.5 } });
+          add({ id: 'lake', type: 'fill', 'source-layer': 'lakes', filter: ['==', ['get', 'lake_id'], ids[0]], paint: { 'fill-color': '#3F76B0' } });
+          add({ id: 'lake-line', type: 'line', 'source-layer': 'lakes', filter: ['==', ['get', 'lake_id'], ids[0]], paint: { 'line-color': '#111827', 'line-width': 1.5 } });
+        }
+        new maplibregl.Marker({ color: '#111827', scale: 0.8 }).setLngLat([place.lon, place.lat]).addTo(m);
+        // the graph's box is the lake's whole catchment, so once the tiles are in, fit the pin and the lake itself
+        if (ids.length) m.once('idle', () => {
+          if (gone) return;
+          let w = place.lon, e = place.lon, s0 = place.lat, n = place.lat; let hit = false;
+          const walk = (c) => { if (typeof c[0] === 'number') { hit = true; w = Math.min(w, c[0]); e = Math.max(e, c[0]); s0 = Math.min(s0, c[1]); n = Math.max(n, c[1]); } else c.forEach(walk); };
+          m.querySourceFeatures('lk', { sourceLayer: 'lakes', filter: ['==', ['get', 'lake_id'], ids[0]] }).forEach((f) => walk(f.geometry.coordinates));
+          if (hit) m.fitBounds([[w, s0], [e, n]], { padding: { top: 48, right: 28, bottom: 24, left: 28 }, maxZoom: 15, duration: 0 });
+        });
+      });
+    }).catch(() => {});
+    return () => { gone = true; m?.remove(); };
+  }, [place.lat, place.lon, lk.lakeId, lk.toRiver]);   // eslint-disable-line react-hooks/exhaustive-deps
+  return <div className="here-flow" ref={box} role="img" aria-label={lk.lake ? 'Map: this place, the lake its rain flows into and the path of the water onward' : 'Map: this place, the streams around it and the river'} />;
+}
+
 // ── small pieces ───────────────────────────────────────────────────────────────────────────────────────────────
 const Dot = ({ c, small }) => <i className={`here-dot${small ? ' small' : ''}`} style={{ background: c }} />;
 const Tag = ({ b }) => <span className="here-tag" style={{ background: b[2] }}>{b[1]}</span>;
@@ -444,9 +489,10 @@ function build(D, place, late) {
             lk.lake?.tr ? ['Then towards', `the ${lk.lake.tr}`] : null, !lk.lake && lk.river && lk.toRiver ? ['Distance to the river', fmtKm(lk.toRiver / 1000)] : null,
             lk.lake?.ca ? ['The lake’s catchment', `${(lk.lake.ca / 1e6).toFixed(1)} sq km`] : null, lk.elev != null ? ['Ground height here', `${Math.round(lk.elev)} m above sea level`] : null,
           ]} />
+          {(lk.lake || lk.river) && <><FlowMap D={D} place={place} lk={lk} /><p className="fg-cap">{lk.lake ? 'This place, the lake (dark blue) and the path of its water onward.' : 'This place, the streams around it and the river.'}</p></>}
         </>
       )),
-      source: 'Lake Atlas: flow paths worked out from terrain; lake outlines from HMDA.', link: { label: 'Open the Lake Atlas here', href: `${SITE}/lakes/?pt=${lon.toFixed(5)},${lat.toFixed(5)}` } },
+      source: 'Lake Atlas: flow paths worked out from terrain; lake outlines from HMDA. Base map © OpenStreetMap contributors, OpenFreeMap.', link: { label: 'Open the Lake Atlas here', href: `${SITE}/lakes/?pt=${lon.toFixed(5)},${lat.toFixed(5)}` } },
 
     { id: 'contrib', name: 'Contribute', two: true, title: 'What people have told us near here',
       body: () => (
