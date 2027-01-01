@@ -44,7 +44,7 @@ export default function EarlyWarning({ children }) {
   if (!cells.length) return <><YourPlace grid={null} nc={nc} />{children}</>;   // no forecast: the group is left out, the cards below stand as before
   const wet = ranked(cells, 'rain')[0]; const hiTop = ranked(cells, 'hi')[0]; const hot = ranked(cells, 'temp')[0];
   const rainTop = rainToday(gauges(rain)).top;
-  const hiNow = (hi?.stations || []).map((s) => ({ s, v: num(s.heat_index_c) })).filter((x) => x.v != null).sort((a, b) => b.v - a.v)[0];
+  const hiNow = (hi?.stations || []).filter((s) => !s.doubtful).map((s) => ({ s, v: num(s.heat_index_c) })).filter((x) => x.v != null).sort((a, b) => b.v - a.v)[0];
   const warned = cells.filter((c) => c.lv.level > 0).sort((a, b) => b.lv.level - a.lv.level);
   const top = Math.max(0, ...cells.map((c) => c.lv.level), rainTop ? rainBand(rainTop.v)[3] : 0, hiNow ? hiBand(hiNow.v)[3] : 0, city?.level || 0);
   // only the event, and where: the squares with a warning, then what the stations show now
