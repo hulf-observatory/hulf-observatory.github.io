@@ -112,7 +112,6 @@ function RadarCard() {
     <Link to="/live/weather#s-rain" className="live-card live-card--radar">
       <div className="live-card-text">
         <h2 className="live-title">Radar</h2>
-        <p className="live-line">Where it is raining now and how the rain is moving, from IMD's radar.</p>
         <span className="live-open" aria-label="Explore rain">Explore{ARROW}</span>
       </div>
       <div className="live-card-graphic"><RadarLoop radar={radar} /></div>

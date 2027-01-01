@@ -14,7 +14,7 @@ import LiveTabs, { useLiveTab } from '../live/LiveTabs';
 import { BandGraph, DayBars } from '../live/ForecastGraphs';
 import { CategoryBar, DotDensity, WindGrid, AQI, HEAT_INDEX } from '../live/Graphics';
 import { gauges } from '../live/warning';
-import { localNowcast, sayThemes, sayKinds, themes, clock, gaugeHere, ncColour, StationMap, RadarLoop } from '../live/nowcast';
+import { localNowcast, sayThemes, sayKinds, themes, clock, gaugeHere, ncColour, StationMap, RadarLoop, KINDS, nowcastKind } from '../live/nowcast';
 import '../live/live.css';
 import './here.css';
 
@@ -132,8 +132,9 @@ export default function Here() {
             {shown.map((c) => (
               <Fragment key={c.id}>
                 {c.group === 'About this place' && <div className="here-grp"><h2>{c.group}</h2>{c.groupNote}</div>}
+                {c.group === 'Next 5 days' && c.groupNote}
                 <section className={`here-slide${c.phone ? ' m-only' : ''}`}>
-                  <article id={`here-${c.id}`} className={`here-card${c.wide ? ' wide' : ''}${c.two ? ' two' : ''}${c.gfx ? ' has-gfx' : ''}`}>
+                  <article id={`here-${c.id}`} className={`here-card${c.bare ? ' bare' : ''}${c.wide ? ' wide' : ''}${c.two ? ' two' : ''}${c.gfx ? ' has-gfx' : ''}`}>
                     <div className="here-main">
                       {c.title && <h3>{c.title}</h3>}
                       <div className="here-body">{c.body(go)}</div>
@@ -365,51 +366,56 @@ function build(D, place, late) {
         );
       } },
 
-    { id: 'next3', name: 'Next 3 hours', title: 'Next 3 hours', wide: true, group: 'Next 3 hours',
+    { id: 'next3', name: 'Next 3 hours', wide: true, bare: true, group: 'Next 3 hours',
       groupNote: <p><Dot c={LEVEL_COL[top]} /><span>Local warning: <b>{LEVEL[top]}</b>. {!nc ? 'No nowcast' : nc.level > 0 ? `${(sayKinds(nc.warned) || 'a warning').replace(/^./, (ch) => ch.toUpperCase())} in the next 3 hours` : 'No warning in the next 3 hours'}; {lv.level > 0 ? `${lv.what.toLowerCase()} forecast on ${onDay(lv.t)}` : 'no warning in the days ahead'}{rows.some((r) => r.when === 'Now' && (r.b?.[3] ?? 0) > 0) ? `; ${reasons.toLowerCase()}` : ''}.</span></p>,
-      body: () => (!nc ? <p className="here-line">IMD has no current nowcast for the stations around here.</p> : (
+      // as on the City page: the issue time and the legend once, a plain tag for a theme with no warning, and for a
+      // warned theme its stations; the ring map only when something is warned
+      body: () => (!nc ? <p className="live-fold-src">IMD has no current nowcast for the stations around here.</p> : (
         <>
-          <div className="here-num mid">{LEVEL[nc.level]}</div>
-          <p className="here-line">{nc.level > 0 ? <><b>{((isPhone() ? sayKinds(nc.warned) : sayThemes(nc.warned)) || 'a warning').replace(/^./, (ch) => ch.toUpperCase())}</b> in the area around this place.</> : 'No warning in the area around this place.'}</p>
-          <ul className="here-nc">
-            {nc.around.slice(0, 4).map((s) => <li key={s.station}><Dot c={ncColour(s.level)} small /><span>{s.station}</span><b>{s.level == null ? 'no nowcast' : themes(s).join(', ') || 'no warning'}</b></li>)}
-          </ul>
+          <p className="live-fold-src">IMD nowcast, issued {clock(nc.issued)}, valid up to {clock(nc.until)}</p>
+          <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><Dot c={LEVEL_COL[i]} small />{l}</span>)}</p>
+          <p className="nc-quiet">{KINDS.slice(0, 3).filter(([kind]) => !nowcastKind(nc, kind).warned.length).map(([kind, title]) => <span key={kind}><Dot c={LEVEL_COL[0]} small />{title}<small>No warning</small></span>)}</p>
+          {KINDS.map(([kind, title]) => ({ kind, title, k: nowcastKind(nc, kind) })).filter((x) => x.k.warned.length).map(({ kind, title, k }) => (
+            <div key={kind} className="live-card nc-card nc-local">
+              <h3 className="live-title"><Dot c={LEVEL_COL[k.level]} />{title}</h3>
+              <ul className="nc-list">{k.warned.map((st) => <li key={st.station}><Dot c={LEVEL_COL[st.level]} small /><b>{st.station}</b><span>{st.say} · {fmtKm(st.d)}</span></li>)}</ul>
+            </div>
+          ))}
+          {nc.level > 0 && <><StationMap height={isPhone() ? 180 : 230} reach={40} place={place} stations={nc.around} label="IMD nowcast stations around this place, in the colour of their warning, with rings at 10, 20 and 30 km" /><p className="fg-cap">Rings at 10, 20 and 30 km. Map: OpenFreeMap, OpenStreetMap</p></>}
         </>
-      )),
-      gfx: nc && <><StationMap height={isPhone() ? 180 : 230} reach={40} names={6} place={place} stations={nc.around} label="IMD nowcast stations around this place, in the colour of their warning, with rings at 10, 20 and 30 km" /><p className="fg-cap">IMD’s nowcast stations around this place, with rings at 10, 20 and 30 km. Map: OpenFreeMap, OpenStreetMap.<span className="d-only"> Each warning is for the area around its station.</span></p></>,
-      source: nc ? `IMD nowcast, issued ${clock(nc.issued)}, valid up to ${clock(nc.until)}.` : 'IMD nowcast', link: { label: 'See the city forecast', to: '/live/forecast' } },
+      )) },
 
     // the days ahead, in the City page's themes (Teja, 1 Jan 2027): temperature, humidity, heat index · rain, wind, cloud
-    { id: 'tempfc', name: 'Temperature', title: 'Temperature', group: 'Next 5 days',
+    { id: 'tempfc', name: 'Temperature', title: 'Temperature', group: 'Next 5 days', groupNote: <p className="live-fold-src here-top">{fcSource}</p>,
       body: () => (noFc || !stepTop('temp') ? <p className="here-line">{noFc || 'Not in this forecast.'}</p> : (
         <>
           <Big v={Math.round(stepTop('temp').temp)} unit="°C" />
-          <p className="here-line">The highest in the days ahead, on <b>{onDay(stepTop('temp').t)}</b>.</p>
+          <p className="here-line">Highest on <b>{onDay(stepTop('temp').t)}</b>.</p>
         </>
       )),
       gfx: !noFc && stepTop('temp') && <><BandGraph height={GH()} pts={stepLine('temp')} colour="#D3612A" fill="#FCEBD9" unit="G°C" label="Temperature forecast for the days ahead" /><p className="fg-cap">Temperature at this place, every 3 hours</p></>,
-      source: fcSource, link: { label: 'See the city forecast', to: '/live/forecast#temp' } },
+      link: { label: 'See the city forecast', to: '/live/forecast#temp' } },
 
     { id: 'humfc', name: 'Humidity', title: 'Humidity',
       body: () => (noFc || !stepTop('rh') ? <p className="here-line">{noFc || 'Not in this forecast.'}</p> : (
         <>
           <Big v={Math.round(stepTop('rh').rh)} unit="%" />
-          <p className="here-line">The highest in the days ahead, on <b>{onDay(stepTop('rh').t)}</b>.</p>
+          <p className="here-line">Highest on <b>{onDay(stepTop('rh').t)}</b>.</p>
         </>
       )),
       gfx: !noFc && stepTop('rh') && <><BandGraph height={GH()} pts={stepLine('rh')} colour="#3F76B0" fill="#E3ECF5" unit="G%" label="Humidity forecast for the days ahead" /><p className="fg-cap">Humidity at this place, every 3 hours</p></>,
-      source: fcSource, link: { label: 'See the city forecast', to: '/live/forecast' } },
+      link: { label: 'See the city forecast', to: '/live/forecast' } },
 
     { id: 'heatfc', name: 'Heat forecast', title: 'Heat index',
       body: () => (noFc || !hiDay ? <p className="here-line">{noFc || 'No heat index in this forecast.'}</p> : (
         <>
           <Big v={Math.round(hiDay.hi)} unit="°C feels like" />
-          <p className="here-line">The highest in the days ahead, on <b>{onDay(hiDay.t)}</b>. Air up to {tMax.toFixed(0)} °C. Next 3 hours: {fc.next.temp.toFixed(0)} °C.</p>
+          <p className="here-line">Highest on <b>{onDay(hiDay.t)}</b>. Air up to {tMax.toFixed(0)} °C. Next 3 hours: {fc.next.temp.toFixed(0)} °C.</p>
           <p className="here-line"><Tag b={hiBand(hiDay.hi)} /></p>
         </>
       )),
       gfx: !noFc && hiDay && <><BandGraph height={GH()} pts={fc.steps.filter((x) => x.hi != null).map((x) => ({ t: x.t, lo: x.hi, hi: x.hi }))} thresh={36} label="Heat index forecast for the days ahead" /><p className="fg-cap">Heat index at this place. Dashes: “be aware” from 36°</p></>,
-      source: `${fcSource} Heat index is our sum.`, link: { label: 'See the city forecast', to: '/live/forecast#heat' } },
+      source: 'Heat index is our sum, from the forecast temperature and humidity.', link: { label: 'See the city forecast', to: '/live/forecast#heat' } },
 
     { id: 'rainfc', name: 'Rain forecast', title: 'Rain',
       body: () => (noFc ? <p className="here-line">{noFc}</p> : (
@@ -420,34 +426,33 @@ function build(D, place, late) {
         </>
       )),
       gfx: !noFc && <><DayBars height={GH()} days={fc.days.map((d) => ({ t: d.t, v: d.rain }))} label="Rain forecast for each day ahead" /><p className="fg-cap">Rain each day at this place, mm</p></>,
-      source: fcSource, link: { label: 'See the city forecast', to: '/live/forecast#rain' } },
+      link: { label: 'See the city forecast', to: '/live/forecast#rain' } },
 
     { id: 'windfc', name: 'Wind', title: 'Wind',
       body: () => (noFc || !stepTop('wind') ? <p className="here-line">{noFc || 'Not in this forecast.'}</p> : (
         <>
           <Big v={Math.round(stepTop('wind').wind)} unit="km/h" />
-          <p className="here-line">The strongest in the days ahead, on <b>{onDay(stepTop('wind').t)}</b>.</p>
+          <p className="here-line">Strongest on <b>{onDay(stepTop('wind').t)}</b>.</p>
         </>
       )),
       gfx: !noFc && stepTop('wind') && <><BandGraph height={GH()} pts={stepLine('wind')} colour="#3F76B0" fill="#E3ECF5" unit="Gkm/h" label="Wind forecast for the days ahead" /><p className="fg-cap">Wind at this place, every 3 hours, km/h</p></>,
-      source: fcSource, link: { label: 'See the city forecast', to: '/live/forecast' } },
+      link: { label: 'See the city forecast', to: '/live/forecast' } },
 
     { id: 'cloudfc', name: 'Cloud', title: 'Cloud',
       body: () => (noFc || !stepTop('cloud') ? <p className="here-line">{noFc || 'Not in this forecast.'}</p> : (
         <>
           <Big v={Math.round(stepTop('cloud').cloud)} unit="% of the sky" />
-          <p className="here-line">The most in the days ahead, on <b>{onDay(stepTop('cloud').t)}</b>.</p>
+          <p className="here-line">Most on <b>{onDay(stepTop('cloud').t)}</b>.</p>
         </>
       )),
       gfx: !noFc && stepTop('cloud') && <><BandGraph height={GH()} pts={stepLine('cloud')} colour="#6B7280" fill="#ECEEF1" unit="G% of the sky" label="Cloud forecast for the days ahead" /><p className="fg-cap">Cloud over this place, every 3 hours</p></>,
-      source: fcSource, link: { label: 'See the city forecast', to: '/live/forecast' } },
+      link: { label: 'See the city forecast', to: '/live/forecast' } },
 
     // Now, in the City page's order (Teja, 1 Jan 2027): temperature, humidity, heat index · rain, radar · wind, air · water
     { id: 'temp', name: 'Temperature', title: 'Temperature', group: 'Now', groupNote: <p>The nearest stations to this place</p>,
       body: () => (hiSt ? (
         <>
           <Big v={num(hiSt.s.temp_c).toFixed(1)} unit="°C" />
-          <p className="here-line">Air temperature now.</p>
           <p className="here-line">At the nearest station, <b>{hiSt.s.name}</b>, {fmtKm(hiSt.d)} away.</p>
         </>
       ) : <p className="here-line">No reading near here.</p>),
@@ -458,7 +463,6 @@ function build(D, place, late) {
       body: () => (hiSt ? (
         <>
           <Big v={Math.round(num(hiSt.s.rh_pct))} unit="%" />
-          <p className="here-line">Relative humidity now.</p>
           <p className="here-line">At the nearest station, <b>{hiSt.s.name}</b>, {fmtKm(hiSt.d)} away.</p>
         </>
       ) : <p className="here-line">No reading near here.</p>),
@@ -487,7 +491,7 @@ function build(D, place, late) {
 
     // the radar in a card of its own, as on the City page (Teja, 1 Jan 2027)
     { id: 'radar', name: 'Radar', title: 'Radar',
-      body: () => <p className="here-line first">Where it is raining now and how the rain is moving, from IMD’s radar.</p>,
+      body: () => null,
       gfx: <RadarLoop radar={D.radar} devCopy={radarDevCopy} />,
       link: { label: 'See rain across the city', to: '/live/weather#s-rain' } },
 
