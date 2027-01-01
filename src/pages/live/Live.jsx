@@ -30,7 +30,7 @@ export default function Live() {
           <div className="live-grid live-grid--cols">
             {ORDER.map((id) => data.cards.find((c) => c.id === id)).filter(Boolean).map((c) => <Card key={c.id} c={c} />)}
           </div>
-          <RadarCard />
+          <div className="live-grid live-grid--after"><RadarCard /></div>
           {Object.keys(data.errors || {}).length > 0 && <p className="live-note">Some cards could not be updated this time.</p>}
         </>
       )}
@@ -67,7 +67,7 @@ function Card({ c }) {
   );
 }
 
-// The radar has its own card under the nine (Teja, 1 Jan 2027), so those keep their shape: today at the gauges in
+// The radar has its own card under the nine, the same size as each of them (Teja, 1 Jan 2027), so those keep their shape: today at the gauges in
 // words, and the radar's rain pictures of the last two hours as a loop.
 function RadarCard() {
   const [rain, setRain] = useState(null);
@@ -77,7 +77,7 @@ function RadarCard() {
   return (
     <Link to="/live/weather#s-rain" className="live-card live-card--radar">
       <div className="live-card-text">
-        <h2 className="live-title">Rain today and radar</h2>
+        <h2 className="live-title">Rain today</h2>
         <div className="live-value">{day?.top ? day.top.v.toFixed(1) : day ? '0.0' : '–'}<span className="live-unit">mm today</span></div>
         <p className="live-line">{!day ? 'The gauge readings could not be loaded.' : day.top ? <>The highest reading, at <b>{day.top.s.location}</b>. Rain at {day.wet} of {day.n} gauges.</> : `No rain at the ${day.n} gauges in and around HMDA.`}</p>
         <p className="live-updated">Since 8:30 am · TGDPS{rain ? `, ${fmtStamp(rain.as_of)}` : ''}; IMD radar</p>
