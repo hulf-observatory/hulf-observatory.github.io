@@ -30,6 +30,7 @@ export default function Live() {
           <div className="live-grid live-grid--cols">
             {ORDER.map((id) => data.cards.find((c) => c.id === id)).filter(Boolean).map((c) => <Card key={c.id} c={c} />)}
           </div>
+          <RadarCard />
           {Object.keys(data.errors || {}).length > 0 && <p className="live-note">Some cards could not be updated this time.</p>}
         </>
       )}
@@ -62,25 +63,30 @@ function Card({ c }) {
         </span>
       </div>
       <div className="live-card-graphic">{graphic && graphic(t.colour, compare || line)}</div>
-      {c.id === 'rain' && <RainNow />}
     </Link>
   );
 }
 
-// Under the season's total on the Rain card (Teja, 1 Jan 2027): today at the gauges, and the radar loop.
-function RainNow() {
+// The radar has its own card under the nine (Teja, 1 Jan 2027), so those keep their shape: today at the gauges in
+// words, and the radar's rain pictures of the last two hours as a loop.
+function RadarCard() {
   const [rain, setRain] = useState(null);
   const { data: radar } = useLiveJson('radar.json');
   useEffect(() => { fetch(`${API}/rain/stations.json`).then((r) => (r.ok ? r.json() : null)).then(setRain).catch(() => {}); }, []);
   const day = rain ? rainToday(gauges(rain)) : null;
   return (
-    <div className="live-card-extra">
-      {day && (
-        <p className="live-line"><b>Today:</b> {day.top ? <>{day.top.v.toFixed(1)} mm at {day.top.s.location}, the highest; rain at {day.wet} of {day.n} gauges.</> : `no rain at the ${day.n} gauges in and around HMDA.`}
-          <span className="live-updated"> Since 8:30 am · TGDPS, {fmtStamp(rain.as_of)}</span></p>
-      )}
-      <RadarLoop radar={radar} />
-    </div>
+    <Link to="/live/weather#s-rain" className="live-card live-card--radar">
+      <div className="live-card-text">
+        <h2 className="live-title">Rain today and radar</h2>
+        <div className="live-value">{day?.top ? day.top.v.toFixed(1) : day ? '0.0' : '–'}<span className="live-unit">mm today</span></div>
+        <p className="live-line">{!day ? 'The gauge readings could not be loaded.' : day.top ? <>The highest reading, at <b>{day.top.s.location}</b>. Rain at {day.wet} of {day.n} gauges.</> : `No rain at the ${day.n} gauges in and around HMDA.`}</p>
+        <p className="live-updated">Since 8:30 am · TGDPS{rain ? `, ${fmtStamp(rain.as_of)}` : ''}; IMD radar</p>
+        <span className="live-open" aria-label="Explore rain">Explore
+          <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 9 L9 3 M4.5 3 H9 V7.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </span>
+      </div>
+      <div className="live-card-graphic"><RadarLoop radar={radar} /></div>
+    </Link>
   );
 }
 

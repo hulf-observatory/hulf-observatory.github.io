@@ -127,7 +127,8 @@ button.here-warnhead { cursor: pointer; }
   body.here-place .obs-footer { display: none; }
   body.here-place .content-main.here { flex: 1; min-height: 0; width: auto; margin: 0 -24px; padding: 8px 0 0; gap: 0; }
   body.here-place .here-loc { display: block; flex: none; margin: 0 12px; padding: 10px 12px; }
-  body.here-place .here-pick, body.here-place .here-map, body.here-place .live-switch { display: none; }   /* the header's Live goes back to the city */
+  body.here-place .here-pick, body.here-place .here-map, body.here-place .live-switch, body.here-place .live-switch + .live-src { display: none; }   /* the source line moves into the Summary card */
+  .here-card .live-src { margin-top: 6px; }   /* the header's Live goes back to the city */
   body.here-place .here-loc h1 { margin: 0; font-size: 19px; }
   body.here-place .here-sub { margin: 2px 0 0; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .here .m-only { display: inline; }

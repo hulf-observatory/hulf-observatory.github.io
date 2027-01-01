@@ -5,6 +5,7 @@ import { useLiveJson } from '../data';
 import { squares, bandOf, wettestByDay } from '../warning';
 import { hiBand, rainBand, LEVEL, LEVEL_COL, fmtStamp, loadMapLibre, radarPicture, onDay } from '../../here/lib';
 import { BandGraph, DayBars } from '../ForecastGraphs';
+import { LiveSource } from '../LiveSwitch';
 import { useNowcast, cityNowcast, sayNowcast, clock } from '../nowcast';
 import '../live.css';
 import './forecast.css';
@@ -48,6 +49,7 @@ export default function Forecast() {
           <span className="eyebrow-live"><Link to="/live">Live</Link> · HMDA</span>
           <h1>Forecast and warning</h1>
         </div>
+        <LiveSource />
         {!cells.length && <p className="live-note">{error ? 'The forecast could not be loaded. Try again in a few minutes.' : grid ? 'The latest forecast run has ended. A new one is posted each day around noon.' : 'Loading…'}</p>}
         {cells.length > 0 && (
           <figure className="lt-fig" id="grid">

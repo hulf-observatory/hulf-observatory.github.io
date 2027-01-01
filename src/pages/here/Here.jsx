@@ -7,7 +7,7 @@ import {
   loadAll, find, square, forecast, lakeLookup, accessLookup, loadMapLibre, searchPlaces, radarDevCopy,
   savedPlace, savePlace, daysLevel, onDay,
 } from './lib';
-import LiveSwitch from '../live/LiveSwitch';
+import LiveSwitch, { LiveSource } from '../live/LiveSwitch';
 import LiveTabs, { useLiveTab } from '../live/LiveTabs';
 import { BandGraph, DayBars } from '../live/ForecastGraphs';
 import { CategoryBar, AQI, HEAT_INDEX } from '../live/Graphics';
@@ -316,6 +316,7 @@ function build(D, place, late) {
               <Row to="catch" k="Rain flows to" v={flowsTo} />
               <Row to="contrib" k="Near you" v={haveReports ? `${nearCount} ${nearCount === 1 ? 'report' : 'reports'} within 1 km` : '–'} />
             </div>
+            <LiveSource />
           </>
         );
       } },
