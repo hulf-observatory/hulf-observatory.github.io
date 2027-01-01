@@ -156,3 +156,7 @@ button.here-warnhead { cursor: pointer; }
 /* the words under a number are small and quiet, as on the City page */
 .here-card .here-line { font-size: 13.5px; line-height: 1.4; color: var(--muted); }
 .here-card .here-line b { color: var(--text-2); }
+
+/* a card's title is its button: it opens the section the card comes from */
+.here-card h3 a { display: inline-flex; align-items: center; color: inherit; text-decoration: none; }
+.here-card h3 a:hover, .here-card h3 a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }

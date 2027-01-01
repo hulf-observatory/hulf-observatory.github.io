@@ -136,11 +136,10 @@ export default function Here() {
                 <section className={`here-slide${c.phone ? ' m-only' : ''}`}>
                   <article id={`here-${c.id}`} className={`here-card${c.bare ? ' bare' : ''}${c.wide ? ' wide' : ''}${c.two ? ' two' : ''}${c.gfx ? ' has-gfx' : ''}`}>
                     <div className="here-main">
-                      {c.title && <h3>{c.title}</h3>}
+                      {c.title && <h3>{!c.link ? c.title : c.link.to ? <Link to={c.link.to}>{c.title}<Arrow /></Link> : <a href={c.link.href} rel="noopener">{c.title}<Arrow /></a>}</h3>}
                       <div className="here-body">{c.body(go)}</div>
-                      {(c.source || c.link) && (
+                      {c.source && (
                         <div className="here-foot">
-                          {c.link && (c.link.to ? <Link to={c.link.to}>{c.link.label}<Arrow /></Link> : <a href={c.link.href} rel="noopener">{c.link.label}<Arrow /></a>)}
                           {c.source && <details className="here-about"><summary>About this</summary><span>{c.source}</span></details>}
                         </div>
                       )}
@@ -257,6 +256,8 @@ function FlowMap({ D, place, lk }) {
         add({ id: 'rivers', type: 'fill', 'source-layer': 'rivers', paint: { 'fill-color': '#123F70', 'fill-opacity': 0.75 } });
         add({ id: 'lakes', type: 'fill', 'source-layer': 'lakes', paint: { 'fill-color': '#B7CDE4', 'fill-opacity': 0.9 } });
         if (ids.length) {
+          add({ id: 'catch', type: 'fill', 'source-layer': 'catchments', filter: ['==', ['get', 'lake_id'], ids[0]], paint: { 'fill-color': '#3F76B0', 'fill-opacity': 0.14 } });
+          add({ id: 'catch-line', type: 'line', 'source-layer': 'catchments', filter: ['==', ['get', 'lake_id'], ids[0]], paint: { 'line-color': '#123F70', 'line-width': 1.5, 'line-dasharray': [3, 2] } });
           add({ id: 'path', type: 'line', 'source-layer': 'paths', filter: ['in', ['get', 'lake'], ['literal', ids]], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#123F70', 'line-width': 2.5 } });
           add({ id: 'lake', type: 'fill', 'source-layer': 'lakes', filter: ['==', ['get', 'lake_id'], ids[0]], paint: { 'fill-color': '#3F76B0' } });
           add({ id: 'lake-line', type: 'line', 'source-layer': 'lakes', filter: ['==', ['get', 'lake_id'], ids[0]], paint: { 'line-color': '#111827', 'line-width': 1.5 } });
@@ -267,6 +268,7 @@ function FlowMap({ D, place, lk }) {
           if (gone) return;
           let w = place.lon, e = place.lon, s0 = place.lat, n = place.lat; let hit = false;
           const walk = (c) => { if (typeof c[0] === 'number') { hit = true; w = Math.min(w, c[0]); e = Math.max(e, c[0]); s0 = Math.min(s0, c[1]); n = Math.max(n, c[1]); } else c.forEach(walk); };
+          m.querySourceFeatures('lk', { sourceLayer: 'catchments', filter: ['==', ['get', 'lake_id'], ids[0]] }).forEach((f) => walk(f.geometry.coordinates));   // the whole catchment in view
           m.querySourceFeatures('lk', { sourceLayer: 'lakes', filter: ['==', ['get', 'lake_id'], ids[0]] }).forEach((f) => walk(f.geometry.coordinates));
           if (hit) m.fitBounds([[w, s0], [e, n]], { padding: { top: 48, right: 28, bottom: 24, left: 28 }, maxZoom: 15, duration: 0 });
         });
@@ -278,6 +280,7 @@ function FlowMap({ D, place, lk }) {
 }
 
 // ── small pieces ───────────────────────────────────────────────────────────────────────────────────────────────
+const say = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;   // 1 report, 4 reports
 const Dot = ({ c, small }) => <i className={`here-dot${small ? ' small' : ''}`} style={{ background: c }} />;
 const Tag = ({ b }) => <span className="here-tag" style={{ background: b[2] }}>{b[1]}</span>;
 const KV = ({ rows }) => <dl className="here-kv">{rows.filter(Boolean).map(([k, v, s]) => <div key={k}><dt>{k}</dt><dd>{v}{s && <small> {s}</small>}</dd></div>)}</dl>;
@@ -550,7 +553,7 @@ function build(D, place, late) {
       ]} />,
       source: 'GHMC; HMDA; Census of India, 2011; Survey of India.', link: { label: 'Layers', href: `${MAPS_URL}/` } },
 
-    { id: 'access', name: 'On foot', title: 'On foot from here',
+    { id: 'access', name: 'On foot', title: 'Accessibility Atlas',
       body: () => (!late ? <p className="here-line">Loading…</p> : !acc?.near ? <p className="here-line">No walking data for this spot.</p> : (
         <table className="here-table">
           <thead><tr><th>Nearest</th><th>Walk</th></tr></thead>
@@ -562,7 +565,7 @@ function build(D, place, late) {
       )),
       source: 'Accessibility Atlas: walking time along streets, up to 15 minutes.', link: { label: 'Accessibility Atlas', href: `${SITE}/access/` } },
 
-    { id: 'catch', name: 'Catchment', title: 'Where the rain goes',
+    { id: 'catch', name: 'Catchment', title: 'Lake Atlas',
       body: () => (!late ? <p className="here-line">Loading…</p> : !lk ? <p className="here-line">No catchment data for this spot.</p> : (
         <>
           <div className="here-num mid">{lk.lake || lk.river ? flowsTo : 'no lake or river found'}</div>
@@ -575,21 +578,18 @@ function build(D, place, late) {
       )),
       source: 'Lake Atlas: flow paths worked out from terrain; lake outlines from HMDA. Base map © OpenStreetMap contributors, OpenFreeMap.', link: { label: 'Lake Atlas', href: `${SITE}/lakes/?pt=${lon.toFixed(5)},${lat.toFixed(5)}` } },
 
-    { id: 'contrib', name: 'Contribute', two: true, title: 'What people have told us near here',
+    { id: 'contrib', name: 'Contribute', title: 'Contribute',
       body: () => (
         <>
-          {haveReports && (
-            <div className="here-three">
-              <div><b>{reports('flood')}</b><span>flood reports within 1 km</span></div>
-              <div><b>{reports('walking') + reports('bus-stops')}</b><span>street and bus stop reports within 1 km</span></div>
-              <div><b>{reports('water-supply')}</b><span>water supply answers within 1 km</span></div>
-            </div>
-          )}
-          <p className="here-line first">Add what you see at this place:</p>
+          <KV rows={[
+            ['Flooding', haveReports ? say(reports('flood'), 'report') : '–', 'within 1 km'],
+            ['Streets, bus stops', haveReports ? say(reports('walking') + reports('bus-stops'), 'report') : '–', 'within 1 km'],
+            ['Water supply', haveReports ? say(reports('water-supply'), 'answer') : '–', 'within 1 km'],
+          ]} />
           <div className="here-cta">
             <a className="here-btn" href={`${CONTRIBUTE_URL}flood/`}>Report flooding</a>
-            <a className="here-btn" href={`${CONTRIBUTE_URL}streets/`}>Safer streets and bus stops</a>
-            <a className="here-btn" href={`${CONTRIBUTE_URL}water-supply/`}>Water supply survey</a>
+            <a className="here-btn" href={`${CONTRIBUTE_URL}streets/`}>Streets</a>
+            <a className="here-btn" href={`${CONTRIBUTE_URL}water-supply/`}>Water supply</a>
           </div>
         </>
       ),
