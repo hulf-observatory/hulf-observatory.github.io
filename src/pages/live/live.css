@@ -176,7 +176,6 @@ body.is-live { background: var(--surface-2); }                 /* grey ground so
 /* IMD's picture is the map (720 px) with its own key to the right (160 px): the box shows the map only, a band across its middle */
 .radar-pic { position: relative; height: 150px; overflow: hidden; border: 1px solid var(--border); border-radius: var(--r-card); }
 .radar-pic img { display: block; width: 122.3%; max-width: none; height: 100%; object-fit: cover; object-position: 0 52%; }
-@media (max-width: 767px) { .here-gfx .radar-pic { height: 80px; } }
 .radar-btn { position: absolute; left: 6px; bottom: 6px; height: 26px; padding: 0 10px; font: 700 12.5px/1 var(--font-ui); color: var(--ink);
   background: var(--surface); border: 1px solid var(--border-2); border-radius: var(--r-ctl); cursor: pointer; }
 .radar-btn:hover { border-color: var(--ink); }

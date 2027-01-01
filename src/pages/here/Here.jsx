@@ -360,8 +360,13 @@ function build(D, place, late) {
           <p className="here-line"><Tag b={rainBand(rainNow)} /></p>
         </>
       ) : <p className="here-line">No gauge reading near here.</p>),
+      source: `Since 8:30 am · TGDPS${st ? `, ${fmtStamp(st.s.time)}` : ''}`, link: { label: 'City rain', to: '/live/weather#s-rain' } },
+
+    // the radar in a card of its own, as on the City page (Teja, 1 Jan 2027)
+    { id: 'radar', name: 'Radar', title: 'Radar',
+      body: () => <p className="here-line first">Where it is raining now and how the rain is moving, from IMD’s radar.</p>,
       gfx: <RadarLoop radar={D.radar} devCopy={radarDevCopy} />,
-      source: `Since 8:30 am · TGDPS${st ? `, ${fmtStamp(st.s.time)}` : ''}; IMD radar`, link: { label: 'City rain', to: '/live/weather#s-rain' } },
+      link: { label: 'City rain', to: '/live/weather#s-rain' } },
 
     { id: 'heat', name: 'Heat', title: 'Heat index',
       gfx: hiNow != null && <CategoryBar value={Math.round(hiNow)} {...HEAT_INDEX} unit="°" label={`Heat index ${Math.round(hiNow)} °C`} />,
