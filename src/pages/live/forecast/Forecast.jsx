@@ -5,6 +5,7 @@ import { useLiveJson } from '../data';
 import { squares, bandOf, wettestByDay } from '../warning';
 import { hiBand, rainBand, LEVEL, LEVEL_COL, fmtStamp, loadMapLibre, radarPicture, onDay } from '../../here/lib';
 import { BandGraph, DayBars } from '../ForecastGraphs';
+import { useNowcast, cityNowcast, sayNowcast, clock } from '../nowcast';
 import '../live.css';
 import './forecast.css';
 
@@ -16,6 +17,7 @@ export default function Forecast() {
   useDocumentTitle('Forecast and warning · Live');
   const { data: grid, error } = useLiveJson('forecast-grid.json');
   const { data: radar } = useLiveJson('radar.json');
+  const city = cityNowcast(useNowcast());              // IMD's station nowcast: the next three hours
   const [picked, setPicked] = useState(null);          // { lat, lon, c } — c is the square there, if any
   const navigate = useNavigate();
   const { hash } = useLocation();
@@ -51,6 +53,7 @@ export default function Forecast() {
           <figure className="lt-fig" id="grid">
             <h2 className="lt-fig-title">{title}</h2>
             <p className="lt-fig-sub">IMD’s forecast for HMDA, in {cells.length} squares of about 14 km · {days[0].label.toLowerCase()}{days.length > 1 ? ` to ${last}` : ''} · 3-hour steps</p>
+            {city && <p className="live-level"><i className="ew-dot" style={{ background: LEVEL_COL[city.level] }} /><span><b>Next 3 hours:</b> {sayNowcast(city).replace(/ in the next 3 hours/, '')}{city.level === 0 ? ' at IMD’s nowcast stations' : ''}. <span className="fg-cap">IMD nowcast, valid up to {clock(city.until)}</span></span></p>}
             <div className="fq-split">
               <div>
                 <h3 className="fq-h" id="temp">Temperature <span>· °C, lowest to highest across the region</span></h3>

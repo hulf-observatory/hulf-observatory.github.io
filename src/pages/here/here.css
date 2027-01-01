@@ -173,3 +173,10 @@ button.here-warnhead { cursor: pointer; }
   .here-cta { gap: 6px; margin-top: 8px; }
   .here-cta .here-btn { height: 32px; padding: 0 10px; font-size: 13px; }
 }
+
+/* the stations of the Next 3 hours card */
+.here-nc { list-style: none; margin: 8px 0 0; padding: 0; font-size: 15px; }
+.here-nc li { display: flex; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--border); }
+.here-nc li span { flex: none; color: var(--text-2); }
+.here-nc li b { flex: 1; min-width: 0; color: var(--ink); text-align: right; }
+@media (max-width: 767px) { .here-nc { display: none; } }   /* a phone card has one screen: the map names the stations */

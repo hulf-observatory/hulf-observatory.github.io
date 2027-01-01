@@ -1,10 +1,13 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import useDocumentTitle from '../../lib/useDocumentTitle';
 import { Tank, Well, Column, Thermo, CategoryBar, WindGrid, DotDensity, AQI, HEAT_INDEX } from './Graphics';
 import { useLiveJson, THEMES, fmtDay, fmtMonth, num, exploreLink } from './data';
 import LiveSwitch from './LiveSwitch';
 import EarlyWarning from './EarlyWarning';
+import { gauges } from './warning';
+import { RadarLoop, rainToday } from './nowcast';
+import { API, fmtStamp } from '../here/lib';
 import './live.css';
 
 // /live/ — the summary: one card per theme, each opening its full view (/live/<theme>/). The cards are the Now tab;
@@ -59,7 +62,25 @@ function Card({ c }) {
         </span>
       </div>
       <div className="live-card-graphic">{graphic && graphic(t.colour, compare || line)}</div>
+      {c.id === 'rain' && <RainNow />}
     </Link>
+  );
+}
+
+// Under the season's total on the Rain card (Teja, 1 Jan 2027): today at the gauges, and the radar loop.
+function RainNow() {
+  const [rain, setRain] = useState(null);
+  const { data: radar } = useLiveJson('radar.json');
+  useEffect(() => { fetch(`${API}/rain/stations.json`).then((r) => (r.ok ? r.json() : null)).then(setRain).catch(() => {}); }, []);
+  const day = rain ? rainToday(gauges(rain)) : null;
+  return (
+    <div className="live-card-extra">
+      {day && (
+        <p className="live-line"><b>Today:</b> {day.top ? <>{day.top.v.toFixed(1)} mm at {day.top.s.location}, the highest; rain at {day.wet} of {day.n} gauges.</> : `no rain at the ${day.n} gauges in and around HMDA.`}
+          <span className="live-updated"> Since 8:30 am · TGDPS, {fmtStamp(rain.as_of)}</span></p>
+      )}
+      <RadarLoop radar={radar} />
+    </div>
   );
 }
 

@@ -3,14 +3,16 @@ import { Link } from 'react-router-dom';
 import useDocumentTitle from '../../lib/useDocumentTitle';
 import { MAPS_URL, CONTRIBUTE_URL } from '../../lib/links';
 import {
-  num, titleCase, hiBand, rainBand, aqiBand, LEVEL, LEVEL_COL, km, fmtKm, nearest, fmtDay, fmtTime, fmtStamp,
-  loadAll, find, square, forecast, lakeLookup, accessLookup, loadMapLibre, searchPlaces, radarPicture, radarDevCopy,
+  num, titleCase, hiBand, rainBand, aqiBand, LEVEL, LEVEL_COL, km, fmtKm, nearest, fmtDay, fmtStamp,
+  loadAll, find, square, forecast, lakeLookup, accessLookup, loadMapLibre, searchPlaces, radarDevCopy,
   savedPlace, savePlace, daysLevel, onDay,
 } from './lib';
 import LiveSwitch from '../live/LiveSwitch';
 import LiveTabs, { useLiveTab } from '../live/LiveTabs';
 import { BandGraph, DayBars } from '../live/ForecastGraphs';
 import { CategoryBar, AQI, HEAT_INDEX } from '../live/Graphics';
+import { gauges } from '../live/warning';
+import { localNowcast, sayThemes, sayKinds, themes, clock, gaugeHere, ncColour, StationMap, RadarLoop } from '../live/nowcast';
 import '../live/live.css';
 import './here.css';
 
@@ -125,7 +127,7 @@ export default function Here() {
       {!picking && view && view.outside && <p className="here-empty">This place is outside the Hyderabad metropolitan area (HMDA). The Observatory covers HMDA only.</p>}
       {!picking && view && !view.outside && (
         <>
-          <div className="here-level d-only">{all.find((c) => c.id === 'rainnow')?.groupNote}</div>
+          <div className="here-level d-only">{all.find((c) => c.id === 'next3')?.groupNote}</div>
           <LiveTabs tab={tab} onTab={setTab}>
             <span className="here-count m-only" aria-live="polite">{Math.min(slide, shown.length - 1) + 1} of {shown.length} · swipe</span>
           </LiveTabs>
@@ -251,7 +253,8 @@ function build(D, place, late) {
 
   // readings near here
   const st = nearest(D.rain?.readings, lat, lon, (s) => num(s.temperature_c) != null || num(s.rainfall_mm) != null);
-  const rainNow = st ? num(st.s.rainfall_mm) ?? 0 : null;                       // TGDPS sends no value when there is no rain
+  const rainNow = st ? gaugeHere(st.s, gauges(D.rain)) : null;   // TGDPS sends no value when there is no rain; stray 0.1–0.2 mm reads as none
+  const nc = localNowcast(D.nc, lat, lon);                                       // IMD's nowcast for the stations around here
   const hiSt = nearest(D.hi?.stations, lat, lon, (s) => num(s.heat_index_c) != null); const hiNow = hiSt ? num(hiSt.s.heat_index_c) : null;
   const wind = nearest(D.wind?.stations, lat, lon, (s) => num(s.speed_kmh) != null);
   const air = nearest(D.air?.stations, lat, lon, (s) => num(s.aqi) != null); const aqi = air ? num(air.s.aqi) : null;
@@ -274,10 +277,9 @@ function build(D, place, late) {
     { k: 'heat', when: 'Coming', b: hiMax != null ? hiBand(hiMax) : null, txt: hiMax != null ? `heat index up to ${Math.round(hiMax)} °C` : 'no forecast', src: 'grid forecast' },
     { k: 'rain', when: 'Now', b: rainNow != null ? rainBand(rainNow) : null, txt: rainNow != null ? `${rainNow.toFixed(1)} mm since 8:30 am` : 'no reading', src: 'nearest gauge' },
     { k: 'heat', when: 'Now', b: hiNow != null ? hiBand(hiNow) : null, txt: hiNow != null ? `heat index ${Math.round(hiNow)} °C` : 'no reading', src: 'nearest station' },
-    { k: 'radar rain', when: 'Now', b: null, txt: 'not available yet', src: 'IMD radar' },
   ];
-  const top = Math.max(0, ...rows.map((r) => r.b?.[3] ?? 0));
-  const reasons = rows.filter((r) => (r.b?.[3] ?? 0) > 0).map((r) => (r.k === 'rain' ? `${r.b[1]} ${r.when.toLowerCase()}` : `Heat ${r.when.toLowerCase()}`)).join(' · ');
+  const top = Math.max(0, nc?.level || 0, ...rows.map((r) => r.b?.[3] ?? 0));
+  const reasons = [nc?.level > 0 && `${(sayKinds(nc.warned) || 'a warning').replace(/^./, (ch) => ch.toUpperCase())} in the next 3 hours`, ...rows.filter((r) => (r.b?.[3] ?? 0) > 0).map((r) => (r.k === 'rain' ? `${r.b[1]} ${r.when.toLowerCase()}` : `Heat ${r.when.toLowerCase()}`))].filter(Boolean).join(' · ');
   const wetDay = fc?.days ? fc.days.reduce((a, d) => (d.rain > a.rain ? d : a)) : null;
   const hiDay = his.length ? fc.days.reduce((a, d) => ((d.hi ?? -99) > (a.hi ?? -99) ? d : a)) : null;
   const lv = fc?.days ? daysLevel(fc.days) : { level: 0 };
@@ -301,10 +303,10 @@ function build(D, place, late) {
         const Row = ({ to, k, v }) => <button type="button" className="here-srow" onClick={() => go(to)}><span>{k}</span><b>{v}</b></button>;
         return (
           <>
-            <button type="button" className="here-warnhead" onClick={() => go('rainnow')}><Dot c={LEVEL_COL[top]} /><span className="here-line">Local warning</span><span className="here-num">{LEVEL[top]}</span>{top > 0 && <span className="here-line">{reasons}</span>}</button>
+            <button type="button" className="here-warnhead" onClick={() => go('next3')}><Dot c={LEVEL_COL[top]} /><span className="here-line">Local warning</span><span className="here-num">{LEVEL[top]}</span>{top > 0 && <span className="here-line">{reasons}</span>}</button>
             <div className="here-srows">
-              <Row to="rainnow" k="Rain" v={rainNow != null ? `${rainNow.toFixed(1)} mm since 8:30 am` : '–'} />
-              <Row to="rainfc" k="Next 3 hours" v={fc?.next ? `${fc.next.temp.toFixed(0)} °C, ${fc.next.rain < 0.05 ? 'no rain' : `${fc.next.rain.toFixed(1)} mm rain`}` : '–'} />
+              <Row to="rain" k="Rain" v={rainNow != null ? `${rainNow.toFixed(1)} mm since 8:30 am` : '–'} />
+              <Row to="next3" k="Next 3 hours" v={nc ? (nc.level > 0 ? `${LEVEL[nc.level]}: ${sayKinds(nc.warned) || 'a warning'}` : 'No warning') : '–'} />
               <Row to="heatfc" k="Days ahead" v={tMax != null ? `up to ${tMax.toFixed(0)} °C, ${rainDay < 0.05 ? 'no rain' : `up to ${rainDay.toFixed(1)} mm in a day`}` : '–'} />
               <Row to="heat" k="Heat index" v={hiNow != null ? `${Math.round(hiNow)} °C, ${hiBand(hiNow)[1].toLowerCase()}` : '–'} />
               <Row to="air" k="Air" v={aqi != null ? `AQI ${Math.round(aqi)}, ${aqiBand(aqi)[1].toLowerCase()}` : '–'} />
@@ -318,23 +320,19 @@ function build(D, place, late) {
         );
       } },
 
-    { id: 'rainnow', name: 'Rain now', title: 'Rain now', group: 'Forecast and warning',
-      groupNote: <p><Dot c={LEVEL_COL[top]} /><span>Local warning: <b>{LEVEL[top]}</b>{top ? `, ${lv.level === top ? `${lv.what.toLowerCase()} forecast on ${onDay(lv.t)}` : reasons.toLowerCase()}.` : '. Nothing in the forecast or the nearest readings here calls for one.'}</span></p>,
-      body: () => (st ? (
+    { id: 'next3', name: 'Next 3 hours', title: 'Next 3 hours', two: true, group: 'Forecast and warning',
+      groupNote: <p><Dot c={LEVEL_COL[top]} /><span>Local warning: <b>{LEVEL[top]}</b>. {!nc ? 'No nowcast' : nc.level > 0 ? `${(sayKinds(nc.warned) || 'a warning').replace(/^./, (ch) => ch.toUpperCase())} in the next 3 hours` : 'No warning in the next 3 hours'}; {lv.level > 0 ? `${lv.what.toLowerCase()} forecast on ${onDay(lv.t)}` : 'no warning in the days ahead'}{rows.some((r) => r.when === 'Now' && (r.b?.[3] ?? 0) > 0) ? `; ${reasons.toLowerCase()}` : ''}.</span></p>,
+      body: () => (!nc ? <p className="here-line">IMD has no current nowcast for the stations around here.</p> : (
         <>
-          <Big v={rainNow.toFixed(1)} unit="mm today" />
-          <p className="here-line">At the nearest gauge, <b>{st.s.location}</b>, {fmtKm(st.d)} away.</p>
-          <p className="here-line"><Tag b={rainBand(rainNow)} /></p>
+          <div className="here-num mid">{LEVEL[nc.level]}</div>
+          <p className="here-line">{nc.level > 0 ? <><b>{((isPhone() ? sayKinds(nc.warned) : sayThemes(nc.warned)) || 'a warning').replace(/^./, (ch) => ch.toUpperCase())}</b> in the area around this place.</> : 'No warning in the area around this place.'}</p>
+          <ul className="here-nc">
+            {nc.around.slice(0, 4).map((s) => <li key={s.station}><Dot c={ncColour(s.level)} small /><span>{s.station}</span><b>{s.level == null ? 'no nowcast' : themes(s).join(', ') || 'no warning'}</b></li>)}
+          </ul>
         </>
-      ) : <p className="here-line">No gauge reading near here.</p>),
-      gfx: (
-        <>
-          <img className="here-radar" src={radarPicture} alt="IMD Hyderabad radar: surface rainfall intensity" loading="lazy"
-            onError={(e) => { if (radarDevCopy && !e.target.dataset.dev) { e.target.dataset.dev = '1'; e.target.src = radarDevCopy; } else e.target.style.display = 'none'; }} />
-          <p className="fg-cap">Radar picture{D.radar?.pictures?.sri ? `, ${fmtTime(D.radar.pictures.sri.fetched_at)}` : ''}. Rain for this spot is not read from it yet.</p>
-        </>
-      ),
-      source: `Since 8:30 am · TGDPS${st ? `, ${fmtStamp(st.s.time)}` : ''}; IMD radar`, link: { label: 'City rain', to: '/live/weather#s-rain' } },
+      )),
+      gfx: nc && <><StationMap height={isPhone() ? 138 : 230} reach={40} names={6} place={place} stations={nc.around} label="IMD nowcast stations around this place, in the colour of their warning, with rings at 10, 20 and 30 km" /><p className="fg-cap">IMD’s nowcast stations around this place.<span className="d-only"> Each warning is for the area around its station.</span></p></>,
+      source: nc ? `IMD nowcast, issued ${clock(nc.issued)}, valid up to ${clock(nc.until)}.` : 'IMD nowcast', link: { label: 'City forecast', to: '/live/forecast' } },
 
     { id: 'rainfc', name: 'Rain forecast', title: 'Rain forecast',
       body: () => (noFc ? <p className="here-line">{noFc}</p> : (
@@ -358,7 +356,18 @@ function build(D, place, late) {
       gfx: !noFc && hiDay && <><BandGraph height={GH()} pts={fc.steps.filter((x) => x.hi != null).map((x) => ({ t: x.t, lo: x.hi, hi: x.hi }))} thresh={36} label="Heat index forecast for the days ahead" /><p className="fg-cap">Heat index at this place. Dashes: “be aware” from 36°</p></>,
       source: `${fcSource} Heat index is our sum.`, link: { label: 'City forecast', to: '/live/forecast#heat' } },
 
-    { id: 'heat', name: 'Heat', title: 'Heat index', group: 'Now', groupNote: <p>The nearest stations to this place</p>,
+    { id: 'rain', name: 'Rain', title: 'Rain', group: 'Now', groupNote: <p>The nearest stations to this place</p>,
+      body: () => (st ? (
+        <>
+          <Big v={rainNow.toFixed(1)} unit="mm today" />
+          <p className="here-line">At the nearest gauge, <b>{st.s.location}</b>, {fmtKm(st.d)} away.</p>
+          <p className="here-line"><Tag b={rainBand(rainNow)} /></p>
+        </>
+      ) : <p className="here-line">No gauge reading near here.</p>),
+      gfx: <RadarLoop radar={D.radar} devCopy={radarDevCopy} />,
+      source: `Since 8:30 am · TGDPS${st ? `, ${fmtStamp(st.s.time)}` : ''}; IMD radar`, link: { label: 'City rain', to: '/live/weather#s-rain' } },
+
+    { id: 'heat', name: 'Heat', title: 'Heat index',
       gfx: hiNow != null && <CategoryBar value={Math.round(hiNow)} {...HEAT_INDEX} unit="°" label={`Heat index ${Math.round(hiNow)} °C`} />,
       body: () => (hiSt ? (
         <>

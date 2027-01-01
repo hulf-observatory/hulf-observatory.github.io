@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MAPS_URL, TOOLS_URL, STORIES_URL, CONTRIBUTE_URL, LIVE_API } from '../lib/links';
 import { savedPlace, placeBrief, LEVEL, LEVEL_COL } from './here/lib';
+import { localNowcast } from './live/nowcast';
 import useDocumentTitle from '../lib/useDocumentTitle';
 
 // the map viewer, the tools and the stories are each their own site; Live is a page of this one
@@ -22,16 +23,18 @@ const ArrowIcon = () => (
 // remembers a place, the button names it and says its warning level, from the forecast grid.
 function PlaceButton() {
   const [p] = useState(savedPlace);
-  const [grid, setGrid] = useState(null);
+  const [grid, setGrid] = useState(null); const [nc, setNc] = useState(null);
   useEffect(() => {
     if (!p || !window.matchMedia('(max-width: 767px)').matches) return;
     fetch(`${LIVE_API}/forecast-grid.json`).then((r) => (r.ok ? r.json() : null)).then(setGrid).catch(() => {});
+    fetch(`${LIVE_API}/nowcast.json`).then((r) => (r.ok ? r.json() : null)).then(setNc).catch(() => {});
   }, [p]);
-  const b = placeBrief(grid, p);
+  const b = placeBrief(grid, p); const n = p ? localNowcast(nc, p.lat, p.lon) : null;
+  const lv = Math.max(b?.lv.level || 0, n?.level || 0);       // the days ahead (grid) and the next three hours (nowcast)
   return (
     <Link to="/live/here" className="home-action home-place">
-      {b && <i className="home-place-dot" style={{ background: LEVEL_COL[b.lv.level] }} aria-hidden="true" />}
-      <span>{!p ? 'Local warning and forecast' : b ? `Local warning: ${p.label ? `${p.label} · ` : ''}${LEVEL[b.lv.level]}` : `Local warning${p.label ? `: ${p.label}` : ''}`}</span>
+      {b && <i className="home-place-dot" style={{ background: LEVEL_COL[lv] }} aria-hidden="true" />}
+      <span>{!p ? 'Local warning and forecast' : b ? `Local warning: ${p.label ? `${p.label} · ` : ''}${LEVEL[lv]}` : `Local warning${p.label ? `: ${p.label}` : ''}`}</span>
       <ArrowIcon />
     </Link>
   );

@@ -92,6 +92,7 @@ export function loadAll() {
     json(`${LIVE_API}/reservoirs.json`).then(set('res')),
     json(`${LIVE_API}/tankers.json`).then(set('tank')),
     json(`${LIVE_API}/radar.json`).then(set('radar')),
+    json(`${LIVE_API}/nowcast.json`, 'nowcast.json').then(set('nc')),
     json(`${API}/lakes/grid_lookup/manifest.json`).then(set('lgrid')),
     json(`${API}/lakes/graph.json`).then(set('lgraph')),
     ...['flood', 'walking', 'bus-stops', 'water-supply'].map((s) => json(`${API}/contribute/${s}/reports.json`, `contribute-${s}.json`)
