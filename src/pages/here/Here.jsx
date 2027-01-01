@@ -127,8 +127,8 @@ export default function Here() {
       {!picking && view && !view.outside && (
         <>
           <div className="here-level d-only">{all.find((c) => c.id === 'next3')?.groupNote}</div>
-          {/* phones: the Summary is the way in, once, above the tabs; a row opens its card under the right tab */}
-          {all.filter((c) => c.tab === 'top').map((c) => <article key={c.id} id={`here-${c.id}`} className="here-card here-sum m-only"><div className="here-main"><div className="here-body">{c.body(go)}</div></div></article>)}
+          {/* phones: the Summary is the way in, under Now only; a row opens its card under the right tab */}
+          {tab === 'now' && all.filter((c) => c.tab === 'top').map((c) => <article key={c.id} id={`here-${c.id}`} className="here-card here-sum m-only"><div className="here-main"><div className="here-body">{c.body(go)}</div></div></article>)}
           <LiveTabs tab={tab} onTab={setTab} />
           <div className="here-deck" ref={deck}>
             {shown.map((c) => (
