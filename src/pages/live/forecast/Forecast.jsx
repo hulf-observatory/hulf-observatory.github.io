@@ -67,11 +67,7 @@ export default function Forecast() {
         </div>
         <LiveSource />
         {!cells.length && <p className="live-note">{error ? 'The forecast could not be loaded. Try again in a few minutes.' : grid ? 'The latest forecast run has ended. A new one is posted each day around noon.' : 'Loading…'}</p>}
-        {cells.length > 0 && (
-          <figure className="lt-fig" id="grid">
-            <h2 className="lt-fig-title">{title}</h2>
-            <p className="lt-fig-sub">IMD’s forecast for HMDA, in {cells.length} squares of about 14 km · {days[0].label.toLowerCase()}{days.length > 1 ? ` to ${last}` : ''} · 3-hour steps</p>
-            {city && <p className="live-level"><i className="ew-dot" style={{ background: LEVEL_COL[city.level] }} /><span><b>Next 3 hours:</b> {sayNowcast(city).replace(/ in the next 3 hours/, '')}{city.level === 0 ? ' at IMD’s nowcast stations' : ''}. <span className="fg-cap">IMD nowcast, valid up to {clock(city.until)}</span></span></p>}
+        {cells.length > 0 && <div className="fq-top">
             {/* the legend once, above the shortcuts and the map */}
             <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><i className="ew-dot small" style={{ background: LEVEL_COL[i] }} />{l}</span>)}</p>
             {/* shortcuts like the phone Summary (Teja, 1 Jan 2027): a name, the most it reaches, an arrow; each goes to its part below */}
@@ -80,10 +76,16 @@ export default function Forecast() {
                 {lvl != null && <i className="ew-dot small" style={{ background: LEVEL_COL[lvl] }} />}<span>{t}</span><b>{v}</b><i className="fq-go" aria-hidden="true">›</i>
               </button>
             ))}</div>
+        </div>}
+        {cells.length > 0 && (
+          <figure className="lt-fig" id="grid">
+            <h2 className="lt-fig-title">{title}</h2>
+            <p className="lt-fig-sub">IMD’s forecast for HMDA, in {cells.length} squares of about 14 km · {days[0].label.toLowerCase()}{days.length > 1 ? ` to ${last}` : ''} · 3-hour steps</p>
+            {city && <p className="live-level"><i className="ew-dot" style={{ background: LEVEL_COL[city.level] }} /><span><b>Next 3 hours:</b> {sayNowcast(city).replace(/ in the next 3 hours/, '')}{city.level === 0 ? ' at IMD’s nowcast stations' : ''}. <span className="fg-cap">IMD nowcast, valid up to {clock(city.until)}</span></span></p>}
             <div className="fq-split">
               {/* the map comes first on a phone, and sits at the right on a wide screen */}
               <div className="fq-where">
-                <h3 className="fq-h" id="where">Where <span>· each square in the colour of its warning</span></h3>
+                <h3 className="fq-h" id="where">Warning map <span>· each square in its warning’s colour</span></h3>
                 <WarnMap cells={allCells} G={G} picked={picked} onPick={pick} />
                 {picked ? <Spot p={picked} onOpen={() => open(picked.lat, picked.lon)} />
                   : <p className="fq-picked">Click the map to see the forecast for that spot.</p>}
@@ -117,9 +119,8 @@ export default function Forecast() {
           </figure>
         )}
 
-        <h2 className="fq-blk" id="radar">Radar</h2>
         <figure className="lt-fig">
-          <h3 className="lt-fig-title">The radar’s pictures, in motion</h3>
+          <h2 className="lt-fig-title" id="radar" style={{ scrollMarginTop: 12 }}>Radar Animation</h2>
           <p className="lt-fig-sub">Rain intensity at the surface, mm per hour · 150 km around the radar</p>
           <div className="fq-radar-loop">{radar?.frames?.length ? <RadarLoop radar={radar} /> : <img className="fq-radar" src={radarPicture} alt="IMD Hyderabad radar: surface rainfall intensity" loading="lazy" />}</div>
           <p className="lt-fig-foot">Source: IMD Doppler weather radar, Hyderabad, as IMD publishes it.{radar?.pictures?.sri ? ` Fetched ${fmtStamp(radar.pictures.sri.fetched_at)}.` : ''}</p>

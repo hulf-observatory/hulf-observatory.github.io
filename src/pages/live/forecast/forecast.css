@@ -46,5 +46,6 @@
 .fq-jump button:hover, .fq-jump button:focus-visible { border-color: var(--ink); }
 .fq-h, .fq-blk { scroll-margin-top: 12px; }
 
-/* phones: the map runs edge to edge of the screen, as on the other map pages */
-@media (max-width: 767px) { .fq-map { width: 100vw; margin-left: calc(50% - 50vw); border-left: 0; border-right: 0; border-radius: 0; } }
+/* the shortcut rows sit on the page above the card, each its own small card, as the phone Summary on Local */
+.fq-top { margin: 0 0 14px; }
+.fq-top .fq-jump { margin: 8px 0 0; }
