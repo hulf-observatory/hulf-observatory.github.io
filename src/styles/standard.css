@@ -171,25 +171,11 @@ body { background: var(--canvas); font-size: 16px; line-height: 1.6; }
   .home-hint { bottom: 200px; }
 }
 
-/* the place panel on the home page: a question on a first visit, the remembered place after */
-.home-panel { width: min(100%, 560px); padding: 14px 16px; background: rgba(255,255,255,.94); border: 1px solid var(--ink); border-radius: 4px; font-family: var(--font-ui); color: var(--ink); }
-.home-panel h2 { margin: 0 0 10px; font: 700 16px/1.3 var(--font-ui); }
-.home-panel-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.home-panel-btn { flex: 1 1 auto; padding: 10px 14px; border: 1px solid var(--ink); border-radius: 4px; background: #fff; color: var(--ink); font: 700 14px/1.2 var(--font-ui); text-align: center; text-decoration: none; cursor: pointer; }
-.home-panel-btn.primary, .home-panel-btn:hover, .home-panel-btn:focus-visible { background: var(--ink); color: #fff; }
-.home-panel-note { margin: 10px 0 0; font-size: 13px; line-height: 1.4; color: var(--text-2, #4B5563); }
-.home-panel-place { display: flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; font-size: 17px; }
-.home-panel-place b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.home-panel-place span { font-size: 14px; color: var(--text-2, #4B5563); white-space: nowrap; }
-.home-panel-place .home-action-arrow { margin-left: auto; flex: none; }
-.home-panel-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,.35); }
-.home-panel-kv { margin: 10px 0 12px; padding: 8px 0; border-top: 1px solid #E5E7EB; border-bottom: 1px solid #E5E7EB; font-size: 14px; }
-.home-panel-kv div { display: flex; gap: 10px; padding: 3px 0; }
-.home-panel-kv dt { flex: none; width: 48px; color: var(--muted, #6B7280); }
-.home-panel-kv dd { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 14px; }
+/* the home page's one big button: Live and forecast; the other four sit below it */
+.home-action.home-live-big { padding: 16px 40px; font-size: 18px; background: var(--ink); color: #fff; gap: 14px; }
+.home-action.home-live-big:hover, .home-action.home-live-big:focus-visible { background: #000; }
+.home-live-big .obs-live-dot { margin-right: -4px; }
 @media (max-width: 767px) {
-  .home-panel { position: fixed; left: 16px; right: 16px; bottom: 200px; z-index: 20; width: auto; padding: 12px; }
-  .home-panel h2 { font-size: 15px; margin-bottom: 8px; }
-  .home-panel-btn { padding: 9px 10px; font-size: 13px; }
-  .home-panel-kv { margin: 8px 0 10px; padding: 6px 0; font-size: 13px; }
+  .home-action.home-live-big { position: fixed; left: 16px; right: 16px; bottom: 146px; z-index: 20; padding: 15px 12px; font-size: 16px; }
+  .home-hint { bottom: 212px; }
 }
