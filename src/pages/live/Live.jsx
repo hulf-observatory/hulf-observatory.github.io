@@ -28,7 +28,7 @@ export default function Live() {
       {data && (
         <>
           <div className="live-grid live-grid--rows">
-            {ORDER.map((id) => (id === 'radar' ? <RadarCard key="radar" /> : (() => { const c = data.cards.find((x) => x.id === id); return c ? <Card key={id} c={c} first={FIRST.includes(id)} /> : null; })()))}
+            {ORDER.map((id) => (id === 'gauges' ? <GaugeCard key="gauges" /> : id === 'radar' ? <RadarCard key="radar" /> : (() => { const c = data.cards.find((x) => x.id === id); return c ? <Card key={id} c={c} first={FIRST.includes(id)} /> : null; })()))}
           </div>
           {Object.keys(data.errors || {}).length > 0 && <p className="live-note">Some cards could not be updated this time.</p>}
         </>
@@ -38,13 +38,13 @@ export default function Live() {
   );
 }
 
-// Four rows on wide screens (Teja, 1 Jan 2027): temperature, humidity, heat index | rain, radar | wind, air |
-// reservoirs, groundwater, tankers. All ten cards are one size, so the two-card rows leave a space at the right.
+// Four rows on wide screens (Teja, 1 Jan 2027): temperature, humidity, heat index | rain, rain gauges, radar | wind, air |
+// reservoirs, groundwater, tankers. All ten cards are one size, so the two-card row leaves a space at the right.
 // Narrower screens keep this order.
 // IMD's warning level for each heat index colour, as on the Weather and air page (Teja, 25 Oct)
 const HI_LEVEL = { Green: 'no warning', Yellow: 'be aware', Orange: 'be prepared', Red: 'take action' };
 
-const ORDER = ['heat', 'humidity', 'heatindex', 'rain', 'radar', 'wind', 'air', 'reservoirs', 'groundwater', 'tankers'];
+const ORDER = ['heat', 'humidity', 'heatindex', 'rain', 'gauges', 'radar', 'wind', 'air', 'reservoirs', 'groundwater', 'tankers'];
 const FIRST = ['rain', 'wind', 'reservoirs'];   // each starts a row on wide screens
 
 function Card({ c, first }) {
@@ -68,23 +68,47 @@ function Card({ c, first }) {
   );
 }
 
-// The radar has its own card beside Rain, the same size as the others (Teja, 1 Jan 2027), so those keep their shape: today at the gauges in
-// words, and the radar's rain pictures of the last two hours as a loop.
-function RadarCard() {
+// Row 2 is rain three ways (Teja, 1 Jan 2027): the season's total (from summary.json), today at the gauges, and
+// the radar's rain pictures of the last two hours as a loop. Each is a card of the same size as the others.
+const ARROW = <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 9 L9 3 M4.5 3 H9 V7.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+
+// every gauge as a dot where it stands (the box of the gauges): pale when dry, blue when it has rain today
+function GaugeDots({ gs, label }) {
+  const W = 150, H = 150, x = (g) => ((+g.s.longitude - 77.9) / 1.2) * W, y = (g) => ((17.95 - +g.s.latitude) / 1.05) * H;
+  return (
+    <svg className="gauge-dots" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
+      {[...gs].reverse().map((g, i) => <circle key={i} cx={x(g)} cy={y(g)} r={g.v > 0 ? 3 : 2} fill={g.v > 0 ? '#185FA5' : '#B7CDE4'} />)}
+    </svg>
+  );
+}
+
+function GaugeCard() {
   const [rain, setRain] = useState(null);
-  const { data: radar } = useLiveJson('radar.json');
   useEffect(() => { fetch(`${API}/rain/stations.json`).then((r) => (r.ok ? r.json() : null)).then(setRain).catch(() => {}); }, []);
-  const day = rain ? rainToday(gauges(rain)) : null;
+  const gs = rain ? gauges(rain) : null, day = gs ? rainToday(gs) : null;
+  const shown = gs ? gs.map((g) => ({ ...g, v: day.real && g.v > 0 ? g.v : 0 })) : [];
+  return (
+    <Link to="/live/weather#s-rain" className="live-card">
+      <div className="live-card-text">
+        <h2 className="live-title">Rain gauges</h2>
+        <div className="live-value">{day?.top ? day.top.v.toFixed(1) : day ? '0.0' : '–'}<span className="live-unit">mm today</span></div>
+        <p className="live-line">{!day ? 'The gauge readings could not be loaded.' : day.top ? <>The highest reading, at <b>{day.top.s.location}</b>. Rain at {day.wet} of {day.n} gauges.</> : `No rain at the ${day.n} gauges in and around HMDA.`}</p>
+        <p className="live-updated">Since 8:30 am · TGDPS{rain ? `, ${fmtStamp(rain.as_of)}` : ''}</p>
+        <span className="live-open" aria-label="Explore rain">Explore{ARROW}</span>
+      </div>
+      <div className="live-card-graphic">{gs && <GaugeDots gs={shown} label={`The ${gs.length} gauges on a map, those with rain today in blue`} />}</div>
+    </Link>
+  );
+}
+
+function RadarCard() {
+  const { data: radar } = useLiveJson('radar.json');
   return (
     <Link to="/live/weather#s-rain" className="live-card live-card--radar">
       <div className="live-card-text">
-        <h2 className="live-title">Rain today</h2>
-        <div className="live-value">{day?.top ? day.top.v.toFixed(1) : day ? '0.0' : '–'}<span className="live-unit">mm today</span></div>
-        <p className="live-line">{!day ? 'The gauge readings could not be loaded.' : day.top ? <>The highest reading, at <b>{day.top.s.location}</b>. Rain at {day.wet} of {day.n} gauges.</> : `No rain at the ${day.n} gauges in and around HMDA.`}</p>
-        <p className="live-updated">Since 8:30 am · TGDPS{rain ? `, ${fmtStamp(rain.as_of)}` : ''}; IMD radar</p>
-        <span className="live-open" aria-label="Explore rain">Explore
-          <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 9 L9 3 M4.5 3 H9 V7.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-        </span>
+        <h2 className="live-title">Radar</h2>
+        <p className="live-line">Where it is raining now and how the rain is moving, from IMD's radar.</p>
+        <span className="live-open" aria-label="Explore rain">Explore{ARROW}</span>
       </div>
       <div className="live-card-graphic"><RadarLoop radar={radar} /></div>
     </Link>
@@ -162,7 +186,7 @@ export function describe(c) {
         value: num(s.actual_mm), unit: 'mm', line: `Rain this season, ${fmtDay(s.from)} to ${fmtDay(s.date)}`, noDate: true,   // the period is in the line
         compare: `${share(s.actual_mm, s.normal_mm)} of normal`,
         graphic: (colour, label) => <Tank value={s.actual_mm} normal={s.normal_mm} colour={colour} label={label}
-          nowText={`now ${num(s.actual_mm)}`} normalText={`normal ${num(s.normal_mm, 0)}`} />,
+          nowText={`now ${num(s.actual_mm)}`} normalText={`normal ${num(s.normal_mm, 1)}`} />,
       };
     }
     case 'groundwater': {
