@@ -179,6 +179,11 @@ body.is-live { background: var(--surface-2); }                 /* grey ground so
 .radar-scale i { flex: 1 1 40px; min-width: 40px; max-width: 140px; height: 8px; border: 1px solid var(--border-2); border-radius: 2px; }
 /* the radar card: beside Rain, the same size as the others */
 .live-card--radar .live-card-graphic { align-items: flex-end; }
+/* its words sit under the title, so the picture takes the room (Teja, 2 Jan 2027) */
+.live-card--radar { grid-template-columns: minmax(0, 40fr) minmax(0, 60fr); }
+.live-card--radar .radar-pic { height: 200px; }
+.live-card--radar .radar-side { margin-top: 6px; }
+.gauge-map { display: block; width: 100%; height: auto; max-height: 190px; }
 
 /* where Live comes from: one small line under the City | Local tiles */
 .live-src { margin: 8px 0 0; max-width: 720px; font-size: 12.5px; line-height: 1.4; color: var(--muted); }

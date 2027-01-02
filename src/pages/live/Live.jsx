@@ -6,7 +6,7 @@ import { useLiveJson, THEMES, fmtDay, fmtMonth, num, exploreLink } from './data'
 import LiveSwitch from './LiveSwitch';
 import EarlyWarning from './EarlyWarning';
 import { gauges } from './warning';
-import { RadarLoop, rainToday, StationMap, gaugePoints } from './nowcast';
+import { RadarLoop, RadarInfo, rainToday, GaugeMap } from './nowcast';
 import { API, fmtStamp } from '../here/lib';
 import './live.css';
 
@@ -88,7 +88,7 @@ function GaugeCard() {
         <p className="live-updated">Since 8:30 am · TGDPS{rain ? `, ${fmtStamp(rain.as_of)}` : ''}</p>
         <span className="live-open" aria-label="Explore rain">Explore{ARROW}</span>
       </div>
-      <div className="live-card-graphic ew-gfx">{gs && <><StationMap points={gaugePoints(shown).map((p) => ({ ...p, name: '' }))} label={`The ${gs.length} gauges in and around the HMDA boundary, those with rain today in blue`} /><p className="fg-cap">Map: OpenFreeMap, OpenStreetMap</p></>}</div>
+      <div className="live-card-graphic ew-gfx">{gs && <><GaugeMap wet={shown.filter((g) => g.v > 0).map((g) => ({ lat: +g.s.latitude, lon: +g.s.longitude }))} label="The HMDA boundary with the Musi and its two reservoirs, and a dot at each gauge with rain today" /><p className="fg-cap">{shown.some((g) => g.v > 0) ? 'Dots: gauges with rain today. ' : ''}HMDA, the Musi and its reservoirs</p></>}</div>
     </Link>
   );
 }
@@ -99,9 +99,10 @@ function RadarCard() {
     <Link to="/live/forecast#radar" className="live-card live-card--radar">
       <div className="live-card-text">
         <h2 className="live-title">Radar</h2>
+        <RadarInfo radar={radar} />
         <span className="live-open" aria-label="Explore rain">Explore{ARROW}</span>
       </div>
-      <div className="live-card-graphic"><RadarLoop radar={radar} /></div>
+      <div className="live-card-graphic"><RadarLoop radar={radar} info={false} /></div>
     </Link>
   );
 }

@@ -135,7 +135,17 @@ export function StationMap({ stations, points, place, reach = 62, height = 150, 
 // ── the radar loop ──────────────────────────────────────────────────────────────────────────────────────────────
 // IMD's scale on the picture runs from 1 to over 100 mm an hour, dark blue to red; the strip repeats it in small.
 const SCALE = 'linear-gradient(90deg,#1B0A8C,#1E4FE0 18%,#3FA9F5 34%,#B8ECFF 46%,#FFFFFF 52%,#FFF3C4 58%,#FFD400 66%,#FF8A00 78%,#E81010 90%,#B00000)';
-export function RadarLoop({ radar, devCopy, side }) {
+// the scale and the caption on their own, for a card that puts them beside the picture (the City page's Radar card)
+export function RadarInfo({ radar }) {
+  const frames = (radar?.frames || []).slice(-12);
+  return (
+    <div className="radar-side">
+      <div className="radar-scale" aria-hidden="true"><span>1</span><i style={{ background: SCALE }} /><span>100+ mm an hour</span></div>
+      <p className="fg-cap">IMD radar, rain rate{frames.length > 1 ? `, last ${Math.round((+new Date(frames[frames.length - 1].fetched_at) - +new Date(frames[0].fetched_at)) / 60000)} minutes` : ''}</p>
+    </div>
+  );
+}
+export function RadarLoop({ radar, devCopy, side, info = true }) {
   const frames = (radar?.frames || []).slice(-12);
   const loop = frames.length > 1;
   const [i, setI] = useState(0); const [play, setPlay] = useState(true); const [ok, setOk] = useState(true);
@@ -159,12 +169,40 @@ export function RadarLoop({ radar, devCopy, side }) {
         {when && <span className="radar-time">{clock(when)}</span>}
       </div>
       {/* `side` (the Forecast page): the words and the scale sit beside the picture on a wide screen, so it can be larger */}
-      <div className="radar-side">
+      {info && <div className="radar-side">
         {side}
         <div className="radar-scale" aria-hidden="true"><span>1</span><i style={{ background: SCALE }} /><span>100+ mm an hour</span></div>
         <p className="fg-cap">IMD radar, rain rate{loop ? `, last ${Math.round((+new Date(frames[frames.length - 1].fetched_at) - +new Date(frames[0].fetched_at)) / 60000)} minutes` : ''}</p>
-      </div>
+      </div>}
     </div>
+  );
+}
+
+// ── the gauges on a plain drawing (Teja, 2 Jan 2027) ─────────────────────────────────────────────────────────────
+// No base map: the HMDA outline shaded, the Musi with Osman Sagar and Himayat Sagar (public/live/water.geojson, from
+// the Lake Atlas's river and lake outlines, simplified), and a small dot only for each gauge that has rain today.
+const KX = Math.cos((17.4 * Math.PI) / 180);
+export function GaugeMap({ wet, label }) {
+  const [g, setG] = useState(null);
+  useEffect(() => {
+    const get = (f) => fetch(`${BASE}live/${f}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    Promise.all([get('hmda.geojson'), get('water.geojson')]).then(([hmda, water]) => setG({ hmda, water }));
+  }, []);
+  if (!g?.hmda) return <div className="nc-map" style={{ height: 150 }} />;
+  const polys = (geom) => (geom.type === 'Polygon' ? [geom.coordinates] : geom.coordinates).map((p) => p[0]);
+  const outline = g.hmda.features.flatMap((f) => polys(f.geometry));
+  const xs = outline.flat().map((p) => p[0]); const ys = outline.flat().map((p) => p[1]);
+  const x0 = Math.min(...xs); const x1 = Math.max(...xs); const y0 = Math.min(...ys); const y1 = Math.max(...ys);
+  const W = 300; const H = ((y1 - y0) / ((x1 - x0) * KX)) * W;
+  const path = (rings) => rings.map((r) => `M${r.map((p) => `${(((p[0] - x0) / (x1 - x0)) * W).toFixed(1)},${(((y1 - p[1]) / (y1 - y0)) * H).toFixed(1)}`).join('L')}Z`).join('');
+  const water = (g.water?.features || []).flatMap((f) => polys(f.geometry));
+  return (
+    <svg className="gauge-map" viewBox={`-6 -6 ${W + 12} ${H + 12}`} role="img" aria-label={label}>
+      <defs><clipPath id="gm-hmda"><path d={path(outline)} /></clipPath></defs>
+      <path d={path(outline)} fill="#EEF1F4" stroke="#6B7280" strokeWidth="1" strokeLinejoin="round" />
+      <path d={path(water)} fill="#8DB8DE" stroke="#8DB8DE" strokeWidth="1.2" strokeLinejoin="round" clipPath="url(#gm-hmda)" />
+      {(wet || []).map((p) => <circle key={`${p.lat},${p.lon}`} cx={((p.lon - x0) / (x1 - x0)) * W} cy={((y1 - p.lat) / (y1 - y0)) * H} r="4.5" fill="#185FA5" stroke="#fff" strokeWidth="1" />)}
+    </svg>
   );
 }
 
