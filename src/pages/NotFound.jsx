@@ -17,7 +17,7 @@ export default function NotFound() {
         <a href={TOOLS_URL} rel="noopener">Tools</a>
         <a href={STORIES_URL} rel="noopener">Stories</a>
         <a href={CONTRIBUTE_URL} rel="noopener">Contribute</a>
-        <a href={DATA_URL} rel="noopener">Data sources</a>
+        <a href={DATA_URL} rel="noopener">Data access</a>
       </nav>
     </main>
   );

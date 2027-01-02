@@ -4,7 +4,7 @@ import Logo from './Logo';
 import { MAPS_URL, DATA_URL, TOOLS_URL, STORIES_URL, CONTRIBUTE_URL } from '../../lib/links';
 
 // Slim header shared by the Observatory's pages (visual standard, 24 Oct 2026): a white bar with a hairline
-// under it. On the home page Live, Layers, Tools, Stories and Contribute are the big buttons, so the bar lists only Data sources and
+// under it. On the home page Live, Layers, Tools, Stories and Contribute are the big buttons, so the bar lists only Data access and
 // About; Live is a big button there too, so it leaves the bar. Elsewhere "Live" carries a pulsing dot and stays in the bar
 // on phones when the rest fold into the menu.
 export default function AppHeader() {
@@ -39,7 +39,7 @@ export default function AppHeader() {
       {!isHome && <a href={TOOLS_URL} rel="noopener">Tools</a>}
       {!isHome && <a href={STORIES_URL} rel="noopener">Stories</a>}
       {!isHome && <a href={CONTRIBUTE_URL} rel="noopener">Contribute</a>}
-      <a href={DATA_URL} rel="noopener">Data sources</a>
+      <a href={DATA_URL} rel="noopener">Data access</a>
       <Link to="/about" aria-current={pathname === '/about' ? 'page' : undefined}>About</Link>
     </>
   );

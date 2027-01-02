@@ -170,9 +170,9 @@ body.is-live { background: var(--surface-2); }                 /* grey ground so
 /* IMD's picture is the map (720 px) with its own key to the right (160 px): the box shows the map only, a band across its middle */
 .radar-pic { position: relative; height: 150px; overflow: hidden; border: 1px solid var(--border); border-radius: var(--r-card); }
 .radar-pic img { display: block; width: 122.3%; max-width: none; height: 100%; object-fit: cover; object-position: 0 52%; }
-.radar-btn { position: absolute; left: 6px; bottom: 6px; height: 26px; padding: 0 10px; font: 700 12.5px/1 var(--font-ui); color: var(--ink);
-  background: var(--surface); border: 1px solid var(--border-2); border-radius: var(--r-ctl); cursor: pointer; }
-.radar-btn:hover { border-color: var(--ink); }
+.radar-btn { position: absolute; left: 8px; bottom: 8px; display: grid; place-items: center; width: 38px; height: 38px; padding: 0; color: #fff;
+  background: var(--ink); border: 2px solid #fff; border-radius: 50%; cursor: pointer; }
+.radar-btn:hover, .radar-btn:focus-visible { background: #374151; }
 .radar-time { position: absolute; right: 6px; top: 6px; padding: 3px 6px; font: 700 12.5px/1 var(--font-ui); color: var(--ink); background: rgba(255, 255, 255, .9); border-radius: var(--r-ctl); }
 .radar-scale { display: flex; align-items: center; gap: 6px; margin-top: 5px; font-size: 12.5px; color: var(--muted); }
 .radar-scale { flex-wrap: wrap; }
@@ -215,10 +215,14 @@ body.is-live { background: var(--surface-2); }                 /* grey ground so
    (Teja, 1 Jan 2027); desktop keeps them side by side above the cards */
 @media (max-width: 767px) {
   .live-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; gap: 0; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border-2); }
-  .live-tabs-seg { max-width: none; padding: 3px; }
-  .live-tabs button { padding: 11px 4px; text-align: center; }
-  .live-tabs button b { font-size: 14.5px; white-space: nowrap; }
-  body:has(.live-tabs) { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
+  /* the bar stands out (Teja, 2 Jan 2027): a dark line on top, taller buttons, the chosen one filled dark */
+  .live-tabs { border-top: 2px solid var(--ink); box-shadow: 0 -6px 16px rgba(17, 24, 39, .12); }
+  .live-tabs-seg { max-width: none; padding: 0; gap: 8px; background: none; }
+  .live-tabs button { padding: 13px 4px; text-align: center; border: 1px solid var(--ink); border-radius: var(--r-ctl); color: var(--ink); background: var(--surface); }
+  .live-tabs button b { font-size: 16px; white-space: nowrap; }
+  .live-tabs button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .live-tabs button:not(.on):hover { background: var(--surface-2); }
+  body:has(.live-tabs) { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
 }
 /* the ring map under a warned theme keeps a card's width on desktop */
 .here-card.bare .nc-map, .here-card.bare .fg-cap { max-width: 520px; }
@@ -234,5 +238,13 @@ body.is-live { background: var(--surface-2); }                 /* grey ground so
 /* phones: back to the top, above the tab bar */
 .live-totop { display: none; }
 @media (max-width: 767px) {
-  .live-totop { display: inline-flex; align-items: center; gap: 6px; position: fixed; right: 12px; bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 29; padding: 9px 14px; border: 1px solid var(--ink); border-radius: var(--r-pill); background: var(--surface); font: 700 14px/1 var(--font-ui); color: var(--ink); cursor: pointer; }
+  .live-totop { display: inline-flex; align-items: center; gap: 6px; position: fixed; right: 12px; bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 29; padding: 9px 14px; border: 1px solid var(--ink); border-radius: var(--r-pill); background: var(--surface); font: 700 14px/1 var(--font-ui); color: var(--ink); cursor: pointer; }
 }
+
+/* what a tab covers and until when, in one clear line (Teja, 2 Jan 2027); grey when IMD has sent nothing current */
+.live-valid { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0 0 12px; padding: 9px 14px; border-left: 4px solid var(--ink); background: var(--surface-2); color: var(--text-2); }
+.live-valid b { font: 700 13px/1.3 var(--font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+.live-valid span { display: inline-flex; align-items: center; gap: 7px; font: 700 17px/1.3 var(--font-ui); color: var(--ink); }
+.live-valid small { flex: 1 1 100%; font: 400 13px/1.4 var(--font-ui); color: var(--muted); }
+.live-valid.none { border-left-color: #9CA3AF; }
+.live-valid.none span { color: var(--text-2); }

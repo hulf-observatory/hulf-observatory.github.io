@@ -7,7 +7,7 @@ import { squares, ranked, bandOf, wettestByDay } from '../warning';
 import { hiBand, rainBand, LEVEL, LEVEL_COL, fmtStamp, loadMapLibre, radarPicture, onDay } from '../../here/lib';
 import { BandGraph, DayBars } from '../ForecastGraphs';
 import { LiveSource } from '../LiveSwitch';
-import { useNowcast, cityNowcast, sayNowcast, clock, RadarLoop } from '../nowcast';
+import { useNowcast, cityNowcast, sayNowcast, clock, RadarLoop, Valid, nowcastGap } from '../nowcast';
 import '../live.css';
 import './forecast.css';
 
@@ -19,7 +19,7 @@ export default function Forecast() {
   useDocumentTitle('Forecast and warning · Live');
   const { data: grid, error } = useLiveJson('forecast-grid.json');
   const { data: radar } = useLiveJson('radar.json');
-  const city = cityNowcast(useNowcast());              // IMD's station nowcast: the next three hours
+  const nc = useNowcast(); const city = cityNowcast(nc);   // IMD's station nowcast: the next three hours
   const [picked, setPicked] = useState(null);          // { lat, lon, c } — c is the square there, if any
   const navigate = useNavigate();
   const { hash } = useLocation();
@@ -29,6 +29,8 @@ export default function Forecast() {
   const G = grid?.cell_deg || 0.125;
   const days = cells[0]?.days || [];
   const warned = useMemo(() => cells.filter((c) => c.lv.level > 0).sort((a, b) => b.lv.level - a.lv.level), [cells]);
+  // the list under the map names every warned square the map colours, those outside HMDA too (Teja, 2 Jan 2027)
+  const warnedAll = useMemo(() => allCells.filter((c) => c.lv.level > 0).sort((a, b) => b.lv.level - a.lv.level || a.outside - b.outside), [allCells]);
   const tPts = useMemo(() => bandOf(cells, 'temp'), [cells]);
   const hiPts = useMemo(() => bandOf(cells, 'hi'), [cells]);
   const open = (lat, lon) => navigate(`/live/here#${lat.toFixed(4)},${lon.toFixed(4)}`);
@@ -80,8 +82,9 @@ export default function Forecast() {
         {cells.length > 0 && (
           <figure className="lt-fig" id="grid">
             <h2 className="lt-fig-title">{title}</h2>
-            <p className="lt-fig-sub">IMD’s forecast for HMDA, in {cells.length} squares of about 14 km · {days[0].label.toLowerCase()}{days.length > 1 ? ` to ${last}` : ''} · 3-hour steps</p>
-            {city && <p className="live-level"><i className="ew-dot" style={{ background: LEVEL_COL[city.level] }} /><span><b>Next 3 hours:</b> {sayNowcast(city).replace(/ in the next 3 hours/, '')}{city.level === 0 ? ' at IMD’s nowcast stations' : ''}. <span className="fg-cap">IMD nowcast, valid up to {clock(city.until)}</span></span></p>}
+            <Valid what="Forecast" when={days.length > 1 ? `${days[0].key} to ${days[days.length - 1].key}` : `the rest of today, ${days[0].key}`} note={`IMD’s forecast for HMDA, in ${cells.length} squares of about 14 km, in 3-hour steps`} />
+            {city ? <Valid what="Next 3 hours" when={`valid until ${clock(city.until)}`} note={`${sayNowcast(city).replace(/ in the next 3 hours/, '')}${city.level === 0 ? ' at IMD’s nowcast stations' : ''}. IMD nowcast, issued ${clock(city.issued)}`} />
+              : <Valid none what="Next 3 hours" when="No information" note={nowcastGap(nc)} />}
             <div className="fq-split">
               {/* the map comes first on a phone, and sits at the right on a wide screen */}
               <div className="fq-where">
@@ -89,11 +92,11 @@ export default function Forecast() {
                 <WarnMap cells={allCells} G={G} picked={picked} onPick={pick} />
                 {picked ? <Spot p={picked} onOpen={() => open(picked.lat, picked.lon)} />
                   : <p className="fq-picked">Click the map to see the forecast for that spot.</p>}
-                {warned.length > 0 && (
+                {warnedAll.length > 0 && (
                   <ul className="fq-wlist">
-                    {warned.map((c) => (
+                    {warnedAll.map((c) => (
                       <li key={`${c.lat},${c.lon}`}>
-                        <span><button type="button" onClick={() => open(c.lat + G / 2, c.lon + G / 2)}>{c.name}</button> · {onDay(c.lv.t)}</span>
+                        <span><button type="button" onClick={() => open(c.lat + G / 2, c.lon + G / 2)}>{c.name}</button>{c.outside ? ' (outside HMDA)' : ''} · {onDay(c.lv.t)}</span>
                         <span>{c.lv.what}{c.lv.what.startsWith('Heat') ? '' : `, ${c.lv.v}`}</span>
                       </li>
                     ))}
@@ -121,9 +124,18 @@ export default function Forecast() {
 
         <figure className="lt-fig">
           <h2 className="lt-fig-title" id="radar" style={{ scrollMarginTop: 12 }}>Radar Animation</h2>
-          <p className="lt-fig-sub">Rain intensity at the surface, mm per hour · 150 km around the radar</p>
-          <div className="fq-radar-loop">{radar?.frames?.length ? <RadarLoop radar={radar} /> : <img className="fq-radar" src={radarPicture} alt="IMD Hyderabad radar: surface rainfall intensity" loading="lazy" />}</div>
-          <p className="lt-fig-foot">Source: IMD Doppler weather radar, Hyderabad, as IMD publishes it.{radar?.pictures?.sri ? ` Fetched ${fmtStamp(radar.pictures.sri.fetched_at)}.` : ''}</p>
+          {radar?.frames?.length ? (
+            <div className="fq-radar-loop"><RadarLoop radar={radar} side={<>
+              <p className="lt-fig-sub">Rain intensity at the surface, mm per hour · 150 km around the radar</p>
+              <p className="lt-fig-foot">Source: IMD Doppler weather radar, Hyderabad, as IMD publishes it.{radar?.pictures?.sri ? ` Fetched ${fmtStamp(radar.pictures.sri.fetched_at)}.` : ''}</p>
+            </>} /></div>
+          ) : (
+            <>
+              <p className="lt-fig-sub">Rain intensity at the surface, mm per hour · 150 km around the radar</p>
+              <img className="fq-radar" src={radarPicture} alt="IMD Hyderabad radar: surface rainfall intensity" loading="lazy" />
+              <p className="lt-fig-foot">Source: IMD Doppler weather radar, Hyderabad, as IMD publishes it.</p>
+            </>
+          )}
         </figure>
 
         <details className="fq-about" id="about">

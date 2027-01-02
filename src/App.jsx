@@ -86,7 +86,7 @@ export default function App() {
           {/* the six weather and air cards' old full views now open their section of /live/weather */}
           {Object.entries(WEATHER_SECTION).map(([id, sec]) => <Route key={id} path={`/live/${id}`} element={<Navigate to={`/live/weather#${sec}`} replace />} />)}
           <Route path="/live/:id" element={<LiveTheme />} />
-          {/* the in-site Data Observatory page is retired; "Data sources" is the open-data site */}
+          {/* the in-site Data Observatory page is retired; "Data access" is the open-data site */}
           <Route path="/explore/data-observatory" element={<ExternalRedirect to={DATA_URL} />} />
           {/* the old spatial data portal is retired; old links go to the map viewer */}
           <Route path="/explore/spatial-data-portal" element={<ExternalRedirect to={MAPS_URL + '/'} />} />

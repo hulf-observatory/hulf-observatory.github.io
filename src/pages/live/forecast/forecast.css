@@ -35,6 +35,13 @@
 
 /* the radar loop, large */
 .fq-radar-loop { max-width: 560px; }
+/* wide screens: the words and the scale beside the picture, so the picture can be larger (Teja, 2 Jan 2027) */
+@media (min-width: 900px) {
+  .fq-radar-loop { max-width: none; }
+  .fq-radar-loop .radar { display: grid; grid-template-columns: minmax(0, 720px) minmax(200px, 1fr); gap: 24px; align-items: start; }
+  .fq-radar-loop .radar-side .lt-fig-sub { margin-top: 0; }
+  .fq-radar-loop .radar-scale i { max-width: none; }
+}
 .fq-radar-loop .radar-pic { height: auto; aspect-ratio: 1; }
 
 /* the map first on a phone, at the right on a wide screen; shortcuts to each graph below (Teja, 1 Jan 2027) */

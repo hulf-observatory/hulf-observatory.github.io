@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLiveJson } from './data';
 import { hmdaSquares, ranked, gauges, bandOf, wettestByDay } from './warning';
 import { API, num, hiBand, rainBand, LEVEL, LEVEL_COL, fmtStamp, savedPlace, placeBrief, onDay } from '../here/lib';
-import { useNowcast, cityNowcast, localNowcast, sayNowcast, clock, rainToday, StationMap, KINDS, nowcastKind, lastNowcastEnd } from './nowcast';
+import { useNowcast, cityNowcast, localNowcast, sayNowcast, clock, rainToday, StationMap, KINDS, nowcastKind, Valid, nowcastGap, NO_INFO } from './nowcast';
 import { BandGraph, DayBars } from './ForecastGraphs';
 import LiveTabs, { useLiveTab } from './LiveTabs';
 
@@ -19,7 +19,7 @@ const jump = (id) => () => document.getElementById(id)?.scrollIntoView({ behavio
 
 export default function EarlyWarning({ children }) {
   const [tab, setTab] = useLiveTab();
-  const { data: grid } = useLiveJson('forecast-grid.json');
+  const { data: grid, error: gridError } = useLiveJson('forecast-grid.json');
   const { data: hi } = useLiveJson('heatindex.json');
   const { data: radar } = useLiveJson('radar.json');
   const [rain, setRain] = useState(null);
@@ -27,7 +27,10 @@ export default function EarlyWarning({ children }) {
 
   const cells = hmdaSquares(grid);
   const nc = useNowcast(); const city = cityNowcast(nc);
-  if (!cells.length) return children;   // no forecast: the group is left out, the cards below stand as before
+  // no forecast: the group is left out and the cards below stand as before, under a grey line that says so
+  // (no information is not the same as no warning)
+  if (!cells.length) return <>{(grid || gridError) && <p className="live-level"><i className="ew-dot" style={{ background: NO_INFO }} /><span><b>No information</b> on the forecast and warning just now. The readings below are as the stations sent them.</span></p>}{children}</>;
+  const days = cells[0].days;
   const wet = ranked(cells, 'rain')[0]; const hiTop = ranked(cells, 'hi')[0]; const hot = ranked(cells, 'temp')[0];
   const rainTop = rainToday(gauges(rain)).top;
   const hiNow = (hi?.stations || []).filter((s) => !s.doubtful).map((s) => ({ s, v: num(s.heat_index_c) })).filter((x) => x.v != null).sort((a, b) => b.v - a.v)[0];
@@ -52,12 +55,14 @@ export default function EarlyWarning({ children }) {
   return (
     <>
       <p className="live-level"><i className="ew-dot" style={{ background: LEVEL_COL[top] }} />
-            {top ? <span><b>{LEVEL[top]}</b>: {why.join('; ')}.</span> : <span><b>No warning</b> anywhere in the region: in the next 3 hours, in the days ahead or at any station.</span>}</p>
+            {top ? <span><b>{LEVEL[top]}</b>: {why.join('; ')}.</span> : city ? <span><b>No warning</b> anywhere in the region: in the next 3 hours, in the days ahead or at any station.</span>
+              : <span><b>No warning</b> in the days ahead or at any station. Next 3 hours: no information.</span>}</p>
       <LiveTabs tab={tab} onTab={setTab} />
       <section className="ew" aria-label="Forecast and warning">
         {/* by theme (Teja, 1 Jan 2027): IMD's nowcast for the next three hours, then its grid for the days ahead */}
         {tab === 'live' && <>
-        <p className="live-fold-src">{city ? `IMD nowcast, issued ${clock(city.issued)}, valid up to ${clock(city.until)}` : lastNowcastEnd(nc) ? `IMD’s last nowcast ran up to ${clock(lastNowcastEnd(nc))}. The next one has not come yet.` : 'IMD has no nowcast for the stations here.'}</p>
+        {city ? <Valid what="Next 3 hours" when={`valid until ${clock(city.until)}`} note={`IMD nowcast, issued ${clock(city.issued)}`} />
+          : <Valid none what="Next 3 hours" when="No information" note={nowcastGap(nc)} />}
         {city && city.level > 0 && <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><i className="ew-dot small" style={{ background: LEVEL_COL[i] }} />{l}</span>)}</p>}
         {/* a theme with no warning is a plain button-like tag, in the home page's look; only a warned theme gets a card */}
         {city && city.level > 0 && <p className="nc-quiet">{KINDS.slice(0, 3).filter(([kind]) => !nowcastKind(city, kind).warned.length).map(([kind, title]) => <span key={kind}><i className="ew-dot small" style={{ background: LEVEL_COL[0] }} />{title}<small>No warning</small></span>)}</p>}
@@ -75,7 +80,7 @@ export default function EarlyWarning({ children }) {
         </div>}
         </>}
         {tab === 'fc' && <>
-        <p className="live-fold-src">{run}. The band runs from the lowest to the highest area.</p>
+        <Valid what="Forecast" when={days.length > 1 ? `${days[0].key} to ${days[days.length - 1].key}` : `the rest of today, ${days[0].key}`} note={`${run}. The band runs from the lowest to the highest area.`} />
         {fcWarned && <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><i className="ew-dot small" style={{ background: LEVEL_COL[i] }} />{l}</span>)}</p>}
         {/* the two themes that carry a warning level, each opening its card below */}
         {fcWarned && <p className="nc-quiet">

@@ -85,6 +85,14 @@ export const sayNowcast = (n, areas = true) => (n.level > 0
   ? `${LEVEL[n.level]}: ${sayKinds(n.warned) || 'a warning'} in the next 3 hours${areas ? ` around ${sayAreas(n.warned.filter((s) => s.level === n.level))}` : ''}`
   : 'No warning in the next 3 hours');
 
+// One clear line on what a tab covers and until when (Teja, 2 Jan 2027): the name, the time it holds for, the source.
+// `none` is the grey look for "No information": IMD has sent nothing current, which is not the same as no warning.
+export const NO_INFO = '#9CA3AF';
+export const Valid = ({ what, when, note, none }) => (
+  <p className={`live-valid${none ? ' none' : ''}`}><b>{what}</b><span>{none && <i className="ew-dot small" style={{ background: NO_INFO }} />}{when}</span>{note && <small>{note}</small>}</p>
+);
+export const nowcastGap = (nc, where = 'here') => (lastNowcastEnd(nc) ? `IMD’s last nowcast ran up to ${clock(lastNowcastEnd(nc))}. The next one has not come yet.` : `IMD has no nowcast for the stations ${where}.`);
+
 // ── the station map: the HMDA boundary, dots in the warning colours; with a place, rings at 10, 20 and 30 km around it ─────────────
 // warnedOnly (the City's theme cards, Teja 1 Jan 2027): only the stations with a warning are drawn, named; with none,
 // the boundary is filled in the no-warning green and says so.
@@ -123,7 +131,7 @@ export function StationMap({ stations, points, place, reach = 62, height = 150, 
 // ── the radar loop ──────────────────────────────────────────────────────────────────────────────────────────────
 // IMD's scale on the picture runs from 1 to over 100 mm an hour, dark blue to red; the strip repeats it in small.
 const SCALE = 'linear-gradient(90deg,#1B0A8C,#1E4FE0 18%,#3FA9F5 34%,#B8ECFF 46%,#FFFFFF 52%,#FFF3C4 58%,#FFD400 66%,#FF8A00 78%,#E81010 90%,#B00000)';
-export function RadarLoop({ radar, devCopy }) {
+export function RadarLoop({ radar, devCopy, side }) {
   const frames = (radar?.frames || []).slice(-12);
   const loop = frames.length > 1;
   const [i, setI] = useState(0); const [play, setPlay] = useState(true); const [ok, setOk] = useState(true);
@@ -143,11 +151,15 @@ export function RadarLoop({ radar, devCopy }) {
       <div className="radar-pic">
         <img src={src} alt="IMD Hyderabad radar: rain rate" loading="lazy"
           onError={(e) => { if (devCopy && !e.target.dataset.dev) { e.target.dataset.dev = '1'; e.target.src = devCopy; } else setOk(false); }} />
-        {loop && <button type="button" className="radar-btn" onClick={stop} aria-label={play ? 'Pause the radar loop' : 'Play the radar loop'}>{play ? 'Pause' : 'Play'}</button>}
+        {loop && <button type="button" className="radar-btn" onClick={stop} aria-label={play ? 'Pause the radar loop' : 'Play the radar loop'}><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">{play ? <path d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor" /> : <path d="M5 3l8 5-8 5z" fill="currentColor" />}</svg></button>}
         {when && <span className="radar-time">{clock(when)}</span>}
       </div>
-      <div className="radar-scale" aria-hidden="true"><span>1</span><i style={{ background: SCALE }} /><span>100+ mm an hour</span></div>
-      <p className="fg-cap">IMD radar, rain rate{loop ? `, last ${Math.round((+new Date(frames[frames.length - 1].fetched_at) - +new Date(frames[0].fetched_at)) / 60000)} minutes` : ''}</p>
+      {/* `side` (the Forecast page): the words and the scale sit beside the picture on a wide screen, so it can be larger */}
+      <div className="radar-side">
+        {side}
+        <div className="radar-scale" aria-hidden="true"><span>1</span><i style={{ background: SCALE }} /><span>100+ mm an hour</span></div>
+        <p className="fg-cap">IMD radar, rain rate{loop ? `, last ${Math.round((+new Date(frames[frames.length - 1].fetched_at) - +new Date(frames[0].fetched_at)) / 60000)} minutes` : ''}</p>
+      </div>
     </div>
   );
 }
