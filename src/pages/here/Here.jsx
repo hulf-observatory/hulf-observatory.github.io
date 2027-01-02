@@ -384,7 +384,7 @@ function build(D, place, late) {
               <Row to="water" k="Groundwater" v={gw ? `${num(gw.s.depth_m).toFixed(1)} m below ground` : '–'} />
               <p className="here-shead">About this place</p>
               <Row to="now" k="Place" v={ward ? `${ward.ward} ward, ${ward.circle} circle` : mandal ? `${mandal.mandal} mandal` : '–'} />
-              <Row to="access" k="On foot" v={!late ? '…' : !acc?.near ? '–' : near.bus_stop == null ? 'no bus stop within 15 min' : `bus stop ${walk(near.bus_stop)}`} />
+              {ward && <Row to="access" k="On foot" v={!late ? '…' : !acc?.near ? '–' : near.bus_stop == null ? 'no bus stop within 15 min' : `bus stop ${walk(near.bus_stop)}`} />}
               <Row to="catch" k="Rain flows to" v={flowsTo} />
               <Row to="contrib" k="Near you" v={haveReports ? `${nearCount} ${nearCount === 1 ? 'report' : 'reports'} within 1 km` : '–'} />
             </div>
@@ -569,25 +569,30 @@ function build(D, place, late) {
       ),
       source: 'Telangana Ground Water Dept and CGWB; HMWSSB' },
 
-    { id: 'now', name: 'Today', title: 'Where this is today', group: 'About this place', groupNote: <p>Boundaries, walking times and where the rain goes</p>,
+    { id: 'now', name: 'Today', title: 'Where this is today', group: 'About this place', groupNote: <p>{ward ? 'Boundaries, walking times and where the rain goes' : 'Boundaries and where the rain goes'}</p>,
       body: () => <KV rows={[
         ward ? ['Ward', ward.ward, `no. ${ward.ward_no}`] : null, ward ? ['Circle', ward.circle, `no. ${ward.circle_no}`] : null, ward ? ['Zone', ward.zone] : null, ward ? ['Corporation', ward.corporation] : null,
-        find(D, 'scb', lat, lon) ? ['Cantonment', 'Secunderabad Cantonment Board'] : null, mandal ? ['Mandal', mandal.mandal, `${titleCase(mandal.district)} district`] : null,
+        find(D, 'scb', lat, lon) ? ['Cantonment', 'Secunderabad Cantonment Board'] : null, // outside the wards the district and the mandal are the place's own rows (Teja, 2 Jan 2027)
+        !ward && mandal ? ['District', titleCase(mandal.district)] : null, mandal ? ['Mandal', mandal.mandal, ward ? `${titleCase(mandal.district)} district` : null] : null,
         asm ? ['Assembly seat', asm.name] : null, pin ? ['Pincode', pin.pincode, pin.office] : null,
       ]} />,
       source: 'GHMC ward map, Dec 2025; Govt of Telangana; Chief Electoral Officer; Dept of Posts.', link: { label: 'Layers', href: `${MAPS_URL}/` } },
 
     { id: 'old', name: 'Before', title: 'Where this was before',
-      body: () => <details className="here-more"><summary>Show the older wards, circles and districts</summary><KV rows={[
+      body: () => <details className="here-more"><summary>{ward ? 'Show the older wards, circles and districts' : 'Show the older boundaries'}</summary><KV rows={[
         old.w150 ? ['GHMC ward (150 wards)', titleCase(old.w150.ward), `no. ${old.w150.ward_no}`] : null,
         old.c07 ? ['GHMC circle, 2007–2025', titleCase(String(old.c07.circle).replace(/^\d+-/, ''))] : null, old.c07 ? ['GHMC zone, 2007–2025', old.c07.zone] : null,
         old.cen ? ['Census ward, 2011', old.cen.ward, old.cen.pop ? `${(+old.cen.pop).toLocaleString('en-IN')} people` : null] : null,
-        ['GHMC (to 2025)', inside('ghmc')], ['MCH (old city corporation)', inside('mch')], ['HUDA · CDA · HADA', ['huda', 'cda', 'hada'].map(inside).join(' · ')],
+        // outside the wards only what the place was inside is listed: a row of "Outside" says nothing
+        ...(ward ? [['GHMC (to 2025)', inside('ghmc')], ['MCH (old city corporation)', inside('mch')], ['HUDA · CDA · HADA', ['huda', 'cda', 'hada'].map(inside).join(' · ')]]
+          : [find(D, 'ghmc', lat, lon) ? ['GHMC (to 2025)', 'Inside'] : null, find(D, 'mch', lat, lon) ? ['MCH (old city corporation)', 'Inside'] : null,
+            ...[['huda', 'HUDA'], ['cda', 'CDA'], ['hada', 'HADA']].map(([id, n]) => (find(D, id, lat, lon) ? [n, 'Inside'] : null))]),
         old.d10 ? ['District (10 districts)', titleCase(old.d10.district)] : null,
       ]} /></details>,
       source: 'GHMC; HMDA; Census of India, 2011; Survey of India.', link: { label: 'Layers', href: `${MAPS_URL}/` } },
 
-    { id: 'access', name: 'On foot', title: 'Accessibility Atlas',
+    // a place outside the wards has no walking times: the card is left out (Teja, 2 Jan 2027)
+    ward && { id: 'access', name: 'On foot', title: 'Accessibility Atlas',
       body: () => (!late ? <p className="here-line">Loading…</p> : !acc?.near ? <p className="here-line">No walking data for this spot.</p> : (
         <table className="here-table">
           <thead><tr><th>Nearest</th><th>Walk</th></tr></thead>
@@ -629,6 +634,6 @@ function build(D, place, late) {
         </>
       ),
       source: 'Community reports to the Observatory.', link: { label: 'Contribute', href: CONTRIBUTE_URL } },
-  ];
+  ].filter(Boolean);
   return { title, sub, cards, dots };
 }
