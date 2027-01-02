@@ -319,3 +319,7 @@ body.is-live { background: var(--surface-2); --muted: #636A78; }   /* #6B7280 is
 .live-valid.quiet .ew-dot { display: none; }
 /* the disclaimer, once, under the title */
 .live-name + .live-src { margin: -4px 0 14px; font-size: 13px; }
+/* a warned line: its label on a line of its own, the words at a calmer size that wrap cleanly on a phone */
+.live-valid[class*="lv-"] b { flex: 1 1 100%; }
+.live-valid[class*="lv-"] span { display: block; font-size: 16px; line-height: 1.4; }
+@media (max-width: 639px) { .live-valid[class*="lv-"] span { font-size: 15px; } }

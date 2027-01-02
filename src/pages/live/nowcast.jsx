@@ -91,7 +91,7 @@ export const NO_INFO = '#9CA3AF';
 // `dot` is a warning colour, shown before the words.
 // quiet (no warning): the cards above already say so, so the line is small and grey; warned: tinted in its level's colour
 export const Valid = ({ what, when, note, none, dot }) => (
-  <p className={`live-valid${none ? ' none' : ''}${!none && dot === LEVEL_COL[0] ? ' quiet' : ''}${!none && dot && dot !== LEVEL_COL[0] ? ` lv-${LEVEL_COL.indexOf(dot)}` : ''}`}><b>{what}</b><span>{(none || dot) && <i className="ew-dot small" style={{ background: none ? NO_INFO : dot }} />}<span className="live-when">{when}</span></span>{note && <small>{note}</small>}</p>
+  <p className={`live-valid${none ? ' none' : ''}${!none && dot === LEVEL_COL[0] ? ' quiet' : ''}${!none && dot && dot !== LEVEL_COL[0] ? ` lv-${LEVEL_COL.indexOf(dot)}` : ''}`}><b>{what}</b><span>{(none || dot === LEVEL_COL[0]) && <i className="ew-dot small" style={{ background: none ? NO_INFO : dot }} />}<span className="live-when">{when}</span></span>{note && <small>{note}</small>}</p>
 );
 // What a tab can warn of, above its line (Teja, 2 Jan 2027): the legend of the four levels, then one card for each
 // kind of warning, with its colour dot and its level in words. The line under it gives the details. items: [title, level]
@@ -99,7 +99,7 @@ export const Watch = ({ items }) => (
   <div className="nc-watch">
     <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><i className="ew-dot small" style={{ background: LEVEL_COL[i] }} />{l}</span>)}</p>
     {/* cards in the day cards' style, tinted when warned; too many for the width, the row slides sideways */}
-    <div className="day-scroll"><div className="watch-grid" style={{ '--n': items.length }}>{items.map(([title, level]) => (
+    <div className="day-scroll"><div className="watch-grid" style={{ '--n': items.length }}>{[...items].sort((p, q) => (q[1] || 0) - (p[1] || 0)).map(([title, level]) => (
       <div key={title} className={`live-card day-card watch-card lv-${level || 0}`}>
         <h3 className="live-title"><i className="ew-dot small" style={{ background: LEVEL_COL[level || 0] }} />{title}</h3>
         <p className="watch-lv">{LEVEL[level || 0]}</p>
