@@ -126,10 +126,9 @@ export default function Here() {
       {!picking && view && view.outside && <p className="here-empty">This place is outside the Hyderabad metropolitan area (HMDA). The Observatory covers HMDA only.</p>}
       {!picking && view && !view.outside && (
         <>
-          <div className="here-level">{all.find((c) => c.id === 'next3')?.groupNote}</div>
           {/* phones: the Summary is the way in, under Live only: small rows, each opening its card under the right tab */}
           {tab === 'live' && all.filter((c) => c.tab === 'top').map((c) => <article key={c.id} id={`here-${c.id}`} className="here-card here-sum m-only"><div className="here-main"><div className="here-body">{c.body(go)}</div></div></article>)}
-          <LiveTabs tab={tab} onTab={setTab} />
+          <LiveTabs tab={tab} onTab={setTab} dots={view.dots} />
           <div className="here-deck" ref={deck}>
             {shown.map((c) => (
               <Fragment key={c.id}>
@@ -154,6 +153,7 @@ export default function Here() {
           </div>
         </>
       )}
+      <div className="here-src"><LiveSource /></div>
     </main>
   );
 }
@@ -331,11 +331,14 @@ function build(D, place, late) {
     { k: 'rain', when: 'Now', b: rainNow != null ? rainBand(rainNow) : null, txt: rainNow != null ? `${rainNow.toFixed(1)} mm since 8:30 am` : 'no reading', src: 'nearest gauge' },
     { k: 'heat', when: 'Now', b: hiNow != null ? hiBand(hiNow) : null, txt: hiNow != null ? `heat index ${Math.round(hiNow)} °C` : 'no reading', src: 'nearest station' },
   ];
-  const top = Math.max(0, nc?.level || 0, ...rows.map((r) => r.b?.[3] ?? 0));
-  const reasons = [nc?.level > 0 && `${(sayKinds(nc.warned) || 'a warning').replace(/^./, (ch) => ch.toUpperCase())} in the next 3 hours`, ...rows.filter((r) => (r.b?.[3] ?? 0) > 0).map((r) => (r.k === 'rain' ? `${r.b[1]} ${r.when.toLowerCase()}` : `Heat ${r.when.toLowerCase()}`))].filter(Boolean).join(' · ');
+  // each tab says its own status (Teja, 2 Jan 2027): the nearest stations now, then the next 3 hours, under Live
+  const nowRows = rows.filter((r) => r.when === 'Now' && (r.b?.[3] ?? 0) > 0);
+  const nowLv = Math.max(0, ...nowRows.map((r) => r.b[3]));
+  const nowLine = <Valid what="Now" dot={LEVEL_COL[nowLv]} when={nowLv ? `${LEVEL[nowLv]}: ${nowRows.map((r) => (r.k === 'rain' ? `${r.b[1].toLowerCase()}, ${r.txt}` : r.txt)).join('; ')}` : 'No warning at the nearest stations'} note="From the readings near this place" />;
   const wetDay = fc?.days ? fc.days.reduce((a, d) => (d.rain > a.rain ? d : a)) : null;
   const hiDay = his.length ? fc.days.reduce((a, d) => ((d.hi ?? -99) > (a.hi ?? -99) ? d : a)) : null;
   const lv = fc?.days ? daysLevel(fc.days) : { level: 0 };
+  const dots = { live: Math.max(nowLv, nc?.level || 0) > 0 && LEVEL_COL[Math.max(nowLv, nc?.level || 0)], fc: lv.level > 0 && LEVEL_COL[lv.level] };
   const noFc = !fc ? 'No forecast for this place yet.' : fc.stale ? 'The latest forecast run has ended. A new one is posted each day around noon.' : null;
   const fcSource = `IMD Mausamgram${run ? `, run of ${run}` : ''}. One forecast covers about 14 km around ${sq.cell?.name || 'here'}.`;
 
@@ -360,7 +363,7 @@ function build(D, place, late) {
             <div className="here-srows">
               <Row to="rain" k="Rain" v={rainNow != null ? `${rainNow.toFixed(1)} mm since 8:30 am` : '–'} />
               <Row to="next3" k="Next 3 hours" v={nc ? (nc.level > 0 ? `${LEVEL[nc.level]}: ${sayKinds(nc.warned) || 'a warning'}` : `No warning, until ${clock(nc.until)}`) : 'No information'} />
-              <Row to="heatfc" k="Days ahead" v={tMax != null ? `up to ${tMax.toFixed(0)} °C, ${rainDay < 0.05 ? 'no rain' : `up to ${rainDay.toFixed(1)} mm in a day`}` : '–'} />
+              <Row to="heatfc" k="Next 5 days" v={tMax != null ? `up to ${tMax.toFixed(0)} °C, ${rainDay < 0.05 ? 'no rain' : `up to ${rainDay.toFixed(1)} mm in a day`}` : '–'} />
               <Row to="heat" k="Heat index" v={hiNow != null ? `${Math.round(hiNow)} °C, ${hiBand(hiNow)[1].toLowerCase()}` : '–'} />
               <Row to="air" k="Air" v={aqi != null ? `AQI ${Math.round(aqi)}, ${aqiBand(aqi)[1].toLowerCase()}` : '–'} />
               <Row to="water" k="Groundwater" v={gw ? `${num(gw.s.depth_m).toFixed(1)} m below ground` : '–'} />
@@ -375,12 +378,12 @@ function build(D, place, late) {
       } },
 
     { id: 'next3', name: 'Next 3 hours', wide: true, bare: true, group: 'Next 3 hours',
-      groupNote: <p><Dot c={LEVEL_COL[top]} /><span><b>{LEVEL[top]}</b>{top > 0 && <>. {!nc ? 'No information for the next 3 hours' : nc.level > 0 ? `${(sayKinds(nc.warned) || 'a warning').replace(/^./, (ch) => ch.toUpperCase())} in the next 3 hours` : 'No warning in the next 3 hours'}; {lv.level > 0 ? `${lv.what.toLowerCase()} forecast on ${onDay(lv.t)}` : 'no warning in the days ahead'}{rows.some((r) => r.when === 'Now' && (r.b?.[3] ?? 0) > 0) ? `; ${reasons.toLowerCase()}` : ''}</>}{top === 0 && !nc && '. Next 3 hours: no information'}.</span></p>,
       // as on the City page: the issue time and the legend once, a plain tag for a theme with no warning, and for a
       // warned theme its stations; the ring map only when something is warned
-      body: () => (!nc ? <Valid none what="Next 3 hours" when="No information" note={nowcastGap(D.nc, 'around here')} /> : (
+      body: () => (!nc ? <>{nowLine}<Valid none what="Next 3 hours" when="No information" note={nowcastGap(D.nc, 'around here')} /></> : (
         <>
-          <Valid what="Next 3 hours" when={`valid until ${clock(nc.until)}`} note={`IMD nowcast, issued ${clock(nc.issued)}`} />
+          {nowLine}
+          <Valid what="Next 3 hours" dot={LEVEL_COL[nc.level]} when={`${nc.level > 0 ? `${LEVEL[nc.level]}: ${sayKinds(nc.warned) || 'a warning'}` : 'No warning'}, valid until ${clock(nc.until)}`} note={`IMD nowcast, issued ${clock(nc.issued)}`} />
           {/* the legend and the themes' tags only when something is warned: else the line on top has said it */}
           {nc.level > 0 && <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><Dot c={LEVEL_COL[i]} small />{l}</span>)}</p>}
           {nc.level > 0 && <p className="nc-quiet">{KINDS.slice(0, 3).filter(([kind]) => !nowcastKind(nc, kind).warned.length).map(([kind, title]) => <span key={kind}><Dot c={LEVEL_COL[0]} small />{title}<small>No warning</small></span>)}</p>}
@@ -397,8 +400,8 @@ function build(D, place, late) {
     // the days ahead, in the City page's themes (Teja, 1 Jan 2027): temperature, humidity, heat index · rain, wind, cloud
     { id: 'tempfc', name: 'Temperature', title: 'Temperature', group: 'Next 5 days', groupNote: (
         <div className="here-top">
-          {noFc ? <Valid none what="Forecast" when="No information" note={noFc} />
-            : <Valid what="Forecast" when={fc.days.length > 1 ? `${fmtDay(fc.days[0].t)} to ${fmtDay(fc.days[fc.days.length - 1].t)}` : `the rest of today, ${fmtDay(fc.days[0].t)}`} note={fcSource} />}
+          {noFc ? <Valid none what="Next 5 days" when="No information" note={noFc} />
+            : <Valid what="Next 5 days" dot={LEVEL_COL[lv.level]} when={`${lv.level > 0 ? `${LEVEL[lv.level]}: ${lv.what.toLowerCase()} on ${onDay(lv.t)}` : 'No warning'}, ` + (fc.days.length > 1 ? `${fmtDay(fc.days[0].t)} to ${fmtDay(fc.days[fc.days.length - 1].t)}` : `the rest of today, ${fmtDay(fc.days[0].t)}`)} note={fcSource} />}
           {fcWarned && <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><Dot c={LEVEL_COL[i]} small />{l}</span>)}</p>}
           {fcWarned && <p className="nc-quiet">
             <button type="button" onClick={jump('here-rainfc')}><Dot c={LEVEL_COL[rainBand(wetDay.rain)[3]]} small />Rain<small>{rainBand(wetDay.rain)[3] > 0 ? `${rainBand(wetDay.rain)[1]}, ${onDay(wetDay.t)}` : 'No warning'}</small></button>
@@ -612,5 +615,5 @@ function build(D, place, late) {
       ),
       source: 'Community reports to the Observatory.', link: { label: 'Contribute', href: CONTRIBUTE_URL } },
   ];
-  return { title, sub, cards };
+  return { title, sub, cards, dots };
 }

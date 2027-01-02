@@ -35,11 +35,12 @@ export default function EarlyWarning({ children }) {
   const rainTop = rainToday(gauges(rain)).top;
   const hiNow = (hi?.stations || []).filter((s) => !s.doubtful).map((s) => ({ s, v: num(s.heat_index_c) })).filter((x) => x.v != null).sort((a, b) => b.v - a.v)[0];
   const warned = cells.filter((c) => c.lv.level > 0).sort((a, b) => b.lv.level - a.lv.level);
-  const top = Math.max(0, ...cells.map((c) => c.lv.level), rainTop ? rainBand(rainTop.v)[3] : 0, hiNow ? hiBand(hiNow.v)[3] : 0, city?.level || 0);
   // only the event, and where: the squares with a warning, then what the stations show now
+  // each tab says its own status (Teja, 2 Jan 2027): Live = the stations now and the next 3 hours; Next 5 days = the grid
+  const nowLv = Math.max(0, rainTop ? rainBand(rainTop.v)[3] : 0, hiNow ? hiBand(hiNow.v)[3] : 0);
+  const liveLv = Math.max(nowLv, city?.level || 0);
+  const fcWhy = warned.length > 0 && `${warned[0].lv.what} around ${warned.slice(0, 3).map((c) => c.name).join(', ')}${warned.length > 3 ? ` and ${warned.length - 3} more` : ''} on ${onDay(warned[0].lv.t)}`;
   const why = [
-    city?.level > 0 && sayNowcast(city).replace(/^.*?: /, ''),
-    warned.length > 0 && `${warned[0].lv.what.toLowerCase()} forecast around ${warned.slice(0, 3).map((c) => c.name).join(', ')}${warned.length > 3 ? ` and ${warned.length - 3} more` : ''} on ${onDay(warned[0].lv.t)}`,
     rainTop && rainBand(rainTop.v)[3] > 0 && `${rainBand(rainTop.v)[1].toLowerCase()} now at ${rainTop.s.location}`,
     hiNow && hiBand(hiNow.v)[3] > 0 && `heat now at ${hiNow.s.name}, heat index ${Math.round(hiNow.v)} °C`,
   ].filter(Boolean);
@@ -54,14 +55,12 @@ export default function EarlyWarning({ children }) {
 
   return (
     <>
-      <p className="live-level"><i className="ew-dot" style={{ background: LEVEL_COL[top] }} />
-            {top ? <span><b>{LEVEL[top]}</b>: {why.join('; ')}.</span> : city ? <span><b>No warning</b> anywhere in the region: in the next 3 hours, in the days ahead or at any station.</span>
-              : <span><b>No warning</b> in the days ahead or at any station. Next 3 hours: no information.</span>}</p>
-      <LiveTabs tab={tab} onTab={setTab} />
+      <LiveTabs tab={tab} onTab={setTab} dots={{ live: liveLv > 0 && LEVEL_COL[liveLv], fc: days5 > 0 && LEVEL_COL[days5] }} />
       <section className="ew" aria-label="Forecast and warning">
         {/* by theme (Teja, 1 Jan 2027): IMD's nowcast for the next three hours, then its grid for the days ahead */}
         {tab === 'live' && <>
-        {city ? <Valid what="Next 3 hours" when={`valid until ${clock(city.until)}`} note={`IMD nowcast, issued ${clock(city.issued)}`} />
+        <Valid what="Now" dot={LEVEL_COL[nowLv]} when={nowLv ? `${LEVEL[nowLv]}: ${why.join('; ')}` : 'No warning at any station'} note="From the station readings below" />
+        {city ? <Valid what="Next 3 hours" dot={LEVEL_COL[city.level]} when={`${city.level > 0 ? sayNowcast(city).replace(/ in the next 3 hours/, '') : 'No warning'}, valid until ${clock(city.until)}`} note={`IMD nowcast, issued ${clock(city.issued)}`} />
           : <Valid none what="Next 3 hours" when="No information" note={nowcastGap(nc)} />}
         {city && city.level > 0 && <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><i className="ew-dot small" style={{ background: LEVEL_COL[i] }} />{l}</span>)}</p>}
         {/* a theme with no warning is a plain button-like tag, in the home page's look; only a warned theme gets a card */}
@@ -80,7 +79,7 @@ export default function EarlyWarning({ children }) {
         </div>}
         </>}
         {tab === 'fc' && <>
-        <Valid what="Forecast" when={days.length > 1 ? `${days[0].key} to ${days[days.length - 1].key}` : `the rest of today, ${days[0].key}`} note={`${run}. The band runs from the lowest to the highest area.`} />
+        <Valid what="Next 5 days" dot={LEVEL_COL[days5]} when={`${days5 > 0 ? `${LEVEL[days5]}: ${fcWhy}` : 'No warning'}, ${days.length > 1 ? `${days[0].key} to ${days[days.length - 1].key}` : `the rest of today, ${days[0].key}`}`} note={`${run}. The band runs from the lowest to the highest area.`} />
         {fcWarned && <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><i className="ew-dot small" style={{ background: LEVEL_COL[i] }} />{l}</span>)}</p>}
         {/* the two themes that carry a warning level, each opening its card below */}
         {fcWarned && <p className="nc-quiet">

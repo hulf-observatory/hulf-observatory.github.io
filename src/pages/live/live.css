@@ -253,3 +253,8 @@ body.is-live { background: var(--surface-2); }                 /* grey ground so
 .live-valid small { flex: 1 1 100%; font: 400 13px/1.4 var(--font-ui); color: var(--muted); }
 .live-valid.none { border-left-color: #9CA3AF; }
 .live-valid.none span { color: var(--text-2); }
+
+/* tabs first, each with its own status line; a colour dot on a tab that holds a warning; the source line last (Teja, 2 Jan 2027) */
+.live-tabdot { display: inline-block; margin-left: 8px; vertical-align: 2px; }
+.live > .live-src { margin-top: 28px; }
+.live-switch + .live-tabs, .live-switch + section + .live-tabs { margin-top: 16px; }

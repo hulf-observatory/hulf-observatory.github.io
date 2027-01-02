@@ -12,12 +12,11 @@ export default function LiveSwitch({ at }) {
       {seg('city', '/live', 'City', 'All of Hyderabad')}
       {seg('place', '/live/here', 'Local', 'Your own area')}
     </nav>
-    <LiveSource />
     </>
   );
 }
 
-// Where all of Live comes from, at the top of each Live page (Teja, 1 Jan 2027), in one short line.
+// Where all of Live comes from, at the foot of each Live page (moved from the top, Teja, 2 Jan 2027), in one short line.
 export function LiveSource() {
   return (
     <p className="live-src">

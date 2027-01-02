@@ -124,7 +124,7 @@ button.here-warnhead { cursor: pointer; }
   .here-map { height: 200px; }
   /* a place is chosen: its name and Change on one short box; the map and the top source line give way */
   body.here-place .here-loc { display: block; padding: 12px 16px; }
-  body.here-place .here-pick, body.here-place .here-map, body.here-place .live-switch + .live-src { display: none; }   /* the source line is in the Summary card */
+  body.here-place .here-pick, body.here-place .here-map, body.here-place .here-src { display: none; }   /* the source line is in the Summary card */
   .here-card .live-src { margin-top: 10px; }
   body.here-place .here-loc h1 { margin: 0; font-size: 22px; }
   body.here-place .here-sub { margin: 2px 0 0; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -172,3 +172,5 @@ button.here-warnhead { cursor: pointer; }
 .here-sum .here-srow b { flex: 1; }
 .here-sum .here-srow i { flex: none; font: 400 20px/1 var(--font-ui); color: var(--muted); }
 .here-sum .live-src { margin-top: 10px; }
+
+.here-src .live-src { margin-top: 28px; }

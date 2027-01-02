@@ -88,8 +88,9 @@ export const sayNowcast = (n, areas = true) => (n.level > 0
 // One clear line on what a tab covers and until when (Teja, 2 Jan 2027): the name, the time it holds for, the source.
 // `none` is the grey look for "No information": IMD has sent nothing current, which is not the same as no warning.
 export const NO_INFO = '#9CA3AF';
-export const Valid = ({ what, when, note, none }) => (
-  <p className={`live-valid${none ? ' none' : ''}`}><b>{what}</b><span>{none && <i className="ew-dot small" style={{ background: NO_INFO }} />}{when}</span>{note && <small>{note}</small>}</p>
+// `dot` is a warning colour, shown before the words.
+export const Valid = ({ what, when, note, none, dot }) => (
+  <p className={`live-valid${none ? ' none' : ''}`}><b>{what}</b><span>{(none || dot) && <i className="ew-dot small" style={{ background: none ? NO_INFO : dot }} />}{when}</span>{note && <small>{note}</small>}</p>
 );
 export const nowcastGap = (nc, where = 'here') => (lastNowcastEnd(nc) ? `IMD’s last nowcast ran up to ${clock(lastNowcastEnd(nc))}. The next one has not come yet.` : `IMD has no nowcast for the stations ${where}.`);
 
