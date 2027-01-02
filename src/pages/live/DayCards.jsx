@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import Arrow from '../../components/ui/Arrow';
 import { API, LEVEL, LEVEL_COL, dayKey, fmtDay, fmtStamp, hiBand, rainBand, km } from '../here/lib';
 
 // The days ahead, one card for each day (Teja, 2 Jan 2027): IMD's own words for the day ("Fog or mist would occur in
@@ -33,7 +35,7 @@ const say = (t) => { const s = String(t || '').trim().replace(/\s+/g, ' '); retu
 // ── each day's low and high for every theme, with the time of day (Teja, 2 Jan 2027) ──────────────────────────────
 // The squares come in 3-hour steps, so a time is "around 3 pm". stepsBy: one list of steps for a place, or one list
 // for each square of the region; then a value is the range over the squares and the time is the commonest one.
-const THEMES = [['temp', 'Temperature', '°'], ['rh', 'Humidity', '%'], ['hi', 'Heat index', '°'], ['wind', 'Wind', ' km/h'], ['cloud', 'Cloud', '%']];
+const THEMES = [['temp', 'Temperature', '°', 'temp'], ['rh', 'Humidity', '%', 'humidity'], ['hi', 'Heat index', '°', 'heat'], ['wind', 'Wind', ' km/h', 'wind'], ['cloud', 'Cloud', '%', 'cloud']];
 const hourOf = (t) => +new Date(t).toLocaleString('en-GB', { timeZone: 'Asia/Kolkata', hour: 'numeric', hour12: false }) % 24;
 const clockOf = (h) => (h === 0 ? 'midnight' : h === 12 ? 'noon' : `${h % 12} ${h < 12 ? 'am' : 'pm'}`);
 const commonest = (a) => { const n = {}; a.forEach((x) => { n[x] = (n[x] || 0) + 1; }); return +Object.keys(n).sort((p, q) => n[q] - n[p] || p - q)[0]; };
@@ -55,42 +57,61 @@ export function dayDetail(stepsBy, t) {
 
 const deg = (v) => (v == null ? '–' : `${Math.round(v)}°`);
 
-// days: [{ t, rain, hi, max, min, where (words or links after the rain), warn (a line for a warned day) }] from the squares;
-// station: cityStation(); `region` words the rain and heat as the highest in the region, not at one place
+// One grid (Teja, 2 Jan 2027): a column for each day, a row for each theme, every cell its own small card. On a narrow
+// screen the whole grid slides sideways together, so the days stay lined up; the row names stay put at the left.
+// days: [{ t, rain, hi, max, min, where (words after the rain), warn (a line for a warned day) }] from the squares;
+// station: cityStation(); stepsBy: the 3-hour steps, one list for a place or one for each square of the region;
+// `region` words a value as a range across the region and links each row's name to its graph on the Forecast page
+const ROWS = [['Temperature', 'temp'], ['Humidity', 'humidity'], ['Heat index', 'heat'], ['Rain', 'rain'], ['Wind', 'wind'], ['Cloud', 'cloud']];
 export default function DayCards({ days, station, region, stepsBy }) {
-  const [more, setMore] = useState(false);          // one switch for all the days, so the cards stay one height
   if (!days?.length) return null;
   const fc = Object.fromEntries((station?.forecast || []).map((f) => [f.date, f]));
+  const dets = days.map((d) => (stepsBy ? dayDetail(stepsBy, d.t) : null));
+  const name = (d, i) => <p className="day-on">{i === 0 ? 'Today' : fmtDay(d.t)}</p>;
+  const head = (t, id) => <h3 className="day-row-h"><span>{region && id ? <Link to={`/live/forecast#${id}`}>{t} <Arrow /></Link> : t}</span></h3>;
   return (
     <>
-      <div className="day-grid" style={{ '--n': days.length }}>
+      <div className="day-scroll"><div className="day-grid" style={{ '--n': days.length }}>
         {days.map((d, i) => {
-          const f = fc[dayKey(d.t)]; const rb = rainBand(d.rain ?? 0); const hb = d.hi != null ? hiBand(d.hi) : null;
-          const lv = Math.max(rb[3], hb ? hb[3] : 0);
-          const det = more && stepsBy ? dayDetail(stepsBy, d.t) : null;
+          const f = fc[dayKey(d.t)]; const lv = Math.max(rainBand(d.rain ?? 0)[3], d.hi != null ? hiBand(d.hi)[3] : 0);
           return (
             <div key={d.t} className={`live-card day-card${lv > 0 ? ' warned' : ''}`}>
               <h3 className="live-title"><i className="ew-dot small" style={{ background: LEVEL_COL[lv] }} />{i === 0 ? 'Today' : fmtDay(d.t)}{i === 0 && <small>{fmtDay(d.t)}</small>}</h3>
               <p className="day-temp"><b>{deg(f?.max_c ?? d.max)}</b><span>/ {deg(f?.min_c ?? d.min)}</span><small>high / low</small></p>
               {f?.text && <p className="day-say">{say(f.text)}</p>}
-              <dl className="day-kv">
-                <div><dt>Rain</dt><dd>{(d.rain ?? 0) < 0.05 ? 'none' : `${region ? 'up to ' : ''}${d.rain.toFixed(d.rain < 10 ? 1 : 0)} mm`}{(d.rain ?? 0) >= 0.05 && d.where ? <small> {d.where}</small> : null}</dd></div>
-                {d.hi != null && <div><dt>Heat index</dt><dd>{region ? 'up to ' : ''}{Math.round(d.hi)} °C</dd></div>}
-              </dl>
               {lv > 0 && <p className="day-warn"><b>{LEVEL[lv]}</b>{d.warn ? <>: {d.warn}</> : null}</p>}
-              {det && (
-                <dl className="day-det">
-                  {det.rows.map((r) => <div key={r.name}><dt>{r.name}</dt><dd>{r.flat ? <span>{r.hi} all day</span> : <><span>low <b>{r.lo}</b> · {r.loAt}</span><span>high <b>{r.hi}</b> · {r.hiAt}</span></>}</dd></div>)}
-                  <div><dt>Rain</dt><dd><span>{det.rain ? <>{region ? 'up to ' : ''}<b>{det.rain.sum.toFixed(det.rain.sum < 10 ? 1 : 0)} mm</b> · most around {det.rain.at}</> : 'none'}</span></dd></div>
-                  {det.part && <p>{i === 0 ? 'The hours still ahead today.' : 'Not the whole day: the forecast ends here.'}</p>}
-                </dl>
-              )}
-              {stepsBy && <button type="button" className="day-toggle" aria-expanded={more} onClick={() => setMore(!more)}>{more ? 'Less' : 'More'}<span aria-hidden="true">{more ? ' ▴' : ' ▾'}</span></button>}
             </div>
           );
         })}
-      </div>
-      <p className="day-src">{station ? `Words, high and low: IMD city forecast for ${stationName(station)}${station.updated ? `, issued ${fmtStamp(`${station.updated.replace(' ', 'T')}+05:30`)}` : ''}. ` : ''}Rain and heat index: IMD forecast squares{region ? ', the highest in the region' : ''}.{more ? ` Lows, highs and their times: the forecast squares, in 3-hour steps${region ? '; a range is across the region' : ''}.` : ''}</p>
+        {stepsBy && ROWS.map(([t, id]) => (
+          <Fragment key={t}>
+            {head(t, id)}
+            {days.map((d, i) => {
+              const det = dets[i]; const r = det?.rows.find((x) => x.name === t);
+              if (t === 'Rain') {
+                const lv = rainBand(d.rain ?? 0)[3]; const rn = det?.rain;
+                return (
+                  <div key={d.t} className="live-card day-cell">{name(d, i)}
+                    <p className="day-v"><i className="ew-dot small" style={{ background: LEVEL_COL[lv] }} />{rn ? <>{region ? 'up to ' : ''}<b>{rn.sum.toFixed(rn.sum < 10 ? 1 : 0)} mm</b></> : <b>none</b>}</p>
+                    {rn && <p className="day-at">most around {rn.at}{d.where ? `, ${d.where}` : ''}</p>}
+                  </div>
+                );
+              }
+              return (
+                <div key={d.t} className="live-card day-cell">{name(d, i)}
+                  {!r ? <p className="day-at">No information</p> : r.flat ? <p className="day-v"><b>{r.hi}</b> all day</p> : (
+                    <dl>
+                      <div><dt>low</dt><dd><b>{r.lo}</b><span>{r.loAt}</span></dd></div>
+                      <div><dt>high</dt><dd>{t === 'Heat index' && d.hi != null && <i className="ew-dot small" style={{ background: LEVEL_COL[hiBand(d.hi)[3]] }} />}<b>{r.hi}</b><span>{r.hiAt}</span></dd></div>
+                    </dl>
+                  )}
+                </div>
+              );
+            })}
+          </Fragment>
+        ))}
+      </div></div>
+      <p className="day-src">{station ? `Words and the high / low on top: IMD city forecast for ${stationName(station)}${station.updated ? `, issued ${fmtStamp(`${station.updated.replace(' ', 'T')}+05:30`)}` : ''}. ` : ''}The rows: IMD forecast squares, in 3-hour steps, so a time is to the nearest 3 hours{region ? '; a range is across the region' : ''}.{dets[0]?.part ? ' Today covers only the hours still ahead.' : ''}</p>
     </>
   );
 }

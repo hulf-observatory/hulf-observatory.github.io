@@ -281,11 +281,14 @@ body.is-live { background: var(--surface-2); --muted: #636A78; }   /* #6B7280 is
 .nc-chips button.on:hover, .nc-chips button.on:focus-visible { background: var(--surface-2); }
 @media (max-width: 767px) { .nc-chips button.on { min-height: 44px; } }
 
-/* the days ahead, one card a day (Teja, 2 Jan 2027): five across on a wide screen, rows on a phone */
-.day-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 0 0 8px; }
-@media (min-width: 640px) { .day-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
-@media (min-width: 1024px) { .day-grid { grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); } }
-.day-card { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; min-height: 0; }
+/* the days ahead as one grid (Teja, 2 Jan 2027): a column a day, a row a theme, each cell a small card. Too narrow
+   for all the days, the whole grid slides sideways together and the next day's edge shows; row names stay at the left */
+.day-scroll { overflow-x: auto; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: none; margin: 0 0 8px; }
+.day-scroll::-webkit-scrollbar { display: none; }
+.day-grid { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(210px, 1fr)); gap: 10px 12px; align-items: stretch; }
+@media (max-width: 639px) { .day-grid { grid-template-columns: repeat(var(--n, 5), 72%); gap: 8px 10px; } }
+.day-grid > .live-card { scroll-snap-align: start; min-height: 0; }
+.day-card { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; }
 .day-card.warned { border-color: var(--ink); }
 .day-card .live-title { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 15px; }
 .day-card .live-title small { margin-left: auto; font: 400 12px/1.2 var(--font-ui); color: var(--muted); }
@@ -294,31 +297,24 @@ body.is-live { background: var(--surface-2); --muted: #636A78; }   /* #6B7280 is
 .day-temp span { font: 400 20px/1.1 var(--font-ui); color: var(--text-2); }
 .day-temp small { flex: 1 1 100%; font: 400 12px/1.4 var(--font-ui); color: var(--muted); }
 .day-say { margin: 0; font: 400 14px/1.4 var(--font-ui); color: var(--ink); }
-.day-kv { margin: auto 0 0; padding-top: 6px; border-top: 1px solid var(--border-2); }
-.day-kv div { display: flex; justify-content: space-between; gap: 10px; font: 400 13px/1.6 var(--font-ui); }
-.day-kv dt { color: var(--muted); }
-.day-kv dd { margin: 0; text-align: right; font-weight: 700; color: var(--ink); }
-.day-kv dd small { display: block; font: 400 12px/1.3 var(--font-ui); color: var(--muted); }
 .day-warn { margin: 0; font: 400 13px/1.4 var(--font-ui); color: var(--ink); }
 .day-warn .live-place { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.day-row-h { grid-column: 1 / -1; margin: 8px 0 -4px; font: 700 14px/1.3 var(--font-ui); color: var(--ink); }
+.day-row-h span { position: sticky; left: 0; display: inline-block; }
+.day-row-h a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; min-height: 40px; }
+.day-row-h a:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 767px) { .day-row-h a { min-height: 44px; } }
+.day-cell { display: block; padding: 10px 14px 12px; }
+.day-on { margin: 0 0 4px; font: 400 12px/1.3 var(--font-ui); color: var(--muted); }
+.day-cell dl { margin: 0; }
+.day-cell dl div { display: flex; align-items: baseline; gap: 8px; font: 400 13px/1.7 var(--font-ui); }
+.day-cell dt { flex: 0 0 32px; color: var(--muted); }
+.day-cell dd { flex: 1; margin: 0; display: flex; align-items: baseline; gap: 6px; color: var(--text-2); }
+.day-cell dd b, .day-v b { white-space: nowrap; font: 700 15px/1.4 var(--font-ui); color: var(--ink); }
+.day-cell dd span { margin-left: auto; white-space: nowrap; }
+.day-cell dd .ew-dot, .day-v .ew-dot { align-self: center; flex: none; }
+.day-v { display: flex; align-items: baseline; gap: 6px; margin: 0; font: 400 13px/1.7 var(--font-ui); color: var(--text-2); }
+.day-at { margin: 2px 0 0; font: 400 12px/1.4 var(--font-ui); color: var(--muted); }
 .day-src { margin: 0 0 12px; font: 400 12px/1.5 var(--font-ui); color: var(--muted); }
 .day-more { margin: 0 0 8px; }
 .day-more .live-open { text-decoration: none; }
-/* a phone: the days slide sideways, the next card's edge showing so one sees there is more (Teja, 2 Jan 2027) */
-@media (max-width: 639px) {
-  .day-grid { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
-  .day-grid::-webkit-scrollbar { display: none; }
-  .day-card { flex: 0 0 72%; scroll-snap-align: start; }
-  .day-card:last-child { flex-basis: 86%; }
-}
-
-/* a day's lows and highs with their times, opened by More (Teja, 2 Jan 2027) */
-.day-det { margin: 2px 0 0; padding-top: 6px; border-top: 1px solid var(--border-2); }
-.day-det div { padding: 3px 0; }
-.day-det dt { font: 700 12px/1.4 var(--font-ui); color: var(--text-2); }
-.day-det dd { margin: 0; font: 400 13px/1.5 var(--font-ui); color: var(--text-2); }
-.day-det dd span { display: block; }
-.day-det dd b { color: var(--ink); }
-.day-det p { margin: 4px 0 0; font: 400 12px/1.4 var(--font-ui); color: var(--muted); }
-.day-toggle { align-self: flex-start; min-height: 40px; margin: 0 0 -8px; padding: 0; border: 0; background: none; font: 700 13px/1 var(--font-ui); color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-@media (max-width: 767px) { .day-toggle { min-height: 44px; } }

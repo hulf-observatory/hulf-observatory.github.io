@@ -8,7 +8,6 @@ import { hiBand, rainBand, LEVEL, LEVEL_COL, fmtStamp, fcMade, loadMapLibre, onD
 import { BandGraph, DayBars } from '../ForecastGraphs';
 import { LiveSource, FeedNotice } from '../LiveSwitch';
 import { Valid } from '../nowcast';
-import { useCityForecast, cityStation, stationName } from '../DayCards';
 import '../live.css';
 import './forecast.css';
 
@@ -21,7 +20,6 @@ const TOUCH = typeof window !== 'undefined' && window.matchMedia('(pointer: coar
 export default function Forecast() {
   useDocumentTitle('Forecast · Live');
   const { data: grid, error } = useLiveJson('forecast-grid.json');
-  const imd = cityStation(useCityForecast());           // IMD's city forecast for Begumpet, in its own words
   const [picked, setPicked] = useState(null);          // { lat, lon, c } — c is the square there, if any
   const navigate = useNavigate();
   const { hash } = useLocation();
@@ -60,7 +58,6 @@ export default function Forecast() {
     ['humidity', 'Humidity'],
     ['wind', 'Wind'],
     ['cloud', 'Cloud'],
-    ...(imd ? [['words', 'In words']] : []),
   ] : [];
 
   return (
@@ -121,25 +118,6 @@ export default function Forecast() {
               </div>
             </div>
             <p className="lt-fig-foot">Source: IMD forecast (Mausamgram), made {fmtStamp(grid.run_time)}, in 3-hour steps; temperature is IMD’s corrected series. Heat index is our sum from the forecast temperature and humidity. Levels: IMD’s rain classes and heat index bands; not an official warning. Hyderabad Urban Observatory.</p>
-          </figure>
-        )}
-
-        {/* IMD's city forecast, day by day in its own words (Teja, 2 Jan 2027): fog, mist and the sky are only here */}
-        {imd && (
-          <figure className="lt-fig" id="words">
-            <h3 className="fq-h">IMD’s forecast in words <span>· {stationName(imd)}, {imd.forecast.length} days</span></h3>
-            <div className="fq-words"><table>
-              <thead><tr><th>Day</th><th>IMD’s words</th><th>High</th><th>Low</th><th>Humidity</th><th>IMD’s warning</th></tr></thead>
-              <tbody>{imd.forecast.map((f) => (
-                <tr key={f.date}>
-                  <td>{new Date(`${f.date}T12:00:00+05:30`).toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short' })}</td>
-                  <td>{f.text || '–'}</td><td>{f.max_c != null ? `${Math.round(f.max_c)}°` : '–'}</td><td>{f.min_c != null ? `${Math.round(f.min_c)}°` : '–'}</td>
-                  <td>{f.rh_1730 != null && f.rh_0830 != null ? `${Math.round(f.rh_1730)}–${Math.round(f.rh_0830)}%` : '–'}</td>
-                  <td>{f.warning ? `${f.warning[0].toUpperCase()}${f.warning.slice(1).toLowerCase()}` : '–'}</td>
-                </tr>
-              ))}</tbody>
-            </table></div>
-            <p className="lt-fig-foot">Source: IMD city weather forecast for {stationName(imd)}{imd.updated ? `, issued ${fmtStamp(`${imd.updated.replace(' ', 'T')}+05:30`)}` : ''}. Humidity is the evening and the morning value. This is a different IMD forecast from the squares above, so its numbers can differ a little.</p>
           </figure>
         )}
 
