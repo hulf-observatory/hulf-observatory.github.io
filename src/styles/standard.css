@@ -170,3 +170,16 @@ body { background: var(--canvas); font-size: 16px; line-height: 1.6; }
   .home-action.home-live-big { position: fixed; left: 16px; right: 16px; bottom: 146px; z-index: 20; padding: 15px 12px; font-size: 16px; }
   .home-hint { bottom: 212px; }
 }
+
+/* Tools opens a short list of the atlases and the timeline (2 Jan 2027): indented in the phone menu,
+   a small card under "Tools" on wide screens (hover or keyboard focus) */
+.obs-tools { display: contents; }
+.obs-menu .obs-sub { display: grid; }
+.obs-menu .obs-sub a { padding: 8px 12px 8px 26px; font-size: 14px; }
+.obs-nav .obs-tools { display: flex; position: relative; }
+.obs-nav .obs-sub { display: none; position: absolute; left: -12px; top: 100%; min-width: 200px; background: #fff; border: 1px solid var(--border); border-radius: var(--r-card); padding: 6px; z-index: 50; }
+.obs-nav .obs-tools:hover .obs-sub, .obs-nav .obs-tools:focus-within .obs-sub { display: grid; }
+.obs-nav .obs-sub a { padding: 10px 12px; border-bottom: 0; border-radius: var(--r-ctl); }
+.obs-nav .obs-sub a:hover { background: var(--band); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

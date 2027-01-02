@@ -24,10 +24,8 @@ function ProfileCard({ name, role, bio }) {
     <div
       className="profile-card hover-hatch"
       onClick={() => setExpanded((v) => !v)}
-      role="button"
-      aria-expanded={expanded}
     >
-      <h4 className="profile-name hatch-bg-text">{name}</h4>
+      <h3 className="profile-name hatch-bg-text">{name}</h3>
       <p
         className="profile-role hatch-bg-text"
         dangerouslySetInnerHTML={{ __html: role }}
@@ -40,12 +38,13 @@ function ProfileCard({ name, role, bio }) {
           e.stopPropagation();
           setExpanded((v) => !v);
         }}
-        aria-label={expanded ? 'Collapse' : 'Expand'}
+        aria-expanded={expanded}
+        aria-label={`${expanded ? 'Close' : 'Open'}: ${name}`}
       >
         <PlusMinusIcon expanded={expanded} />
       </button>
 
-      <div className={`profile-description${expanded ? ' expanded' : ''}`} aria-hidden={!expanded}>
+      <div className={`profile-description${expanded ? ' expanded' : ''}`} aria-hidden={!expanded} inert={!expanded}>
         <div
           className="profile-description-inner"
           dangerouslySetInnerHTML={{ __html: bio }}
@@ -91,7 +90,7 @@ export default function About() {
   return (
     <main className="content-main">
       <div className="content-block">
-        <h2 className="content-heading">About</h2>
+        <h1 className="content-heading">About</h1>
 
         <div className="content-prose" style={{ marginBottom: '48px' }}>
           <p>

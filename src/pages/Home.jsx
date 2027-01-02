@@ -38,6 +38,7 @@ export default function Home() {
 
   return (
     <main className="home-main">
+      <h1 className="sr-only">Hyderabad Urban Observatory</h1>
       {hint && <p className="home-hint">Dive deeper — explore the city's layers, tools and stories</p>}
       {/* one big button for Live and the forecast; the rest sit below it (Teja, 1 Jan 2027) */}
       <Link to="/live" className="home-action home-live-big"><i className="obs-live-dot" aria-hidden="true" />Live and next 5 days<ArrowIcon /></Link>

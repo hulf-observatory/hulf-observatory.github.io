@@ -36,7 +36,14 @@ export default function AppHeader() {
         <i className="obs-live-dot" aria-hidden="true" />Live
       </Link>}
       {!isHome && <a href={MAPS_URL + '/'} rel="noopener">Layers</a>}
-      {!isHome && <a href={TOOLS_URL} rel="noopener">Tools</a>}
+      {!isHome && <span className="obs-tools">
+        <a href={TOOLS_URL} rel="noopener">Tools</a>
+        <span className="obs-sub">
+          <a href="/lakes/">Lake Atlas</a>
+          <a href="/access/">Accessibility Atlas</a>
+          <a href="/timeline/">City Timeline</a>
+        </span>
+      </span>}
       {!isHome && <a href={STORIES_URL} rel="noopener">Stories</a>}
       {!isHome && <a href={CONTRIBUTE_URL} rel="noopener">Contribute</a>}
       <a href={DATA_URL} rel="noopener">Data access</a>

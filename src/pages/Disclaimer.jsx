@@ -4,7 +4,7 @@ export default function Disclaimer() {
   return (
     <main className="content-main" style={{ maxWidth: '64rem' }}>
       <div className="content-block">
-        <h2 className="content-heading">Disclaimer</h2>
+        <h1 className="content-heading">Disclaimer</h1>
 
         <div className="content-prose">
           <p>
