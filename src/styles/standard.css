@@ -162,7 +162,7 @@ body { background: var(--canvas); font-size: 16px; line-height: 1.6; }
 @media (min-width: 1024px) { .obs-live-bar { display: none; } }
 .home-action--live .obs-live-dot { margin-right: -4px; }
 
-/* the home page's one big button: Live and forecast; the other four sit below it */
+/* the home page's one big button: Live and next 5 days; the other four sit below it */
 .home-action.home-live-big { padding: 16px 40px; font-size: 18px; background: var(--ink); color: #fff; gap: 14px; }
 .home-action.home-live-big:hover, .home-action.home-live-big:focus-visible { background: #000; }
 .home-live-big .obs-live-dot { margin-right: -4px; }

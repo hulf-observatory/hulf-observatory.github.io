@@ -40,7 +40,7 @@ export default function Home() {
     <main className="home-main">
       {hint && <p className="home-hint">Dive deeper — explore the city's layers, tools and stories</p>}
       {/* one big button for Live and the forecast; the rest sit below it (Teja, 1 Jan 2027) */}
-      <Link to="/live" className="home-action home-live-big"><i className="obs-live-dot" aria-hidden="true" />Live and forecast<ArrowIcon /></Link>
+      <Link to="/live" className="home-action home-live-big"><i className="obs-live-dot" aria-hidden="true" />Live and next 5 days<ArrowIcon /></Link>
       <div className={`home-actions${hint ? ' is-hint' : ''}`}>
         {ACTIONS.map(({ label, href }) => (
           <a key={label} href={href} rel="noopener" className="home-action">

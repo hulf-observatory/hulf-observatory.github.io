@@ -18,7 +18,7 @@ import './forecast.css';
 const TOUCH = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
 
 export default function Forecast() {
-  useDocumentTitle('Forecast and warning · Live');
+  useDocumentTitle('Next 5 days on the map · Live');
   const { data: grid, error } = useLiveJson('forecast-grid.json');
   const { data: radar } = useLiveJson('radar.json');
   const nc = useNowcast(); const city = cityNowcast(nc);   // IMD's station nowcast: the next three hours
@@ -68,7 +68,7 @@ export default function Forecast() {
       <div className="fq-body">
         <div className="page-intro lt-intro">
           <span className="eyebrow-live"><Link to="/live">Live</Link> · HMDA</span>
-          <h1>Forecast and warning</h1>
+          <h1>Next 5 days on the map</h1>
         </div>
         <LiveSource />
         {!cells.length && <p className="live-note">{error ? 'The forecast could not be loaded. Try again in a few minutes.' : grid ? 'The latest forecast run has ended. A new one is posted each day around noon.' : 'Loading…'}</p>}
@@ -85,7 +85,7 @@ export default function Forecast() {
         {cells.length > 0 && (
           <figure className="lt-fig" id="grid">
             <h2 className="lt-fig-title">{title}</h2>
-            <Valid what="Forecast" when={days.length > 1 ? `${days[0].key} to ${days[days.length - 1].key}` : `the rest of today, ${days[0].key}`} note={`IMD’s forecast for the Hyderabad region (HMDA). Each square on the map is about 14 km wide.`} />
+            <Valid what="Next 5 days" when={days.length > 1 ? `${days[0].key} to ${days[days.length - 1].key}` : `the rest of today, ${days[0].key}`} note={`IMD’s forecast for the Hyderabad region (HMDA). Each square on the map is about 14 km wide.`} />
             {/* the next three hours: IMD's nowcast, and the areas it warns, each with its weather */}
             <div id="next3" className="fq-next3">
               {city ? <Valid what="Next 3 hours" dot={LEVEL_COL[city.level]} when={`${city.level > 0 ? sayNowcast(city).replace(/ in the next 3 hours/, '') : 'No warning'}, valid until ${clock(city.until)}`} note={`IMD forecast for the next 3 hours, made ${clock(city.issued)}`} />

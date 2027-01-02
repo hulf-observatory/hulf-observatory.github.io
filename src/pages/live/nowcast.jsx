@@ -183,7 +183,7 @@ export function RadarLoop({ radar, devCopy, side, info = true }) {
 // No base map: the HMDA outline shaded, the Musi with Osman Sagar and Himayat Sagar (public/live/water.geojson, from
 // the Lake Atlas's river and lake outlines, simplified), and a small dot only for each gauge that has rain today.
 const KX = Math.cos((17.4 * Math.PI) / 180);
-export function GaugeMap({ wet, label }) {
+export function GaugeMap({ wet, place, label }) {
   const [g, setG] = useState(null);
   useEffect(() => {
     const get = (f) => fetch(`${BASE}live/${f}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -203,6 +203,7 @@ export function GaugeMap({ wet, label }) {
       <path d={path(outline)} fill="#EEF1F4" stroke="#6B7280" strokeWidth="1" strokeLinejoin="round" />
       <path d={path(water)} fill="#8DB8DE" stroke="#8DB8DE" strokeWidth="1.2" strokeLinejoin="round" clipPath="url(#gm-hmda)" />
       {(wet || []).map((p) => <circle key={`${p.lat},${p.lon}`} cx={((p.lon - x0) / (x1 - x0)) * W} cy={((y1 - p.lat) / (y1 - y0)) * H} r="4.5" fill="#185FA5" stroke="#fff" strokeWidth="1" />)}
+      {place && <circle cx={((place.lon - x0) / (x1 - x0)) * W} cy={((y1 - place.lat) / (y1 - y0)) * H} r="5.5" fill="#111827" stroke="#fff" strokeWidth="1.5" />}
     </svg>
   );
 }
