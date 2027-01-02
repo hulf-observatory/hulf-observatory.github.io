@@ -23,12 +23,12 @@ body.is-here { background: var(--surface-2); }
 .here-back { align-self: flex-start; margin-top: 12px; padding: 0; border: 0; background: none; font: 700 14px var(--font-ui); color: var(--ink); text-decoration: underline; text-decoration-color: var(--border-2); text-underline-offset: 3px; cursor: pointer; }
 .here-pick { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
 .here-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.here-btn { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border: 1px solid var(--border-2); border-radius: var(--r-ctl); background: var(--surface); color: var(--ink); font: 700 14px/1 var(--font-ui); text-decoration: none; cursor: pointer; }
+.here-btn { display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border: 1px solid var(--border-2); border-radius: var(--r-ctl); background: var(--surface); color: var(--ink); font: 700 14px/1 var(--font-ui); text-decoration: none; cursor: pointer; }
 .here-btn:hover { border-color: var(--ink); }
 .here-btn.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
 .here-btn:focus-visible, .here-chip:focus-visible, .here-q:focus-visible, .here-srow:focus-visible, .here-strip button:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
-.here-q { flex: 1; min-width: 160px; height: 36px; padding: 0 12px; border: 1px solid var(--border-2); border-radius: var(--r-ctl); font: 400 15px var(--font-ui); color: var(--ink); background: var(--surface); }
-.here-chip { height: 32px; padding: 0 12px; border: 1px solid var(--border-2); border-radius: var(--r-ctl); background: var(--surface); font: 400 14px var(--font-ui); color: var(--text-2); cursor: pointer; }
+.here-q { flex: 1; min-width: 160px; height: 40px; padding: 0 12px; border: 1px solid var(--border-2); border-radius: var(--r-ctl); font: 400 15px var(--font-ui); color: var(--ink); background: var(--surface); }
+.here-chip { height: 40px; padding: 0 12px; border: 1px solid var(--border-2); border-radius: var(--r-ctl); background: var(--surface); font: 400 14px var(--font-ui); color: var(--text-2); cursor: pointer; }
 .here-chip:hover { background: var(--band); }
 .here-results { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--r-ctl); }
 .here-results li + li { border-top: 1px solid var(--border); }
@@ -71,7 +71,7 @@ body.is-here { background: var(--surface-2); }
 .here-dot.small { width: 9px; height: 9px; }
 .here-foot { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 12px; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
 /* the house secondary button, as "Explore" on the City cards */
-.here-foot a { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border: 1px solid var(--border-2); border-radius: var(--r-ctl); background: var(--surface); font: 700 14px/1 var(--font-ui); color: var(--ink); text-decoration: none; white-space: nowrap; transition: border-color .2s ease, background .2s ease; }
+.here-foot a { display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border: 1px solid var(--border-2); border-radius: var(--r-ctl); background: var(--surface); font: 700 14px/1 var(--font-ui); color: var(--ink); text-decoration: none; white-space: nowrap; transition: border-color .2s ease, background .2s ease; }
 .here-foot a:hover { border-color: var(--ink); background: var(--surface-2); }
 .here-foot a:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
 .here-kv { display: grid; grid-template-columns: auto 1fr; gap: 7px 16px; margin: 10px 0 0; font-size: 16px; }
@@ -133,7 +133,7 @@ button.here-warnhead { cursor: pointer; }
   .here-slide.m-only { display: contents; }
   .here-grp { display: none; }
   .here-acts { max-width: none; gap: 6px; }
-  .here-acts .here-btn { height: 34px; padding: 0 12px; font-size: 14px; }
+  .here-acts .here-btn { height: 44px; padding: 0 12px; font-size: 14px; }
   .here-keep { margin-top: 8px; padding: 10px 12px; font-size: 14px; }
   .here-deck { grid-template-columns: minmax(0, 1fr); }
   .here-card { padding: 18px 18px; scroll-margin-top: 12px; }
