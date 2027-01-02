@@ -264,3 +264,8 @@ body.is-live { background: var(--surface-2); --muted: #636A78; }   /* #6B7280 is
 .live-open { min-height: 40px; }
 @media (max-width: 767px) { .radar-btn { width: 44px; height: 44px; } .live-open { min-height: 44px; } }
 @media (max-width: 767px) { .live-tabs button { min-height: 44px; } }
+
+/* the button at the end of a warning line: opens the place the warning names (Teja, 2 Jan 2027) */
+.live-valid .live-go { align-self: center; margin: 2px 0 2px auto; height: auto; text-decoration: none; white-space: nowrap; }
+.live-valid .live-go:hover { background: var(--surface); border-color: var(--ink); }
+@media (max-width: 767px) { .live-valid .live-go { margin: 6px 0 4px; } }

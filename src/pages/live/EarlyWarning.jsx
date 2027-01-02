@@ -15,6 +15,22 @@ import LiveTabs, { useLiveTab } from './LiveTabs';
 
 const Arrow = () => <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 9 L9 3 M4.5 3 H9 V7.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
+// the HMDA outline, to tell whether a warned place can open in Local (Local shows only places inside it)
+const ring = (x, y, r) => { let inn = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { if ((r[i][1] > y) !== (r[j][1] > y) && x < ((r[j][0] - r[i][0]) * (y - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) inn = !inn; } return inn; };
+function useInsideHmda() {
+  const [polys, setPolys] = useState(null);
+  useEffect(() => { fetch(`${import.meta.env.BASE_URL}live/hmda.geojson`).then((r) => (r.ok ? r.json() : null)).then((g) => setPolys(g ? g.features.flatMap((f) => (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates)) : null)).catch(() => {}); }, []);
+  return polys ? (lat, lon) => polys.some((p) => ring(lon, lat, p[0])) : null;
+}
+
+// the button at the end of a warning line (Teja, 2 Jan 2027): it opens Local for the place the warning names; a place
+// outside HMDA, which Local cannot show, opens the map that has it instead. No place or no outline yet: no button.
+function Go({ at, inside, elsewhere }) {
+  if (!at || at.lat == null || at.lon == null || !inside) return null;
+  const to = inside(+at.lat, +at.lon) ? { pathname: '/live/here', hash: `#${(+at.lat).toFixed(4)},${(+at.lon).toFixed(4)}` } : elsewhere;
+  return <Link to={to} className="live-open live-go">Open {at.name} <Arrow /></Link>;
+}
+
 const jump = (id) => () => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });   // a warning box opens its card
 
 export default function EarlyWarning({ children }) {
@@ -27,6 +43,7 @@ export default function EarlyWarning({ children }) {
 
   const cells = hmdaSquares(grid);
   const nc = useNowcast(); const city = cityNowcast(nc);
+  const inside = useInsideHmda();
   // no forecast: the group is left out and the cards below stand as before, under a grey line that says so
   // (no information is not the same as no warning)
   if (!cells.length) return <>{(grid || gridError) && <p className="live-level"><i className="ew-dot" style={{ background: NO_INFO }} /><span><b>No information</b> on the forecast and warning just now. The readings below are as the stations sent them.</span></p>}{children}</>;
@@ -46,7 +63,10 @@ export default function EarlyWarning({ children }) {
   ].filter(Boolean);
   const run = fcMade(grid.run_time);
   // the strongest reason leads the line, the rest go in the small text under it (a long line wraps badly on a phone)
-  const liveWhy = [city?.level > 0 && { l: city.level, s: sayNowcast(city).replace(/^.*?: /, '') }, rainTop && rainBand(rainTop.v)[3] > 0 && { l: rainBand(rainTop.v)[3], s: why.find((w) => w.includes(' now at ') && !w.startsWith('heat')) }, hiNow && hiBand(hiNow.v)[3] > 0 && { l: hiBand(hiNow.v)[3], s: why.find((w) => w.startsWith('heat')) }].filter((r) => r && r.s).sort((p, q) => q.l - p.l).map((r) => r.s);
+  // each reason carries its place (`at`) and the map to open when that place is outside HMDA (`out`)
+  const ncTop = city?.level > 0 ? city.warned.find((s) => s.level === city.level) : null;
+  const liveWhys = [city?.level > 0 && { l: city.level, s: sayNowcast(city).replace(/^.*?: /, ''), at: ncTop && { lat: ncTop.lat, lon: ncTop.lon, name: ncTop.station }, out: '/live/weather#s-rain' }, rainTop && rainBand(rainTop.v)[3] > 0 && { l: rainBand(rainTop.v)[3], s: why.find((w) => w.includes(' now at ') && !w.startsWith('heat')), at: { lat: rainTop.s.latitude, lon: rainTop.s.longitude, name: rainTop.s.location }, out: '/live/weather#s-rain' }, hiNow && hiBand(hiNow.v)[3] > 0 && { l: hiBand(hiNow.v)[3], s: why.find((w) => w.startsWith('heat')), at: { lat: hiNow.s.lat, lon: hiNow.s.lon, name: hiNow.s.name }, out: '/live/weather#s-hi' }].filter((r) => r && r.s).sort((p, q) => q.l - p.l);
+  const liveWhy = liveWhys.map((r) => r.s);
   const hiPts = bandOf(cells, 'hi');
   const days5 = Math.max(0, ...cells.map((c) => c.lv.level));
   // the highest 3-hour value of one measure over the days ahead, and the area that has it
@@ -69,6 +89,7 @@ export default function EarlyWarning({ children }) {
         {/* one line for the stations now and the nowcast (Teja, 2 Jan 2027): two lines read as two warnings */}
         <Valid what={city ? 'Now and next 3 hours' : 'Now'} dot={LEVEL_COL[liveLv]}
           when={liveLv ? `${LEVEL[liveLv]}: ${liveWhy[0]}` : city ? 'No warning' : 'No warning at any station'}
+          action={liveLv > 0 && liveWhys[0] && <Go at={liveWhys[0].at} inside={inside} elsewhere={liveWhys[0].out} />}
           note={`${liveWhy.length > 1 ? `Also: ${liveWhy.slice(1).join('; ')}. ` : ''}${city ? `Stations now · IMD forecast for the next 3 hours, valid until ${clock(city.until)}` : `Next 3 hours: no information. ${nowcastGap(nc)}`}`} />
         {city && city.level > 0 && <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><i className="ew-dot small" style={{ background: LEVEL_COL[i] }} />{l}</span>)}</p>}
         {/* a theme with no warning is a plain button-like tag, in the home page's look; only a warned theme gets a card */}
@@ -87,7 +108,7 @@ export default function EarlyWarning({ children }) {
         </div>}
         </>}
         {tab === 'fc' && <>
-        <Valid what="Next 5 days" dot={LEVEL_COL[days5]} when={`${days5 > 0 ? `${LEVEL[days5]}: ${fcWhy}` : 'No warning'}, ${days.length > 1 ? `${days[0].key} to ${days[days.length - 1].key}` : `the rest of today, ${days[0].key}`}`} note={`${run} The shaded part of each graph runs from the lowest to the highest area.`} />
+        <Valid what="Next 5 days" dot={LEVEL_COL[days5]} action={days5 > 0 && warned[0] && <Go at={warned[0]} inside={inside} elsewhere="/live/forecast#where" />} when={`${days5 > 0 ? `${LEVEL[days5]}: ${fcWhy}` : 'No warning'}, ${days.length > 1 ? `${days[0].key} to ${days[days.length - 1].key}` : `the rest of today, ${days[0].key}`}`} note={`${run} The shaded part of each graph runs from the lowest to the highest area.`} />
         {fcWarned && <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><i className="ew-dot small" style={{ background: LEVEL_COL[i] }} />{l}</span>)}</p>}
         {/* the two themes that carry a warning level, each opening its card below */}
         {fcWarned && <p className="nc-quiet">

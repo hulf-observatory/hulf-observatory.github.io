@@ -49,6 +49,7 @@ export default function Here() {
   const deck = useRef(null); const want = useRef(null);
   const picking = !place || choosing;
 
+  const linked = useRef(null);
   useEffect(() => { loadAll().then(setD); }, []);
   useEffect(() => { document.body.classList.add('is-here'); return () => document.body.classList.remove('is-here', 'here-place'); }, []);
   useEffect(() => { document.body.classList.toggle('here-place', !picking); }, [picking]);
@@ -56,7 +57,8 @@ export default function Here() {
   // otherwise the page opens on the place this browser remembers
   useEffect(() => {
     const m = window.location.hash.match(/^#(-?[\d.]+),(-?[\d.]+)$/); const s = savedPlace();
-    if (m) setPlace({ lat: +m[1], lon: +m[2] }); else if (s) setPlace({ lat: s.lat, lon: s.lon, label: s.label });
+    // a place opened from a link is a look, not a choice: it does not replace the place this browser remembers
+    if (m) { const p = { lat: +m[1], lon: +m[2] }; if (s) linked.current = p; setPlace(p); } else if (s) setPlace({ lat: s.lat, lon: s.lon, label: s.label });
   }, []);
   useEffect(() => {
     setLate(null); setSlide(0);
@@ -68,7 +70,7 @@ export default function Here() {
   }, [place, D]);
 
   const view = useMemo(() => (place && D ? build(D, place, late) : null), [D, place, late]);
-  useEffect(() => { if (view && !view.outside && !view.failed) savePlace({ ...place, label: view.title }); }, [view?.title, place]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (view && !view.outside && !view.failed && place !== linked.current) savePlace({ ...place, label: view.title }); }, [view?.title, place]);   // eslint-disable-line react-hooks/exhaustive-deps
   useDocumentTitle(view && !picking ? `${view.title} · Live` : 'Live');     // the name a phone offers for a home-screen icon
   const choose = (p) => { setNote(''); setChoosing(false); setKeep(false); setCopied(false); setPlace(p); };
   const link = () => `${window.location.origin}${import.meta.env.BASE_URL}live/here/#${place.lat.toFixed(4)},${place.lon.toFixed(4)}`;
@@ -117,7 +119,7 @@ export default function Here() {
               <div className="here-row"><button type="button" className="here-btn" onClick={copy}>{copied ? 'Link copied' : 'Copy link to this place'}</button><button type="button" className="here-btn" onClick={() => setKeep(false)}>Close</button></div>
             </div>
           )}
-          {!picking && !keep && view && !view.outside && !view.failed && <p className="here-hint d-only">This device remembers this place: the City page shows its local warning first. Click the map to move the pin.</p>}
+          {!picking && !keep && view && !view.outside && !view.failed && <p className="here-hint d-only">{place === linked.current ? 'Opened from a warning. ' : 'This device remembers this place: the City page shows its local warning first. '}Click the map to move the pin.</p>}
           {picking && <Picker onPick={choose} onNote={setNote} />}
           {choosing && place && <button type="button" className="here-back" onClick={() => setChoosing(false)}>← Back to {view?.title || 'the place'}</button>}
         </div>
