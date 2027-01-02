@@ -59,9 +59,10 @@ export default function EarlyWarning({ children }) {
       <section className="ew" aria-label="Forecast and warning">
         {/* by theme (Teja, 1 Jan 2027): IMD's nowcast for the next three hours, then its grid for the days ahead */}
         {tab === 'live' && <>
-        <Valid what="Now" dot={LEVEL_COL[nowLv]} when={nowLv ? `${LEVEL[nowLv]}: ${why.join('; ')}` : 'No warning at any station'} note="From the station readings below" />
-        {city ? <Valid what="Next 3 hours" dot={LEVEL_COL[city.level]} when={`${city.level > 0 ? sayNowcast(city).replace(/ in the next 3 hours/, '') : 'No warning'}, valid until ${clock(city.until)}`} note={`IMD nowcast, issued ${clock(city.issued)}`} />
-          : <Valid none what="Next 3 hours" when="No information" note={nowcastGap(nc)} />}
+        {/* one line for the stations now and the nowcast (Teja, 2 Jan 2027): two lines read as two warnings */}
+        <Valid what={city ? 'Now and next 3 hours' : 'Now'} dot={LEVEL_COL[liveLv]}
+          when={liveLv ? `${LEVEL[liveLv]}: ${[...why, city?.level > 0 && sayNowcast(city).replace(/^.*?: /, '')].filter(Boolean).join('; ')}` : city ? 'No warning' : 'No warning at any station'}
+          note={city ? `Stations now · IMD nowcast, valid until ${clock(city.until)}` : `Next 3 hours: no information. ${nowcastGap(nc)}`} />
         {city && city.level > 0 && <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><i className="ew-dot small" style={{ background: LEVEL_COL[i] }} />{l}</span>)}</p>}
         {/* a theme with no warning is a plain button-like tag, in the home page's look; only a warned theme gets a card */}
         {city && city.level > 0 && <p className="nc-quiet">{KINDS.slice(0, 3).filter(([kind]) => !nowcastKind(city, kind).warned.length).map(([kind, title]) => <span key={kind}><i className="ew-dot small" style={{ background: LEVEL_COL[0] }} />{title}<small>No warning</small></span>)}</p>}

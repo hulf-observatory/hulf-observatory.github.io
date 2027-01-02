@@ -126,9 +126,9 @@ export default function Here() {
       {!picking && view && view.outside && <p className="here-empty">This place is outside the Hyderabad metropolitan area (HMDA). The Observatory covers HMDA only.</p>}
       {!picking && view && !view.outside && (
         <>
+          <LiveTabs tab={tab} onTab={setTab} dots={view.dots} />
           {/* phones: the Summary is the way in, under Live only: small rows, each opening its card under the right tab */}
           {tab === 'live' && all.filter((c) => c.tab === 'top').map((c) => <article key={c.id} id={`here-${c.id}`} className="here-card here-sum m-only"><div className="here-main"><div className="here-body">{c.body(go)}</div></div></article>)}
-          <LiveTabs tab={tab} onTab={setTab} dots={view.dots} />
           <div className="here-deck" ref={deck}>
             {shown.map((c) => (
               <Fragment key={c.id}>
@@ -334,11 +334,17 @@ function build(D, place, late) {
   // each tab says its own status (Teja, 2 Jan 2027): the nearest stations now, then the next 3 hours, under Live
   const nowRows = rows.filter((r) => r.when === 'Now' && (r.b?.[3] ?? 0) > 0);
   const nowLv = Math.max(0, ...nowRows.map((r) => r.b[3]));
-  const nowLine = <Valid what="Now" dot={LEVEL_COL[nowLv]} when={nowLv ? `${LEVEL[nowLv]}: ${nowRows.map((r) => (r.k === 'rain' ? `${r.b[1].toLowerCase()}, ${r.txt}` : r.txt)).join('; ')}` : 'No warning at the nearest stations'} note="From the readings near this place" />;
+  // one line for the stations now and the nowcast (Teja, 2 Jan 2027): two lines read as two warnings
+  const liveLv = Math.max(nowLv, nc?.level || 0);
+  const nowLine = (
+    <Valid what={nc ? 'Now and next 3 hours' : 'Now'} dot={LEVEL_COL[liveLv]}
+      when={liveLv ? `${LEVEL[liveLv]}: ${[...nowRows.map((r) => (r.k === 'rain' ? `${r.b[1].toLowerCase()} now, ${r.txt}` : `${r.txt} now`)), nc?.level > 0 && `${sayKinds(nc.warned) || 'a warning'} in the next 3 hours`].filter(Boolean).join('; ')}` : nc ? 'No warning' : 'No warning at the nearest stations'}
+      note={nc ? `Nearest stations now · IMD nowcast, valid until ${clock(nc.until)}` : `Next 3 hours: no information. ${nowcastGap(D.nc, 'around here')}`} />
+  );
   const wetDay = fc?.days ? fc.days.reduce((a, d) => (d.rain > a.rain ? d : a)) : null;
   const hiDay = his.length ? fc.days.reduce((a, d) => ((d.hi ?? -99) > (a.hi ?? -99) ? d : a)) : null;
   const lv = fc?.days ? daysLevel(fc.days) : { level: 0 };
-  const dots = { live: Math.max(nowLv, nc?.level || 0) > 0 && LEVEL_COL[Math.max(nowLv, nc?.level || 0)], fc: lv.level > 0 && LEVEL_COL[lv.level] };
+  const dots = { live: liveLv > 0 && LEVEL_COL[liveLv], fc: lv.level > 0 && LEVEL_COL[lv.level] };
   const noFc = !fc ? 'No forecast for this place yet.' : fc.stale ? 'The latest forecast run has ended. A new one is posted each day around noon.' : null;
   const fcSource = `IMD Mausamgram${run ? `, run of ${run}` : ''}. One forecast covers about 14 km around ${sq.cell?.name || 'here'}.`;
 
@@ -380,10 +386,9 @@ function build(D, place, late) {
     { id: 'next3', name: 'Next 3 hours', wide: true, bare: true, group: 'Next 3 hours',
       // as on the City page: the issue time and the legend once, a plain tag for a theme with no warning, and for a
       // warned theme its stations; the ring map only when something is warned
-      body: () => (!nc ? <>{nowLine}<Valid none what="Next 3 hours" when="No information" note={nowcastGap(D.nc, 'around here')} /></> : (
+      body: () => (!nc ? nowLine : (
         <>
           {nowLine}
-          <Valid what="Next 3 hours" dot={LEVEL_COL[nc.level]} when={`${nc.level > 0 ? `${LEVEL[nc.level]}: ${sayKinds(nc.warned) || 'a warning'}` : 'No warning'}, valid until ${clock(nc.until)}`} note={`IMD nowcast, issued ${clock(nc.issued)}`} />
           {/* the legend and the themes' tags only when something is warned: else the line on top has said it */}
           {nc.level > 0 && <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><Dot c={LEVEL_COL[i]} small />{l}</span>)}</p>}
           {nc.level > 0 && <p className="nc-quiet">{KINDS.slice(0, 3).filter(([kind]) => !nowcastKind(nc, kind).warned.length).map(([kind, title]) => <span key={kind}><Dot c={LEVEL_COL[0]} small />{title}<small>No warning</small></span>)}</p>}
