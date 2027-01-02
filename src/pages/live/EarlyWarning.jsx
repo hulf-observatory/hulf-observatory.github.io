@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveJson } from './data';
 import { hmdaSquares, ranked, gauges, bandOf, wettestByDay } from './warning';
 import { API, num, hiBand, rainBand, LEVEL, LEVEL_COL, fcMade, savedPlace, placeBrief, onDay } from '../here/lib';
-import { useNowcast, cityNowcast, localNowcast, sayNowcast, clock, rainToday, StationMap, KINDS, nowcastKind, Valid, nowcastGap, NO_INFO } from './nowcast';
+import { useNowcast, cityNowcast, localNowcast, sayNowcast, sayKinds, clock, rainToday, StationMap, KINDS, nowcastKind, Valid, nowcastGap, NO_INFO } from './nowcast';
 import { BandGraph, DayBars } from './ForecastGraphs';
 import LiveTabs, { useLiveTab } from './LiveTabs';
 
@@ -23,13 +23,18 @@ function useInsideHmda() {
   return polys ? (lat, lon) => polys.some((p) => ring(lon, lat, p[0])) : null;
 }
 
-// the button at the end of a warning line (Teja, 2 Jan 2027): it opens Local for the place the warning names; a place
-// outside HMDA, which Local cannot show, opens the map that has it instead. No place or no outline yet: no button.
-function Go({ at, inside, elsewhere }) {
-  if (!at || at.lat == null || at.lon == null || !inside) return null;
+// a place named in a warning line is itself the link (Teja, 2 Jan 2027): underlined, with the arrow, it opens Local for
+// that place; one outside HMDA, which Local cannot show, opens the map that has it. No outline yet: plain words.
+function Place({ at, inside, elsewhere }) {
+  if (at.lat == null || at.lon == null || !inside) return at.name;
   const to = inside(+at.lat, +at.lon) ? { pathname: '/live/here', hash: `#${(+at.lat).toFixed(4)},${(+at.lon).toFixed(4)}` } : elsewhere;
-  return <Link to={to} className="live-open live-go">Open {at.name} <Arrow /></Link>;
+  return <Link to={to} className="live-place">{at.name}<Arrow /></Link>;
 }
+// "A, B and C" or "A, B, C and 2 more", each name a link
+const places = (ats, inside, elsewhere, max = 3) => {
+  const show = ats.slice(0, max); const more = ats.length - show.length;
+  return <>{show.map((at, i) => <Fragment key={`${at.lat},${at.lon}`}>{i > 0 && (i === show.length - 1 && !more ? ' and ' : ', ')}<Place at={at} inside={inside} elsewhere={elsewhere} /></Fragment>)}{more > 0 && ` and ${more} more`}</>;
+};
 
 const jump = (id) => () => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });   // a warning box opens its card
 
@@ -56,16 +61,14 @@ export default function EarlyWarning({ children }) {
   // each tab says its own status (Teja, 2 Jan 2027): Live = the stations now and the next 3 hours; Next 5 days = the grid
   const nowLv = Math.max(0, rainTop ? rainBand(rainTop.v)[3] : 0, hiNow ? hiBand(hiNow.v)[3] : 0);
   const liveLv = Math.max(nowLv, city?.level || 0);
-  const fcWhy = warned.length > 0 && `${warned[0].lv.what} around ${warned.slice(0, 3).map((c) => c.name).join(', ')}${warned.length > 3 ? ` and ${warned.length - 3} more` : ''} on ${onDay(warned[0].lv.t)}`;
   const why = [
     rainTop && rainBand(rainTop.v)[3] > 0 && `${rainBand(rainTop.v)[1].toLowerCase()} now at ${rainTop.s.location}`,
     hiNow && hiBand(hiNow.v)[3] > 0 && `heat now at ${hiNow.s.name}, heat index ${Math.round(hiNow.v)} °C`,
   ].filter(Boolean);
   const run = fcMade(grid.run_time);
   // the strongest reason leads the line, the rest go in the small text under it (a long line wraps badly on a phone)
-  // each reason carries its place (`at`) and the map to open when that place is outside HMDA (`out`)
-  const ncTop = city?.level > 0 ? city.warned.find((s) => s.level === city.level) : null;
-  const liveWhys = [city?.level > 0 && { l: city.level, s: sayNowcast(city).replace(/^.*?: /, ''), at: ncTop && { lat: ncTop.lat, lon: ncTop.lon, name: ncTop.station }, out: '/live/weather#s-rain' }, rainTop && rainBand(rainTop.v)[3] > 0 && { l: rainBand(rainTop.v)[3], s: why.find((w) => w.includes(' now at ') && !w.startsWith('heat')), at: { lat: rainTop.s.latitude, lon: rainTop.s.longitude, name: rainTop.s.location }, out: '/live/weather#s-rain' }, hiNow && hiBand(hiNow.v)[3] > 0 && { l: hiBand(hiNow.v)[3], s: why.find((w) => w.startsWith('heat')), at: { lat: hiNow.s.lat, lon: hiNow.s.lon, name: hiNow.s.name }, out: '/live/weather#s-hi' }].filter((r) => r && r.s).sort((p, q) => q.l - p.l);
+  // each reason has its words twice: plain (`s`), and with its places as links (`j`)
+  const liveWhys = [city?.level > 0 && { l: city.level, s: sayNowcast(city).replace(/^.*?: /, ''), j: city?.level > 0 && <>{sayKinds(city.warned) || 'a warning'} in the next 3 hours around {places(city.warned.filter((x) => x.level === city.level).map((x) => ({ lat: x.lat, lon: x.lon, name: x.station })), inside, '/live/weather#s-rain')}</> }, rainTop && rainBand(rainTop.v)[3] > 0 && { l: rainBand(rainTop.v)[3], s: why.find((w) => w.includes(' now at ') && !w.startsWith('heat')), j: rainTop && <>{rainBand(rainTop.v)[1].toLowerCase()} now at <Place at={{ lat: rainTop.s.latitude, lon: rainTop.s.longitude, name: rainTop.s.location }} inside={inside} elsewhere="/live/weather#s-rain" /></> }, hiNow && hiBand(hiNow.v)[3] > 0 && { l: hiBand(hiNow.v)[3], s: why.find((w) => w.startsWith('heat')), j: hiNow && <>heat now at <Place at={{ lat: hiNow.s.lat, lon: hiNow.s.lon, name: hiNow.s.name }} inside={inside} elsewhere="/live/weather#s-hi" />, heat index {Math.round(hiNow.v)} °C</> }].filter((r) => r && r.s).sort((p, q) => q.l - p.l);
   const liveWhy = liveWhys.map((r) => r.s);
   const hiPts = bandOf(cells, 'hi');
   const days5 = Math.max(0, ...cells.map((c) => c.lv.level));
@@ -88,8 +91,7 @@ export default function EarlyWarning({ children }) {
         {tab === 'live' && <>
         {/* one line for the stations now and the nowcast (Teja, 2 Jan 2027): two lines read as two warnings */}
         <Valid what={city ? 'Now and next 3 hours' : 'Now'} dot={LEVEL_COL[liveLv]}
-          when={liveLv ? `${LEVEL[liveLv]}: ${liveWhy[0]}` : city ? 'No warning' : 'No warning at any station'}
-          action={liveLv > 0 && liveWhys[0] && <Go at={liveWhys[0].at} inside={inside} elsewhere={liveWhys[0].out} />}
+          when={liveLv ? <>{LEVEL[liveLv]}: {liveWhys[0].j}</> : city ? 'No warning' : 'No warning at any station'}
           note={`${liveWhy.length > 1 ? `Also: ${liveWhy.slice(1).join('; ')}. ` : ''}${city ? `Stations now · IMD forecast for the next 3 hours, valid until ${clock(city.until)}` : `Next 3 hours: no information. ${nowcastGap(nc)}`}`} />
         {city && city.level > 0 && <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><i className="ew-dot small" style={{ background: LEVEL_COL[i] }} />{l}</span>)}</p>}
         {/* a theme with no warning is a plain button-like tag, in the home page's look; only a warned theme gets a card */}
@@ -108,7 +110,7 @@ export default function EarlyWarning({ children }) {
         </div>}
         </>}
         {tab === 'fc' && <>
-        <Valid what="Next 5 days" dot={LEVEL_COL[days5]} action={days5 > 0 && warned[0] && <Go at={warned[0]} inside={inside} elsewhere="/live/forecast#where" />} when={`${days5 > 0 ? `${LEVEL[days5]}: ${fcWhy}` : 'No warning'}, ${days.length > 1 ? `${days[0].key} to ${days[days.length - 1].key}` : `the rest of today, ${days[0].key}`}`} note={`${run} The shaded part of each graph runs from the lowest to the highest area.`} />
+        <Valid what="Next 5 days" dot={LEVEL_COL[days5]} when={<>{days5 > 0 && warned.length ? <>{LEVEL[days5]}: {warned[0].lv.what} around {places(warned, inside, '/live/forecast#where')} on {onDay(warned[0].lv.t)}</> : 'No warning'}, {days.length > 1 ? `${days[0].key} to ${days[days.length - 1].key}` : `the rest of today, ${days[0].key}`}</>} note={`${run} The shaded part of each graph runs from the lowest to the highest area.`} />
         {fcWarned && <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><i className="ew-dot small" style={{ background: LEVEL_COL[i] }} />{l}</span>)}</p>}
         {/* the two themes that carry a warning level, each opening its card below */}
         {fcWarned && <p className="nc-quiet">
