@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveJson } from './data';
 import { hmdaSquares, ranked, gauges, bandOf, wettestByDay } from './warning';
-import { API, num, hiBand, rainBand, LEVEL, LEVEL_COL, fmtStamp, savedPlace, placeBrief, onDay } from '../here/lib';
+import { API, num, hiBand, rainBand, LEVEL, LEVEL_COL, fcMade, savedPlace, placeBrief, onDay } from '../here/lib';
 import { useNowcast, cityNowcast, localNowcast, sayNowcast, clock, rainToday, StationMap, KINDS, nowcastKind, Valid, nowcastGap, NO_INFO } from './nowcast';
 import { BandGraph, DayBars } from './ForecastGraphs';
 import LiveTabs, { useLiveTab } from './LiveTabs';
@@ -44,7 +44,7 @@ export default function EarlyWarning({ children }) {
     rainTop && rainBand(rainTop.v)[3] > 0 && `${rainBand(rainTop.v)[1].toLowerCase()} now at ${rainTop.s.location}`,
     hiNow && hiBand(hiNow.v)[3] > 0 && `heat now at ${hiNow.s.name}, heat index ${Math.round(hiNow.v)} °C`,
   ].filter(Boolean);
-  const run = `IMD forecast, made ${fmtStamp(grid.run_time)}`;
+  const run = fcMade(grid.run_time);
   // the strongest reason leads the line, the rest go in the small text under it (a long line wraps badly on a phone)
   const liveWhy = [city?.level > 0 && { l: city.level, s: sayNowcast(city).replace(/^.*?: /, '') }, rainTop && rainBand(rainTop.v)[3] > 0 && { l: rainBand(rainTop.v)[3], s: why.find((w) => w.includes(' now at ') && !w.startsWith('heat')) }, hiNow && hiBand(hiNow.v)[3] > 0 && { l: hiBand(hiNow.v)[3], s: why.find((w) => w.startsWith('heat')) }].filter((r) => r && r.s).sort((p, q) => q.l - p.l).map((r) => r.s);
   const hiPts = bandOf(cells, 'hi');
@@ -87,7 +87,7 @@ export default function EarlyWarning({ children }) {
         </div>}
         </>}
         {tab === 'fc' && <>
-        <Valid what="Next 5 days" dot={LEVEL_COL[days5]} when={`${days5 > 0 ? `${LEVEL[days5]}: ${fcWhy}` : 'No warning'}, ${days.length > 1 ? `${days[0].key} to ${days[days.length - 1].key}` : `the rest of today, ${days[0].key}`}`} note={`${run}. The shaded part of each graph runs from the lowest to the highest area.`} />
+        <Valid what="Next 5 days" dot={LEVEL_COL[days5]} when={`${days5 > 0 ? `${LEVEL[days5]}: ${fcWhy}` : 'No warning'}, ${days.length > 1 ? `${days[0].key} to ${days[days.length - 1].key}` : `the rest of today, ${days[0].key}`}`} note={`${run} The shaded part of each graph runs from the lowest to the highest area.`} />
         {fcWarned && <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><i className="ew-dot small" style={{ background: LEVEL_COL[i] }} />{l}</span>)}</p>}
         {/* the two themes that carry a warning level, each opening its card below */}
         {fcWarned && <p className="nc-quiet">

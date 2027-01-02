@@ -72,6 +72,8 @@ export const dayKey = (t) => new Date(t).toLocaleDateString('en-CA', IST);
 export const fmtDay = (t) => new Date(t).toLocaleDateString('en-GB', { ...IST, weekday: 'short', day: 'numeric', month: 'short' });
 export const wkDay = (t) => new Date(t).toLocaleDateString('en-GB', { ...IST, weekday: 'short' });
 export const fmtTime = (t) => new Date(t).toLocaleTimeString('en-GB', { ...IST, hour: '2-digit', minute: '2-digit' });
+// a forecast made on an earlier day: IMD posts the day's run around noon, some days later (Teja, 2 Jan 2027)
+export const fcMade = (runTime) => `IMD forecast, made ${fmtStamp(runTime)}.${runTime && dayKey(runTime) !== dayKey(Date.now()) ? ' Today’s forecast is not posted yet.' : ''}`;
 export const fmtStamp = (s) => { if (!s) return ''; const d = new Date(s); return Number.isNaN(+d) ? String(s) : d.toLocaleString('en-GB', { ...IST, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
 
 // ── everything that is the same for every place, loaded once ───────────────────────────────────────────────────

@@ -6,7 +6,7 @@ import { MAPS_URL, CONTRIBUTE_URL } from '../../lib/links';
 import {
   num, titleCase, hiBand, rainBand, aqiBand, LEVEL, LEVEL_COL, km, fmtKm, nearest, fmtDay, fmtStamp,
   loadAll, find, square, forecast, lakeLookup, accessLookup, loadMapLibre, searchPlaces, radarDevCopy,
-  savedPlace, savePlace, daysLevel, onDay,
+  savedPlace, savePlace, daysLevel, onDay, fcMade,
   loadLakeTiles, LAKE_TILES,
 } from './lib';
 import LiveSwitch, { LiveSource } from '../live/LiveSwitch';
@@ -352,7 +352,7 @@ function build(D, place, late) {
   const lv = fc?.days ? daysLevel(fc.days) : { level: 0 };
   const dots = { live: liveLv > 0 && LEVEL_COL[liveLv], fc: lv.level > 0 && LEVEL_COL[lv.level] };
   const noFc = !fc ? 'No forecast for this place yet.' : fc.stale ? 'The latest forecast run has ended. A new one is posted each day around noon.' : null;
-  const fcSource = `IMD forecast${run ? `, made ${run}` : ''}. One forecast covers about 14 km around ${sq.cell?.name || 'here'}.`;
+  const fcSource = `${D.grid?.run_time ? fcMade(D.grid.run_time) : 'IMD forecast.'} One forecast covers about 14 km around ${sq.cell?.name || 'here'}.`;
 
   // this place's own lookups (they arrive a moment later)
   const acc = late?.acc; const lk = late?.lk; const near = acc?.near || {};

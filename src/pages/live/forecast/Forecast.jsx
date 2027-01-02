@@ -4,7 +4,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import useDocumentTitle from '../../../lib/useDocumentTitle';
 import { useLiveJson } from '../data';
 import { squares, ranked, bandOf, wettestByDay } from '../warning';
-import { hiBand, rainBand, LEVEL, LEVEL_COL, fmtStamp, loadMapLibre, onDay } from '../../here/lib';
+import { hiBand, rainBand, LEVEL, LEVEL_COL, fmtStamp, fcMade, loadMapLibre, onDay } from '../../here/lib';
 import { BandGraph, DayBars } from '../ForecastGraphs';
 import { LiveSource, FeedNotice } from '../LiveSwitch';
 import { Valid } from '../nowcast';
@@ -75,7 +75,7 @@ export default function Forecast() {
         {cells.length > 0 && <div className="fq-top">
             {/* the legend once, above the shortcuts and the map */}
             <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><i className="ew-dot small" style={{ background: LEVEL_COL[i] }} />{l}</span>)}</p>
-            <Valid what="Next 5 days" dot={LEVEL_COL[topLv]} when={status} note="IMD forecast for HMDA and around it. Each square on the map is about 14 km wide." />
+            <Valid what="Next 5 days" dot={LEVEL_COL[topLv]} when={status} note={`${fcMade(grid.run_time)} Each square on the map is about 14 km wide.`} />
             <div className="fq-jump">{jumps.map(([id, t, lvl]) => (
               <button type="button" key={id} onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
                 {lvl > 0 && <i className="ew-dot small" style={{ background: LEVEL_COL[lvl] }} />}{t}

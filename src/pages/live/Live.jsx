@@ -39,14 +39,14 @@ export default function Live() {
   );
 }
 
-// Four rows on wide screens (Teja, 1 Jan 2027): temperature, humidity, heat index | rain, rain gauges, radar | wind, air |
-// reservoirs, groundwater, tankers. All ten cards are one size, so the two-card row leaves a space at the right.
+// Four rows on wide screens (Teja, 1 Jan 2027): temperature, humidity, heat index | rain, rain gauges, radar |
+// reservoirs, groundwater, tankers | wind, air. The two-card row comes last (Teja, 2 Jan 2027), so its empty space ends the page.
 // Narrower screens keep this order.
 // IMD's warning level for each heat index colour, as on the Weather and air page (Teja, 25 Oct)
 const HI_LEVEL = { Green: 'no warning', Yellow: 'be aware', Orange: 'be prepared', Red: 'take action' };
 
-const ORDER = ['heat', 'humidity', 'heatindex', 'rain', 'gauges', 'radar', 'wind', 'air', 'reservoirs', 'groundwater', 'tankers'];
-const FIRST = ['rain', 'wind', 'reservoirs'];   // each starts a row on wide screens
+const ORDER = ['heat', 'humidity', 'heatindex', 'rain', 'gauges', 'radar', 'reservoirs', 'groundwater', 'tankers', 'wind', 'air'];
+const FIRST = ['rain', 'reservoirs', 'wind'];   // each starts a row on wide screens
 
 function Card({ c, first }) {
   const t = THEMES[c.id] || { colour: '#185FA5' };
