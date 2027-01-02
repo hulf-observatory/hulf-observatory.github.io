@@ -46,7 +46,8 @@ export function dayDetail(stepsBy, t) {
   const rows = THEMES.map(([key, name, unit]) => {
     const ends = cells.map((ss) => { const v = ss.filter((x) => x[key] != null).sort((a, b) => a[key] - b[key]); return v.length ? [v[0], v[v.length - 1]] : null; }).filter(Boolean);
     if (!ends.length) return null;
-    return { name, lo: spread(ends.map((e) => e[0][key]), unit), loAt: clockOf(commonest(ends.map((e) => hourOf(e[0].t)))),
+    const los = ends.map((e) => e[0][key]); const his = ends.map((e) => e[1][key]);
+    return { name, unit, loV: Math.round(Math.min(...los)), hiV: Math.round(Math.max(...his)), lo: spread(ends.map((e) => e[0][key]), unit), loAt: clockOf(commonest(ends.map((e) => hourOf(e[0].t)))),
       hi: spread(ends.map((e) => e[1][key]), unit), hiAt: clockOf(commonest(ends.map((e) => hourOf(e[1].t)))), flat: ends.every((e) => Math.round(e[0][key]) === Math.round(e[1][key])) };
   }).filter(Boolean);
   // rain: the day's total (the wettest square's), and the three hours with the most of it
@@ -67,7 +68,6 @@ export default function DayCards({ days, station, region, stepsBy }) {
   if (!days?.length) return null;
   const fc = Object.fromEntries((station?.forecast || []).map((f) => [f.date, f]));
   const dets = days.map((d) => (stepsBy ? dayDetail(stepsBy, d.t) : null));
-  const name = (d, i) => <p className="day-on">{i === 0 ? 'Today' : fmtDay(d.t)}</p>;
   const head = (t, id) => <h3 className="day-row-h"><span>{region && id ? <Link to={`/live/forecast#${id}`}>{t} <Arrow /></Link> : t}</span></h3>;
   return (
     <>
@@ -83,27 +83,27 @@ export default function DayCards({ days, station, region, stepsBy }) {
             </div>
           );
         })}
+        {/* every cell in the day card's own style: the day, the big high / low, a small line for the times */}
         {stepsBy && ROWS.map(([t, id]) => (
           <Fragment key={t}>
             {head(t, id)}
             {days.map((d, i) => {
-              const det = dets[i]; const r = det?.rows.find((x) => x.name === t);
-              if (t === 'Rain') {
-                const lv = rainBand(d.rain ?? 0)[3]; const rn = det?.rain;
-                return (
-                  <div key={d.t} className="live-card day-cell">{name(d, i)}
-                    <p className="day-v"><i className="ew-dot small" style={{ background: LEVEL_COL[lv] }} />{rn ? <>{region ? 'up to ' : ''}<b>{rn.sum.toFixed(rn.sum < 10 ? 1 : 0)} mm</b></> : <b>none</b>}</p>
-                    {rn && <p className="day-at">most around {rn.at}{d.where ? `, ${d.where}` : ''}</p>}
-                  </div>
-                );
-              }
+              const det = dets[i]; const r = det?.rows.find((x) => x.name === t); const rn = det?.rain;
+              const lv = t === 'Rain' ? rainBand(d.rain ?? 0)[3] : t === 'Heat index' && d.hi != null ? hiBand(d.hi)[3] : null;
+              const u = r?.unit.trim() === 'km/h' ? ['', ' km/h'] : [r?.unit, r?.unit];   // "15 / 4 km/h", "98% / 32%"
               return (
-                <div key={d.t} className="live-card day-cell">{name(d, i)}
-                  {!r ? <p className="day-at">No information</p> : r.flat ? <p className="day-v"><b>{r.hi}</b> all day</p> : (
-                    <dl>
-                      <div><dt>low</dt><dd><b>{r.lo}</b><span>{r.loAt}</span></dd></div>
-                      <div><dt>high</dt><dd>{t === 'Heat index' && d.hi != null && <i className="ew-dot small" style={{ background: LEVEL_COL[hiBand(d.hi)[3]] }} />}<b>{r.hi}</b><span>{r.hiAt}</span></dd></div>
-                    </dl>
+                <div key={d.t} className={`live-card day-card${lv > 0 ? ' warned' : ''}`}>
+                  <h3 className="live-title">{lv != null && <i className="ew-dot small" style={{ background: LEVEL_COL[lv] }} />}{i === 0 ? 'Today' : fmtDay(d.t)}</h3>
+                  {t === 'Rain' ? (
+                    <>
+                      <p className="day-temp"><b>{rn ? `${rn.sum.toFixed(rn.sum < 10 ? 1 : 0)} mm` : 'None'}</b>{rn && <small>{region ? 'the most in any area' : 'in the day'}</small>}</p>
+                      {rn && <p className="day-say">Most around {rn.at}{d.where ? `, ${d.where}` : ''}.</p>}
+                    </>
+                  ) : !r ? <p className="day-say">No information.</p> : (
+                    <>
+                      <p className="day-temp"><b>{r.hiV}{u[0]}</b><span>/ {r.loV}{u[1]}</span><small>high / low</small></p>
+                      <p className="day-say">{r.flat ? 'The same all day.' : `High around ${r.hiAt}, low around ${r.loAt}.`}</p>
+                    </>
                   )}
                 </div>
               );
@@ -111,7 +111,7 @@ export default function DayCards({ days, station, region, stepsBy }) {
           </Fragment>
         ))}
       </div></div>
-      <p className="day-src">{station ? `Words and the high / low on top: IMD city forecast for ${stationName(station)}${station.updated ? `, issued ${fmtStamp(`${station.updated.replace(' ', 'T')}+05:30`)}` : ''}. ` : ''}The rows: IMD forecast squares, in 3-hour steps, so a time is to the nearest 3 hours{region ? '; a range is across the region' : ''}.{dets[0]?.part ? ' Today covers only the hours still ahead.' : ''}</p>
+      <p className="day-src">{station ? `Words and the high / low on top: IMD city forecast for ${stationName(station)}${station.updated ? `, issued ${fmtStamp(`${station.updated.replace(' ', 'T')}+05:30`)}` : ''}. ` : ''}The rows: IMD forecast squares, in 3-hour steps, so a time is to the nearest 3 hours{region ? '. A high is the highest in any area and a low the lowest' : ''}.{dets[0]?.part ? ' Today covers only the hours still ahead.' : ''}</p>
     </>
   );
 }
