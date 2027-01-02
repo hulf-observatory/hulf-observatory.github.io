@@ -38,6 +38,8 @@ const nice = (s) => `${+s.slice(8, 10)} ${MON[+s.slice(5, 7) - 1]}`;
 const doy = (s) => Math.round((tOf(s) - Date.parse(`${s.slice(0, 4)}-01-01T00:00:00Z`)) / DAY) + 1;
 
 const AS_OF = D.as_of, TODAY = AS_OF.slice(0, 10), HOUR = +AS_OF.slice(11, 13), Y = +TODAY.slice(0, 4), P = Y - 1;
+// the season the March-to-December views show: in January and February that is still last year's (2 Jan 2027)
+const YV = +TODAY.slice(5, 7) < 3 ? Y - 1 : Y, MV = YV < Y ? 12 : +TODAY.slice(5, 7);
 const START = '2026-02-23', T0 = tOf(START), T1 = tOf(TODAY) + DAY;
 
 // IMD Begumpet normal for a date: the monthly normals, read as mid-month values and joined in straight lines
@@ -78,7 +80,7 @@ function seasons(x, M, H, years, xOf) {
   return years.flatMap((y) => [[`${y}-03-01`, `${y}-06-01`, SUMMER, 'Summer'], [`${y}-06-01`, `${y}-10-01`, MONSOON, 'Monsoon']]).map(([a, b, c, n]) => {
     const x0 = Math.max(M.l, xOf(a)), x1 = Math.min(x, xOf(b));
     if (x1 - x0 < 2) return '';
-    return `<rect x="${x0}" y="${M.t}" width="${x1 - x0}" height="${H - M.t - M.b}" fill="${c}"/>${x1 - x0 > 60 ? `<text x="${x0 + 6}" y="${M.t + 13}" class="ax" font-size="11">${n}</text>` : ''}`;
+    return `<rect x="${x0}" y="${M.t}" width="${x1 - x0}" height="${H - M.t - M.b}" fill="${c}"/>${x1 - x0 > 60 ? `<text x="${x0 + 6}" y="${M.t + 13}" class="ax" font-size="12">${n}</text>` : ''}`;
   }).join('');
 }
 const pathOf = (pts, x, y, gapDays = 1.5) => pts.map(([s, v], i) => `${i && tOf(s) - tOf(pts[i - 1][0]) > gapDays * DAY ? 'M' : i ? 'L' : 'M'}${x(s).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
@@ -87,7 +89,7 @@ const nearest = (pts, t) => pts.reduce((a, b) => (Math.abs(tOf(b[0]) - t) < Math
 // a date axis from 23 February to today
 function dateAxis(W, M) {
   const x = (s) => M.l + ((tOf(s) + DAY / 2 - T0) / (T1 - T0)) * (W - M.l - M.r);
-  const months = []; for (let m = 2; m <= +TODAY.slice(5, 7); m++) months.push(`${Y}-${String(m).padStart(2, '0')}-15`);
+  const months = []; for (let m = 2; m <= MV; m++) months.push(`${YV}-${String(m).padStart(2, '0')}-15`);
   const labels = months.filter((s) => tOf(s) > T0 && tOf(s) < T1).filter((_, i) => !(W < 500) || i % 2 === 0);
   return { x, labels: (H) => labels.map((s) => `<text x="${x(s)}" y="${H - 8}" text-anchor="middle" class="ax">${MON[+s.slice(5, 7) - 1]}</text>`).join(''),
     fromFrac: (fx) => T0 + fx * (T1 - T0) };
@@ -112,7 +114,7 @@ function dayChart(el, k, { fmt, unit, bands, normals }) {
   const others = days7.filter((d) => d !== TODAY);
   const sNow = hourSeries(TODAY, k), last = sNow[sNow.length - 1];
   const ticks = []; for (let v = lo; v <= hi + 1e-9; v += step) ticks.push(v);
-  const bandLines = (bands || []).filter(([v]) => v > lo && v < hi).map(([v, name, c]) => `<line x1="${M.l}" x2="${W - M.r}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-width="2" opacity=".8"/><text x="${M.l + 4}" y="${y(v) - 5}" class="ax" font-size="11">${name}</text>`).join('');
+  const bandLines = (bands || []).filter(([v]) => v > lo && v < hi).map(([v, name, c]) => `<line x1="${M.l}" x2="${W - M.r}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-width="2" opacity=".8"/><text x="${M.l + 4}" y="${y(v) - 5}" class="ax" font-size="12">${name}</text>`).join('');
   const normLines = (normals || []).map(([v, name]) => `<line x1="${M.l}" x2="${W - M.r}" y1="${y(v)}" y2="${y(v)}" stroke="#111827" stroke-width="1.3" stroke-dasharray="4 3"/><text x="${W - M.r + 6}" y="${y(v) + 4}" class="lbl lbl-muted">${narrow ? fmt(v) : `${name} ${fmt(v)}`}</text>`).join('');
   el.innerHTML = frame(W, H, M, `${gridY(W, M, y, ticks, (v) => `${v}${unit === '%' ? '%' : '°'}`)}${bandLines}${normLines}
     ${[0, 3, 6, 9, 12, 15, 18, 21].filter((h) => !narrow || h % 6 === 0).map((h) => `<text x="${x(h)}" y="${H - 8}" text-anchor="middle" class="ax">${String(h).padStart(2, '0')}:00</text>`).join('')}
@@ -158,7 +160,7 @@ const HATCH = 'repeating-linear-gradient(135deg,#D1D5DB 0 1.5px,#fff 1.5px 4px)'
 const stepper = (edges, cols) => (v) => cols[edges.filter((e) => v >= e).length];
 function legend(edges, cols, fmt, extra = '') {
   return `<span style="display:inline-flex;flex-direction:column;gap:3px"><span style="display:flex">${cols.map((c) => `<i style="width:44px;height:10px;margin:0;border-radius:0;background:${c}"></i>`).join('')}</span>
-    <span style="position:relative;height:13px;width:${cols.length * 44}px">${edges.map((e, i) => `<span style="position:absolute;left:${(i + 1) * 44}px;transform:translateX(-50%);font-size:11.5px">${fmt(e)}</span>`).join('')}</span></span>${extra}`;
+    <span style="position:relative;height:13px;width:${cols.length * 44}px">${edges.map((e, i) => `<span style="position:absolute;left:${(i + 1) * 44}px;transform:translateX(-50%);font-size:12px">${fmt(e)}</span>`).join('')}</span></span>${extra}`;
 }
 const noData = (label = 'No reading') => `<span><i style="width:16px;height:10px;border-radius:0;background:${HATCH};border:1px solid #D1D5DB"></i>${label}</span>`;
 // equal steps across the values on show, at round numbers
@@ -171,11 +173,13 @@ function edgesFor(vals, step0) {
 
 // months down, days across; colour(v) for a day's value, label(d, v) for its hover
 function calendar(el, values, colour, label) {
-  const narrow = el.clientWidth < 500, months = []; for (let m = 2; m <= +TODAY.slice(5, 7); m++) months.push(m);
+  const narrow = el.clientWidth < 500; let months = [];   // from the first month with readings to this one, across the new year; the last twelve
+  for (let y = +START.slice(0, 4), m = +START.slice(5, 7); y < Y || (y === Y && m <= +TODAY.slice(5, 7)); m === 12 ? (y += 1, m = 1) : (m += 1)) months.push([y, m]);
+  months = months.slice(-12);
   el.innerHTML = `<div class="cal" style="grid-template-columns:${narrow ? 30 : 40}px repeat(31,minmax(0,1fr))"><span></span>${Array.from({ length: 31 }, (_, i) => `<span class="h">${(i + 1) % 5 === 0 || i === 0 ? i + 1 : ''}</span>`).join('')}
-    ${months.map((m) => `<span class="m">${MON[m - 1]}</span>${Array.from({ length: 31 }, (_, i) => {
-      const d = `${Y}-${String(m).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`;
-      if (i + 1 > new Date(Date.UTC(Y, m, 0)).getUTCDate() || d > TODAY || d < START) return '<i class="c out"></i>';
+    ${months.map(([yr, m]) => `<span class="m">${MON[m - 1]}</span>${Array.from({ length: 31 }, (_, i) => {
+      const d = `${yr}-${String(m).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`;
+      if (i + 1 > new Date(Date.UTC(yr, m, 0)).getUTCDate() || d > TODAY || d < START) return '<i class="c out"></i>';
       const v = values[d];
       return v != null ? `<i class="c" style="background:${colour(v)}" title="${label(d, v)}"></i>` : `<i class="c none" style="background:${HATCH}" title="${nice(d)}: no readings"></i>`;
     }).join('')}`).join('')}</div>`;
@@ -228,7 +232,7 @@ function devBars(el, pts, { fmt, unit, upCol = ABOVE, downCol = BELOWC, xFrom = 
   const t0 = tOf(xFrom), t1 = T1, x = (s) => M.l + ((tOf(s) + DAY / 2 - t0) / (t1 - t0)) * (W - M.l - M.r);
   const m = niceMax(Math.max(...pts.map((p) => Math.abs(p[1]))) * 1.05), y = (v) => M.t + (1 - (v + m) / (2 * m)) * (H - M.t - M.b);
   const bw = Math.max(1.2, (W - M.l - M.r) / ((t1 - t0) / DAY) - 0.6);
-  const months = []; for (let mm = +xFrom.slice(5, 7); mm <= +TODAY.slice(5, 7); mm++) months.push(`${Y}-${String(mm).padStart(2, '0')}-15`);
+  const months = []; const xY = +xFrom.slice(0, 4); for (let mm = +xFrom.slice(5, 7); mm <= (xY < Y ? 12 : +TODAY.slice(5, 7)); mm++) months.push(`${xY}-${String(mm).padStart(2, '0')}-15`);
   el.innerHTML = frame(W, H, M, `${seasons(W - M.r, M, H, [Y], x)}${gridY(W, M, y, [-m, -m / 2, 0, m / 2, m], (v) => `${v > 0 ? '+' : ''}${fmt(v)}`)}
     ${months.filter((s) => tOf(s) > t0).filter((_, i) => !(narrow && yearAxis) || i % 3 === 0).map((s) => `<text x="${x(s)}" y="${H - 8}" text-anchor="middle" class="ax">${MON[+s.slice(5, 7) - 1]}</text>`).join('')}
     ${pts.map(([s, v]) => `<rect x="${(x(s) - bw / 2).toFixed(1)}" y="${Math.min(y(0), y(v)).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.abs(y(v) - y(0)).toFixed(1)}" fill="${v >= 0 ? upCol : downCol}"/>`).join('')}
@@ -357,7 +361,9 @@ function figure(S, render) {
   on('resize', draw); draw();
 }
 const SEC = Object.fromEntries(SECTIONS.map((S) => [S.id, S]));
-const whenToday = `${nice(TODAY)} ${Y}, to ${String(HOUR).padStart(2, '0')}:00`, whenSpan = `Feb–${MON[+TODAY.slice(5, 7) - 1]} ${Y}`;
+const whenToday = `${nice(TODAY)} ${Y}, to ${String(HOUR).padStart(2, '0')}:00`, SY = +START.slice(0, 4), whenSpan = `Feb${SY < Y ? ` ${SY}` : ''}–${MON[+TODAY.slice(5, 7) - 1]} ${Y}`;
+// the readings begin in February 2026; from January 2027 the counts are no longer "this year"
+const SINCE = SY < Y ? `since February ${SY}` : 'this year';
 const hh = (h) => `${String(h).padStart(2, '0')}:00`;
 const last30 = (pts) => pts.filter((p) => p[0] > iso(tOf(TODAY) - 30 * DAY));
 const SEASON_KEY = `<span><i style="background:${SUMMER};border-radius:0;border:1px solid #E5E7EB"></i>Summer</span><span><i style="background:${MONSOON};border-radius:0;border:1px solid #E5E7EB"></i>Monsoon</span>`;
@@ -405,7 +411,7 @@ figure(SEC.temp, (view, show, p) => {
     const vals = Object.fromEntries(highs), col = stepper(T_EDGES, RAMP.orange);
     calendar(p.chart, vals, col, (d, v) => `${nice(d)}: high ${f1(v)} °C (normal ${f1(normalOn(d, 'max'))})`);
     const hot = highs.filter((q) => q[1] >= 39).length;
-    return { t: `${hot} days reached 39 °C or more this year`, w: whenSpan, sub: "Each day's high, median of the stations in HMDA · point at a day to read it",
+    return { t: `${hot} days reached 39 °C or more ${SINCE}`, w: whenSpan, sub: "Each day's high, median of the stations in HMDA · point at a day to read it",
       key: legend(T_EDGES, RAMP.orange, intDeg) + noData('No readings') };
   }
   if (view === 'k') {
@@ -413,18 +419,18 @@ figure(SEC.temp, (view, show, p) => {
     // each from the HMDA median of the day (Teja, 25 Oct)
     const peakOf = Object.fromEntries(hiPeak.filter((r) => r[0] < TODAY).map((r) => [r[0], r[1]]));
     const KINDS = [['hot', 'Hot days', 'high of 40 °C or more', HEAT], ['warm', 'Warm nights', 'low of 25 °C or more', '#8462AC'], ['comf', 'Comfortable days', 'heat index under 35 °C all day', '#4A9447']];
-    const ms = [...new Set(daily.filter((r) => r[0] >= `${Y}-03`).map((r) => r[0].slice(0, 7)))];
+    const ms = [...new Set(daily.filter((r) => r[0] >= `${YV}-03`).map((r) => r[0].slice(0, 7)))];
     const cnt = Object.fromEntries(ms.map((m) => [m, { hot: 0, warm: 0, comf: 0, days: 0 }]));
-    daily.filter((r) => r[0] >= `${Y}-03`).forEach(([d, , hi, lo]) => { const c = cnt[d.slice(0, 7)]; c.days += 1; if (hi >= 40) c.hot += 1; if (lo >= 25) c.warm += 1; if (peakOf[d] != null && peakOf[d] < 35) c.comf += 1; });
+    daily.filter((r) => r[0] >= `${YV}-03`).forEach(([d, , hi, lo]) => { const c = cnt[d.slice(0, 7)]; c.days += 1; if (hi >= 40) c.hot += 1; if (lo >= 25) c.warm += 1; if (peakOf[d] != null && peakOf[d] < 35) c.comf += 1; });
     const tot = { hot: 0, warm: 0, comf: 0 }; ms.forEach((m) => KINDS.forEach(([k]) => { tot[k] += cnt[m][k]; }));
     const el = p.chart, W = el.clientWidth, H = 260, narrow = W < 500, M = { l: 34, r: 10, t: 16, b: 28 }, cw = (W - M.l - M.r) / ms.length, bw = Math.min(16, (cw * 0.8) / 3);
     const top = 31, y = (v) => M.t + (1 - v / top) * (H - M.t - M.b), x = (i, j) => M.l + cw * i + cw / 2 + (j - 1) * (bw + 2);
     const stats = `<div style="display:flex;gap:28px;flex-wrap:wrap;margin:0 0 14px">${KINDS.map(([k, n, def, c]) => `<div style="font-size:12.5px;color:var(--muted)"><b style="display:block;font:700 26px/1.1 var(--font-ui);color:var(--ink)">${tot[k]}</b><i style="display:inline-block;width:10px;height:10px;background:${c};margin-right:6px"></i>${n.toLowerCase()} · ${def}</div>`).join('')}</div>`;
     el.innerHTML = stats + `<div class="chart" style="position:relative">${frame(W, H, M, `${gridY(W, M, y, [0, 10, 20, 30], (v) => v)}
-      ${ms.map((m, i) => `<text x="${M.l + cw * i + cw / 2}" y="${H - 8}" text-anchor="middle" class="ax">${MON[+m.slice(5) - 1]}${m === TODAY.slice(0, 7) ? '*' : ''}</text>${KINDS.map(([k, , , c], j) => (cnt[m][k] ? `<rect x="${x(i, j) - bw / 2}" y="${y(cnt[m][k])}" width="${bw}" height="${y(0) - y(cnt[m][k])}" fill="${c}"/>${narrow ? '' : `<text x="${x(i, j)}" y="${y(cnt[m][k]) - 4}" text-anchor="middle" class="ax" font-size="10.5">${cnt[m][k]}</text>`}` : '')).join('')}`).join('')}`, 'Day counts each month')}</div>`;
+      ${ms.map((m, i) => `<text x="${M.l + cw * i + cw / 2}" y="${H - 8}" text-anchor="middle" class="ax">${MON[+m.slice(5) - 1]}${m === TODAY.slice(0, 7) ? '*' : ''}</text>${KINDS.map(([k, , , c], j) => (cnt[m][k] ? `<rect x="${x(i, j) - bw / 2}" y="${y(cnt[m][k])}" width="${bw}" height="${y(0) - y(cnt[m][k])}" fill="${c}"/>${narrow ? '' : `<text x="${x(i, j)}" y="${y(cnt[m][k]) - 4}" text-anchor="middle" class="ax" font-size="12">${cnt[m][k]}</text>`}` : '')).join('')}`).join('')}`, 'Day counts each month')}</div>`;
     hover(el.querySelector('.chart'), W, (fx) => { const i = Math.max(0, Math.min(ms.length - 1, Math.floor(fx * ms.length))), c = cnt[ms[i]];
-      return { x: M.l + cw * i + cw / 2, html: `<b>${MONTH[+ms[i].slice(5) - 1]} ${Y}</b>${KINDS.map(([k, n, , col]) => `<span><i style="background:${col}"></i>${n} <b>${c[k]}</b></span>`).join('')}<span style="color:var(--muted)">of ${c.days} days with readings</span>` }; });
-    return { t: `${tot.hot} hot days, ${tot.warm} warm nights and ${tot.comf} comfortable days so far this year`, w: `Mar–${MON[+TODAY.slice(5, 7) - 1]} ${Y}`,
+      return { x: M.l + cw * i + cw / 2, html: `<b>${MONTH[+ms[i].slice(5) - 1]} ${ms[i].slice(0, 4)}</b>${KINDS.map(([k, n, , col]) => `<span><i style="background:${col}"></i>${n} <b>${c[k]}</b></span>`).join('')}<span style="color:var(--muted)">of ${c.days} days with readings</span>` }; });
+    return { t: `${tot.hot} hot days, ${tot.warm} warm nights and ${tot.comf} comfortable days ${SY < Y ? SINCE : 'so far this year'}`, w: `Mar${SY < Y ? ` ${SY}` : ''}–${MON[+TODAY.slice(5, 7) - 1]} ${Y}`,
       sub: 'Days in each month · from the HMDA median of the stations each day', note: `* ${MONTH[+TODAY.slice(5, 7) - 1]} so far. ${NO_GAP}` };
   }
   const k = { now: 'temp_c', max: 'today_max_c', min: 'today_min_c' }[show], word = { now: 'Now', max: 'High', min: 'Low' }[show];
@@ -457,7 +463,7 @@ figure(SEC.hi, (view, show, p) => {
   }
   if (view === 'c') {
     calendar(p.chart, Object.fromEntries(hiPeak.map((r) => [r[0], r[1]])), (v) => HI_COL[hiBand(v)], (d, v) => `${nice(d)}: peak ${f1(v)} °C (${HI_NAMES[hiBand(v)]})${d === TODAY ? ', so far' : ''}`);
-    return { t: `${bandCount[topBand]} days reached IMD's ${hiLevel(topBand)} level this year, the last on ${nice(lastTop[0])}`, w: whenSpan,
+    return { t: `${bandCount[topBand]} days reached IMD's ${hiLevel(topBand)} level ${SINCE}, the last on ${nice(lastTop[0])}`, w: whenSpan,
       sub: "Each day's highest heat index, median of the stations in HMDA, in IMD's bands · point at a day to read it",
       key: HI_NAMES.map((n, i) => `<span><i style="background:${HI_COL[i]};border-radius:2px;border:1px solid rgba(17,24,39,.12)"></i>${n} · ${bandCount[i]} days</span>`).join('') + noData('No readings'),
       note: "IMD's levels: no warning up to 35 °C, be aware 36–45, be prepared 46–55, take action above 55." };
@@ -497,7 +503,7 @@ figure(SEC.rh, (view, show, p) => {
   if (view === 'c') {
     calendar(p.chart, Object.fromEntries(rhDaily), stepper(RH_EDGES, RAMP.blue), (d, v) => `${nice(d)}: ${f0(v)}% on average`);
     const humid = rhDaily.filter((q) => q[1] >= 75).length;
-    return { t: `${humid} days averaged 75% humidity or more this year`, w: whenSpan, sub: "Each day's average humidity, stations in HMDA · point at a day to read it", key: legend(RH_EDGES, RAMP.blue, pctF) + noData('No readings') };
+    return { t: `${humid} days averaged 75% humidity or more ${SINCE}`, w: whenSpan, sub: "Each day's average humidity, stations in HMDA · point at a day to read it", key: legend(RH_EDGES, RAMP.blue, pctF) + noData('No readings') };
   }
   const o = stationViews(view, p, 'rh_pct', { cols: RAMP.blue, edges: RH_EDGES, fmt: pctF, word: 'Humidity' });
   const ss = reporting('rh_pct').sort((a, b) => b.rh_pct - a.rh_pct);
@@ -511,7 +517,7 @@ const lastRainDay = rain[rain.length - 1][0], curM = lastRainDay.slice(0, 7), di
 const titleMonth = dayOfM >= 5 ? curM : iso(Date.UTC(Y, +curM.slice(5) - 2, 1)).slice(0, 7), tmIdx = +titleMonth.slice(5) - 1, tmPart = titleMonth === curM;
 const tmNorm = D.normals[tmIdx + 1].rain * (tmPart ? dayOfM / dim : 1), tmAct = monthsRain[titleMonth] || 0;
 const pctOf = (a, n) => Math.round((a / n - 1) * 100), below = (q) => (q < 0 ? `${-q}% below normal` : q > 0 ? `${q}% above normal` : 'normal');
-const monsoon = ['06', '07', '08', '09'].map((m) => monthsRain[`${Y}-${m}`] || 0).reduce((a, b) => a + b, 0), monsoonN = [6, 7, 8, 9].map((m) => D.normals[m].rain).reduce((a, b) => a + b, 0);
+const monsoon = ['06', '07', '08', '09'].map((m) => monthsRain[`${YV}-${m}`] || 0).reduce((a, b) => a + b, 0), monsoonN = [6, 7, 8, 9].map((m) => D.normals[m].rain).reduce((a, b) => a + b, 0);
 const mm = (v) => `${v < 10 && v > 0 ? f1(v) : f0(v)} mm`;
 const R_EDGES = [1, 5, 10, 20];
 figure(SEC.rain, (view, show, p) => {
@@ -531,7 +537,7 @@ figure(SEC.rain, (view, show, p) => {
   }
   if (view === 'm') {
     // each station's month as a dot, each corporation's average joined across the months, the normal as a dashed tick
-    const ms = Object.keys(monthsRain).filter((k) => k >= `${Y}-03`).sort(), M = { l: 40, r: narrow ? 12 : 128, t: 16, b: 28 }, RM = SD.rain_month;
+    const ms = Object.keys(monthsRain).filter((k) => k >= `${YV}-03`).sort(), M = { l: 40, r: narrow ? 12 : 128, t: 16, b: 28 }, RM = SD.rain_month;
     const ids = Object.keys(RM), top = niceMax(Math.max(...ids.flatMap((a) => ms.map((k) => RM[a][k] || 0)), ...ms.map((k) => D.normals[+k.slice(5)].rain)) * 1.02);
     const mt = []; for (let v = 0; v <= top; v += niceStep(top, 5)) mt.push(v);
     const cw = (W - M.l - M.r) / ms.length, x = (i) => M.l + cw * i + cw / 2, y = (v) => M.t + (1 - v / top) * (H + 60 - M.t - M.b);
@@ -547,14 +553,14 @@ figure(SEC.rain, (view, show, p) => {
     hover(el, W, (fx) => { const i = Math.max(0, Math.min(ms.length - 1, Math.floor(fx * ms.length))), k = ms[i];
       const v = ids.map((a) => [a, RM[a][k]]).filter(([, q]) => q != null).sort((p1, p2) => p2[1] - p1[1]);
       return { x: x(i), html: `<b>${MONTH[+k.slice(5) - 1]} ${Y}${k === curM ? ' (so far)' : ''}</b>${CORPS.map((c) => `<span><i style="background:${CORP_COL[c]}"></i>${CORP_SHORT[c] || c} <b>${f0(cm[c][i] || 0)} mm</b></span>`).join('')}<span><i style="background:#111827"></i>Normal ${f0(D.normals[+k.slice(5)].rain)} mm</span><span style="color:var(--muted)">${v.length} stations: ${f0(v[v.length - 1][1])} to ${f0(v[0][1])} mm (${NAME_OF[v[0][0]]})</span>` }; });
-    const aug = ms.indexOf(`${Y}-08`), spread = aug >= 0 ? ids.map((a) => RM[a][`${Y}-08`]).filter((q) => q != null).sort((p1, p2) => p1 - p2) : null;
-    return { t: `The ${Y} monsoon brought ${f0(monsoon)} mm of rain, ${below(pctOf(monsoon, monsoonN))}${spread ? `; in August stations got anything from ${f0(spread[0])} to ${f0(spread[spread.length - 1])} mm` : ''}`, w: `Mar–${MON[+TODAY.slice(5, 7) - 1]} ${Y}`,
+    const aug = ms.indexOf(`${YV}-08`), spread = aug >= 0 ? ids.map((a) => RM[a][`${YV}-08`]).filter((q) => q != null).sort((p1, p2) => p1 - p2) : null;
+    return { t: `The ${YV} monsoon brought ${f0(monsoon)} mm of rain, ${below(pctOf(monsoon, monsoonN))}${spread ? `; in August stations got anything from ${f0(spread[0])} to ${f0(spread[spread.length - 1])} mm` : ''}`, w: `Mar${YV < Y ? ` ${YV}` : ''}–${MON[+TODAY.slice(5, 7) - 1]} ${Y}`,
       sub: "mm · each dot is one station's month · lines: the average of each corporation's stations", note: `* ${MONTH[+curM.slice(5) - 1]} so far. Normal: IMD Begumpet, 1991–2020 (June–September ${f0(monsoonN)} mm).`,
       key: CORP_KEY.replace('one station on one day', 'one station in one month') + '<span><i class="ln" style="border-top:1.5px dashed #111827"></i>Normal for the month</span>' };
   }
   if (view === 'n') {
     // running total since 1 June against the normal's running total (each month's normal spread evenly over its days)
-    const from = `${Y}-06-01`, days = []; for (let t = tOf(from); t < tOf(lastRainDay) + DAY; t += DAY) days.push(iso(t));
+    const from = `${YV}-06-01`, days = []; for (let t = tOf(from); t < tOf(lastRainDay) + DAY; t += DAY) days.push(iso(t));
     const byD = Object.fromEntries(rain.map((r) => [r[0], r[2]]));
     let a = 0, n = 0; const act = [], nor = [];
     days.forEach((d) => { a += byD[d] || 0; n += D.normals[+d.slice(5, 7)].rain / new Date(Date.UTC(Y, +d.slice(5, 7), 0)).getUTCDate(); act.push([d, a]); nor.push([d, n]); });
@@ -563,19 +569,19 @@ figure(SEC.rain, (view, show, p) => {
     const mt = []; for (let v = 0; v <= top; v += niceStep(top, 5)) mt.push(v);
     const gap = `M${act.map(([d, v]) => `${x(d).toFixed(1)},${y(v).toFixed(1)}`).join(' L')} L${nor.slice().reverse().map(([d, v]) => `${x(d).toFixed(1)},${y(v).toFixed(1)}`).join(' L')}Z`;
     el.innerHTML = frame(W, H, M, `<defs><pattern id="wx-hatch" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="rgba(194,65,59,.45)" stroke-width="1.5"/></pattern></defs>
-      ${gridY(W, M, y, mt, (v) => f0(v))}${['06', '07', '08', '09', '10', '11', '12'].filter((m) => tOf(`${Y}-${m}-15`) < t1).map((m) => `<text x="${x(`${Y}-${m}-15`)}" y="${H - 8}" text-anchor="middle" class="ax">${MON[+m - 1]}</text>`).join('')}
+      ${gridY(W, M, y, mt, (v) => f0(v))}${['06', '07', '08', '09', '10', '11', '12'].filter((m) => tOf(`${YV}-${m}-15`) < t1).map((m) => `<text x="${x(`${YV}-${m}-15`)}" y="${H - 8}" text-anchor="middle" class="ax">${MON[+m - 1]}</text>`).join('')}
       ${a < n ? `<path d="${gap}" fill="url(#wx-hatch)"/>` : ''}<path d="${line(nor)}" fill="none" stroke="#111827" stroke-width="1.5" stroke-dasharray="4 3"/><path d="${line(act)}" fill="none" stroke="${WATER}" stroke-width="2"/>
       ${narrow ? '' : `<text x="${W - M.r + 8}" y="${y(a) + 4}" class="lbl" font-weight="700">${f0(a)} mm</text><text x="${W - M.r + 8}" y="${y(n) + 4}" class="lbl lbl-muted">normal ${f0(n)}</text>`}`, 'Rain since 1 June against normal');
     hover(el, W, (fx) => { const i = Math.max(0, Math.min(days.length - 1, Math.round(fx * (days.length - 1))));
       return { x: x(days[i]), html: `<b>${nice(days[i])}</b><span><i style="background:${WATER}"></i>Since 1 June <b>${f0(act[i][1])} mm</b></span><span><i style="background:#111827"></i>Normal ${f0(nor[i][1])} mm</span>` }; });
-    return { t: `Since 1 June: ${f0(a)} mm of rain, ${below(pctOf(a, n))} (${f0(n)} mm)`, w: `Jun–${MON[+TODAY.slice(5, 7) - 1]} ${Y}`, sub: 'mm · running total, average of the stations in HMDA, against the normal by each date',
+    return { t: `Since 1 June: ${f0(a)} mm of rain, ${below(pctOf(a, n))} (${f0(n)} mm)`, w: `Jun${YV < Y ? ` ${YV}` : ''}–${MON[+TODAY.slice(5, 7) - 1]} ${Y}`, sub: 'mm · running total, average of the stations in HMDA, against the normal by each date',
       key: `<span><i class="ln" style="border-top:2px solid ${WATER}"></i>Rain since 1 June</span><span><i class="ln" style="border-top:1.5px dashed #111827"></i>Normal by that date</span><span><i style="width:16px;height:10px;border-radius:0;background:repeating-linear-gradient(135deg,rgba(194,65,59,.6) 0 1.5px,transparent 1.5px 5px);border:1px solid #D1D5DB"></i>Shortfall</span>`,
       note: "Normal: IMD Begumpet's 1991–2020 monthly normals, each spread evenly over its days." };
   }
   if (view === 'c') {
-    const vals = Object.fromEntries(rain.map((r) => [r[0], r[2]])), dry = rain.filter((r) => r[0] >= `${Y}-06-01` && r[2] < 1).length;
+    const vals = Object.fromEntries(rain.map((r) => [r[0], r[2]])), dry = rain.filter((r) => r[0] >= `${YV}-06-01` && r[2] < 1).length;
     calendar(el, vals, (v) => (v < 0.1 ? '#FFFFFF' : stepper(R_EDGES, RAMP.blue)(v)), (d, v) => `${nice(d)}: ${f1(v)} mm on average`);
-    return { t: `${rain.filter((r) => r[2] >= 10).length} days brought 10 mm or more on average this year`, w: whenSpan, sub: 'Rain each day (08:30 to 08:30), average of the stations in HMDA · point at a day to read it',
+    return { t: `${rain.filter((r) => r[2] >= 10).length} days brought 10 mm or more on average ${SINCE}`, w: whenSpan, sub: 'Rain each day (08:30 to 08:30), average of the stations in HMDA · point at a day to read it',
       key: `<span><i style="background:#fff;border:1px solid #D1D5DB;border-radius:0"></i>None</span>${legend(R_EDGES, RAMP.blue, (v) => `${v}`)}<span>mm</span>${noData('No readings')}`, note: `${dry} days since 1 June had less than 1 mm.` };
   }
   const k = { today: 'rain_today_mm', month: 'rain_month_mm', season: 'rain_since_june_mm' }[show], ss = reporting(k).sort((a, b) => b[k] - a[k]);
@@ -618,7 +624,7 @@ figure(SEC.air, (view, show, p) => {
       <path d="${line(sP)}" fill="none" stroke="${LY}" stroke-width="1.5"/><path d="${line(sNow)}" fill="none" stroke="${NOW}" stroke-width="2"/>
       ${last ? `<circle cx="${x(last[0])}" cy="${y(last[1])}" r="4" fill="${NOW}"/><text x="${x(last[0]) + 8}" y="${ln}" class="lbl halo" font-weight="700">${narrow ? '' : `${Y} · `}${f0(last[1])}</text>` : ''}
       ${lP ? `<text x="${x(lP[0]) + 8}" y="${lp}" class="lbl lbl-muted halo">${narrow ? '' : `${P} · `}${f0(lP[1])}</text>` : ''}
-      ${!narrow ? `<text x="${x(32)}" y="${y((sNow.find((q) => q[0] > 70) || [0, top / 2])[1]) - 30}" class="ax halo" font-size="11.5">no readings Jan–Feb ${Y}</text>` : ''}`, `${Y} against ${P} and earlier years`);
+      ${!narrow ? `<text x="${x(32)}" y="${y((sNow.find((q) => q[0] > 70) || [0, top / 2])[1]) - 30}" class="ax halo" font-size="12">no readings Jan–Feb ${Y}</text>` : ''}`, `${Y} against ${P} and earlier years`);
     hover(el, W, (fx, fy) => {
       const d = Math.max(1, Math.min(365, Math.round(1 + fx * 364))), val = (1 - fy) * top, at = (s) => s.find((q) => q[0] === d);
       let best = null; others.forEach((yy) => { const q = at(ser[yy]); if (q && (!best || Math.abs(q[1] - val) < Math.abs(best[1] - val))) best = [yy, q[1]]; });
@@ -638,7 +644,7 @@ figure(SEC.air, (view, show, p) => {
     const dep = [...ser[Y]].map(([d, v]) => { const past = yrs.filter((y) => +y < Y).map((y) => ser[y].get(d)).filter((q) => q != null); return past.length >= 3 ? [iso(Date.UTC(Y, 0, d)), v - mean(past)] : null; }).filter(Boolean);
     devBars(el, dep, { fmt: (v) => f0(v), unit: UNIT[show], upCol: ABOVE, downCol: BELOWC, xFrom: `${Y}-01-01`, yearAxis: true });
     const l30 = last30(dep), cleaner = l30.filter((q) => q[1] < 0).length;
-    return { t: `Air was cleaner than usual on ${cleaner} of the last ${l30.length} days`, w: `${Y}`,
+    return { t: l30.length < 7 ? `${Y} has too few days yet to compare with earlier years` : `Air was cleaner than usual on ${cleaner} of the last ${l30.length} days`, w: `${Y}`,
       sub: `${show === 'aqi' ? 'AQI' : `${POL[show]}, µg/m³`} · this year's 7-day average minus the average for the same day in ${yrs[0]}–${P}`,
       key: `<span><i style="background:${ABOVE};border-radius:0"></i>Worse than usual</span><span><i style="background:${BELOWC};border-radius:0"></i>Cleaner than usual</span>`, note: `Usual = the average of ${yrs[0]}–${P}. No readings for most of January and February ${Y}.` };
   }
@@ -683,12 +689,12 @@ figure(SEC.wind, (view, show, p) => {
     const R = D.wind.rose[show], el = p.chart, W = el.clientWidth, S = Math.min(W, 420), c = S / 2, rMax = c - 34;
     const top = Math.ceil(Math.max(...R.sectors.map((s) => s[1])) / 10) * 10, r = (v) => 22 + (v / top) * (rMax - 22);
     const ang = (i) => ((i * 45 - 90) * Math.PI) / 180, pt = (a, rr) => `${(c + rr * Math.cos(a)).toFixed(1)},${(c + rr * Math.sin(a)).toFixed(1)}`;
-    const rings = ticksOf(0, top, 3).slice(1).map((v) => `<circle cx="${c}" cy="${c}" r="${r(v)}" fill="none" stroke="#E5E7EB" stroke-dasharray="3 3"/><text x="${c + 3}" y="${c - r(v) - 3}" class="ax" font-size="11">${v}%</text>`).join('');
+    const rings = ticksOf(0, top, 3).slice(1).map((v) => `<circle cx="${c}" cy="${c}" r="${r(v)}" fill="none" stroke="#E5E7EB" stroke-dasharray="3 3"/><text x="${c + 3}" y="${c - r(v) - 3}" class="ax" font-size="12">${v}%</text>`).join('');
     const petals = R.sectors.map(([d, pct, kmh], i) => { const a0 = ang(i) - 0.32, a1 = ang(i) + 0.32, rr = r(pct);
       return `<path d="M${pt(a0, 22)} L${pt(a0, rr)} A${rr},${rr} 0 0 1 ${pt(a1, rr)} L${pt(a1, 22)} A22,22 0 0 0 ${pt(a0, 22)}Z" fill="${WATER}" opacity="${0.45 + 0.55 * (pct / top)}"><title>From the ${DIRS[d]}: ${pct}% of readings, median ${f1(kmh || 0)} km/h</title></path>
         <text x="${c + (rMax + 16) * Math.cos(ang(i))}" y="${c + (rMax + 16) * Math.sin(ang(i)) + 4}" text-anchor="middle" class="lbl">${d}</text>`; }).join('');
     el.innerHTML = `<div class="rose"><svg width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" role="img" aria-label="Wind rose">${rings}${petals}
-      <circle cx="${c}" cy="${c}" r="21" fill="#fff" stroke="#D1D5DB"/><text x="${c}" y="${c + 1}" text-anchor="middle" class="lbl" font-weight="700" font-size="12">${R.calm_pct}%</text><text x="${c}" y="${c + 12}" text-anchor="middle" class="ax" font-size="9.5">calm</text></svg></div>`;
+      <circle cx="${c}" cy="${c}" r="21" fill="#fff" stroke="#D1D5DB"/><text x="${c}" y="${c + 1}" text-anchor="middle" class="lbl" font-weight="700" font-size="12">${R.calm_pct}%</text><text x="${c}" y="${c + 12}" text-anchor="middle" class="ax" font-size="12">calm</text></svg></div>`;
     const best = R.sectors.reduce((a, b) => (b[1] > a[1] ? b : a));
     return { t: `${PER[show]} the wind came mostly from the ${DIRS[best[0]]} (${Math.round(best[1])}% of readings)`, w: show === 'day' ? whenToday : `${Y}`,
       sub: `Share of readings by the direction the wind blows from · ${R.readings.toLocaleString('en-IN')} readings, monitors and Weather Union stations in HMDA`,

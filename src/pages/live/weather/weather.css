@@ -78,7 +78,7 @@
 .wx .wx-about { scroll-margin-top: 24px; }
 @media (min-width: 1360px) {
   .wx .wx-toc { display: flex; flex-direction: column; gap: 2px; position: fixed; top: 140px; left: max(24px, calc(50% - 480px - 220px)); width: 180px; z-index: 5; }
-  .wx .wx-toc p { margin: 0 0 8px; font: 900 11px/1.2 var(--font-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .wx .wx-toc p { margin: 0 0 8px; font: 900 12px/1.2 var(--font-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
   .wx .wx-toc a { display: block; padding: 6px 0 6px 12px; border-left: 2px solid var(--border); font-size: 14px; line-height: 1.35; color: var(--text-2); text-decoration: none; }
   .wx .wx-toc a:hover { color: var(--ink); border-left-color: var(--border-2); }
   .wx .wx-toc a.on { color: var(--ink); font-weight: 700; border-left-color: var(--ink); }
@@ -98,7 +98,7 @@
   .wx .tabs button, .wx .opt button { padding: 8px 10px; font-size: 13px; }
   .wx .controls { gap: 8px; }
   .wx .multiples { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
-  .wx .foot p { font-size: 11.5px; }
+  .wx .foot p { font-size: 12px; }
   .wx .blk { margin-top: 34px; font-size: 20px; }
   .wx .wx-about { margin-top: 34px; }
   .wx .wx-about summary { font-size: 20px; }
@@ -108,15 +108,15 @@
 /* additions: calendars, year bars, station lists, wind rose */
 .wx .bandkey{display:inline-flex;gap:0;vertical-align:-1px}
 .wx .bandkey i{width:14px;height:10px;margin:0;border-radius:0}
-.wx .cal{display:grid;gap:2px;font-size:11.5px;color:var(--muted);align-items:center}
+.wx .cal{display:grid;gap:2px;font-size:12px;color:var(--muted);align-items:center}
 .wx .cal .c{aspect-ratio:1;border-radius:2px;border:1px solid rgba(17,24,39,.08)}
 .wx .cal .c.none{background:var(--surface-2);border-color:transparent}
 .wx .cal .c.out{visibility:hidden}
 .wx .cal .m{white-space:nowrap}
-.wx .cal .h{text-align:center;font-size:10.5px}
+.wx .cal .h{text-align:center;font-size:12px}
 .wx .yb{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;padding:5px 0;font-size:13.5px;color:var(--text-2)}
 .wx .yb .bar{display:flex;height:22px}
-.wx .yb .bar i{display:flex;align-items:center;justify-content:center;font:700 11.5px/1 var(--font-ui);font-style:normal;color:#111827;overflow:hidden;white-space:nowrap}
+.wx .yb .bar i{display:flex;align-items:center;justify-content:center;font:700 12px/1 var(--font-ui);font-style:normal;color:#111827;overflow:hidden;white-space:nowrap}
 .wx .yb small{color:var(--muted);font-size:12px}
 .wx .mon{display:grid;grid-template-columns:minmax(0,220px) 1fr 140px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:14px}
 .wx .mon .n{color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

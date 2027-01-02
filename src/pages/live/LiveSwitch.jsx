@@ -3,12 +3,14 @@ import { useFeedTrouble } from './data';
 
 // Live is seen two ways (Teja, 31 Dec 2026): the whole city (/live/) or one place (/live/here/). It is the first
 // choice on both pages, so it is two tiles with a line each, in the house segmented-toggle look.
-export default function LiveSwitch({ at }) {
+export default function LiveSwitch({ at, h1 = false }) {
+  const Name = h1 ? 'h1' : 'p';   // the section's name (Teja, 2 Jan 2027); the page heading on City, a label on Local, whose heading is the place
   const seg = (id, to, label, sub) => (
     <Link to={to} className={at === id ? 'on' : ''} aria-current={at === id ? 'page' : undefined}><b>{label}</b><span>{sub}</span></Link>
   );
   return (
     <>
+    <Name className="live-name">Live now and forecast</Name>
     <nav className="live-switch" aria-label="Live view">
       {seg('city', '/live', 'City', 'All of Hyderabad')}
       {seg('place', '/live/here', 'Local', 'Your own area')}

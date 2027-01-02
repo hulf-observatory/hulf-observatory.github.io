@@ -88,7 +88,7 @@ export function mount(root, D) {
     const ei = +ext[0].slice(5) - 1, ex = bx(ei, years.indexOf(ext[0].slice(0, 4))) + bw / 2, ey = y(ext[1]);
     const note = `<line x1="${ex}" x2="${ex}" y1="${ey - 4}" y2="${M.t - 6}" stroke="#374151"/><text x="${W < 560 ? Math.min(Math.max(ex, M.l + 90), W - M.r - 90) : ex + (ei > 8 ? -6 : 6)}" y="${M.t - 10}" text-anchor="${W < 560 ? 'middle' : ei > 8 ? 'end' : 'start'}" class="lbl" font-size="12" font-weight="700">${mShort(ext[0])}: ${comp(ext[1])}, ${W < 560 ? 'a record' : 'the most on record'}</text>`;
     const sw = years.indexOf(SWITCH_Y), swx = sw >= 0 ? bx(SWITCH_M, sw) : null;
-    const swNote = swx != null && !narrow ? `<line x1="${swx - 0.5}" x2="${swx - 0.5}" y1="${y(hi * 0.97)}" y2="${H - M.b}" stroke="#6B7280" stroke-dasharray="3 3"/><text x="${swx - 4}" y="${y(hi * 0.86)}" text-anchor="end" class="lbl halo" style="fill:#374151" font-size="11.5">from ${MONTHS[SWITCH_M]} ${SWITCH_Y}: the 300 wards</text>` : '';
+    const swNote = swx != null && !narrow ? `<line x1="${swx - 0.5}" x2="${swx - 0.5}" y1="${y(hi * 0.97)}" y2="${H - M.b}" stroke="#6B7280" stroke-dasharray="3 3"/><text x="${swx - 4}" y="${y(hi * 0.86)}" text-anchor="end" class="lbl halo" style="fill:#374151" font-size="12">from ${MONTHS[SWITCH_M]} ${SWITCH_Y}: the 300 wards</text>` : '';
     const bands = SEASONS.map((z) => `<rect x="${M.l + slot * z.from}" y="${M.t}" width="${slot * (z.to - z.from + 1)}" height="${H - M.t - M.b}" fill="${z.fill}"/>`).join('');
     el.innerHTML = frame(W, H, M, `${bands}${gridY(W, M, y, ticksOf(0, hi, 5), comp)}${bars.join('')}
       ${MON.map((m, i) => `<text x="${M.l + slot * (i + 0.5)}" y="${H - 8}" text-anchor="middle" class="ax">${narrow ? m[0] : m}</text>`).join('')}${note}${swNote}`, 'Bookings each month, a bar for each year');
@@ -108,7 +108,7 @@ export function mount(root, D) {
     })).join('');
     const peaks = yrs.map((yy) => {
       const i = ks.reduce((a, k, j) => (k.startsWith(yy) && (a < 0 || vals[j] > vals[a]) ? j : a), -1);
-      return `<text x="${M.l + slot * (i + 0.5)}" y="${y(vals[i]) - 5}" text-anchor="middle" class="lbl" font-size="11" ${yy === String(Y) ? 'font-weight="700"' : 'style="fill:#374151"'}>${comp(vals[i])}</text>`;
+      return `<text x="${M.l + slot * (i + 0.5)}" y="${y(vals[i]) - 5}" text-anchor="middle" class="lbl" font-size="12" ${yy === String(Y) ? 'font-weight="700"' : 'style="fill:#374151"'}>${comp(vals[i])}</text>`;
     }).join('');
     const si = ks.indexOf(SW), SX = M.l + slot * si;
     el.innerHTML = frame(W, H, M, `${bands}${gridY(W, M, y, ticksOf(0, hi, 5), comp)}
@@ -161,7 +161,7 @@ export function mount(root, D) {
     const outlines = D.corps.map(([, polys]) => `<path d="${polys.map((pl) => `M${pl[0].map((p) => `${px(p[0]).toFixed(1)},${py(p[1]).toFixed(1)}`).join(' L')}Z`).join(' ')}" fill="#F7F8F9" stroke="#C9CDD3" stroke-width="0.8"/>`).join('');
     const names = D.corps.filter(([nm]) => CC[nm]).map(([nm, polys]) => {
       const r = polys.reduce((a, b) => (b[0].length > a[0].length ? b : a))[0], cx = r.reduce((t, p) => t + p[0], 0) / r.length, cy = r.reduce((t, p) => t + p[1], 0) / r.length;
-      return `<text x="${px(cx)}" y="${py(cy)}" text-anchor="middle" class="ax halo" style="font-size:10.5px;fill:#9CA3AF;text-transform:uppercase;letter-spacing:.08em">${nm}</text>`;
+      return `<text x="${px(cx)}" y="${py(cy)}" text-anchor="middle" class="ax halo" style="font-size:12px;fill:#9CA3AF;text-transform:uppercase;letter-spacing:.08em">${nm}</text>`;
     }).join('');
     const sizes = view === 'month' ? [1000, 5000] : [5000, 20000], top = (v) => 50 - 2 * R(v), lab = (i) => (i ? top(sizes[1]) : Math.max(top(sizes[0]), top(sizes[1]) + 14));
     el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="overflow:hidden" role="img" aria-label="Map of tanker bookings by ward">${outlines}${names}

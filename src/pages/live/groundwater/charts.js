@@ -27,7 +27,10 @@ const foot = (src) => `<div class="foot"><p><b>Data source:</b> ${src} – <a hr
   <button class="btn share" type="button" aria-label="Share this page">${SHARE_ICON}</button></div>`;
 
 export function mount(root, D) {
-  const L = new Date(`${D.as_of}T00:00:00`), Y = D.year, P = D.prev, MONTHNAME = MONTH[L.getMonth()];
+  // the year drawn as "this year" is the last one that has a reading: in the first days of January the feed already
+  // says the new year while its first value is still empty, and the page must not fail on that (2 Jan 2027)
+  const lastYear = (() => { const s = D.daily.HMDA; let i = s.v.length - 1; while (i > 0 && s.v[i] == null) i -= 1; return new Date(Date.parse(`${s.start}T00:00:00Z`) + i * 864e5).getUTCFullYear(); })();
+  const L = new Date(`${D.as_of}T00:00:00`), Y = Math.min(D.year, lastYear), P = Y - 1, MONTHNAME = MONTH[L.getMonth()];
   const dateStr = `${L.getDate()} ${MON[L.getMonth()]} ${Y}`;
   const listeners = [];
   const on = (type, fn, opts) => { addEventListener(type, fn, opts); listeners.push([type, fn]); };

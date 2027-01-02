@@ -19,9 +19,7 @@ export default function Live() {
   const { data, error } = useLiveJson('summary.json');
   return (
     <main className="content-main content-main--lg live">
-      {/* no visible title (Teja, 25 Oct): the cards start at the top; the heading stays for screen readers */}
-      <h1 className="sr-only">Hyderabad live: latest readings across the HMDA region</h1>
-      <LiveSwitch at="city" />
+      <LiveSwitch at="city" h1 />
       <EarlyWarning>
       {error && !data && <p className="live-note">The live numbers could not be loaded. Try again in a few minutes.</p>}
       {!data && !error && <p className="live-note">Loading the latest readings…</p>}

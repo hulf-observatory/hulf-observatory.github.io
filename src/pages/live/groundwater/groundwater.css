@@ -50,7 +50,7 @@
 .gw .chart .ax { font-size: 12px; fill: var(--muted); }
 .gw .chart .lbl { font-size: 12.5px; fill: var(--ink); }
 .gw .chart .lbl-muted { fill: var(--muted); }
-.gw .chart .map-lbl { font-size: 11px; fill: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+.gw .chart .map-lbl { font-size: 12px; fill: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
 .gw .chart .spk { cursor: default; }
 .gw .chart .halo { paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
 .gw .tip { position: absolute; top: 8px; background: var(--surface); border: 1px solid var(--border-2); border-radius: var(--r-ctl); padding: 8px 10px; font-size: 12.5px; color: var(--text-2); display: flex; flex-direction: column; gap: 3px; pointer-events: none; min-width: 150px; z-index: 2; }
@@ -80,7 +80,7 @@
 .gw .gw-about { scroll-margin-top: 24px; }
 @media (min-width: 1360px) {
   .gw .gw-toc { display: flex; flex-direction: column; gap: 2px; position: fixed; top: 140px; left: max(24px, calc(50% - 480px - 220px)); width: 180px; z-index: 5; }
-  .gw .gw-toc p { margin: 0 0 8px; font: 900 11px/1.2 var(--font-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .gw .gw-toc p { margin: 0 0 8px; font: 900 12px/1.2 var(--font-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
   .gw .gw-toc a { display: block; padding: 6px 0 6px 12px; border-left: 2px solid var(--border); font-size: 14px; line-height: 1.35; color: var(--text-2); text-decoration: none; }
   .gw .gw-toc a:hover { color: var(--ink); border-left-color: var(--border-2); }
   .gw .gw-toc a.on { color: var(--ink); font-weight: 700; border-left-color: var(--ink); }
@@ -100,7 +100,7 @@
   .gw .tabs button, .gw .opt button { padding: 8px 10px; font-size: 13px; }
   .gw .controls { gap: 8px; }
   .gw .multiples { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
-  .gw .foot p { font-size: 11.5px; }
+  .gw .foot p { font-size: 12px; }
   .gw .blk { margin-top: 34px; font-size: 20px; }
   .gw .gw-about { margin-top: 34px; }
   .gw .gw-about summary { font-size: 20px; }
