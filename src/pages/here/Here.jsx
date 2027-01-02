@@ -9,7 +9,7 @@ import {
   savedPlace, savePlace, daysLevel, onDay, fcMade,
   loadLakeTiles, LAKE_TILES,
 } from './lib';
-import LiveSwitch, { LiveSource } from '../live/LiveSwitch';
+import LiveSwitch from '../live/LiveSwitch';
 import LiveTabs, { useLiveTab } from '../live/LiveTabs';
 import DayCards, { useCityForecast, cityStation } from '../live/DayCards';
 import { CategoryBar, DotDensity, WindGrid, AQI, HEAT_INDEX } from '../live/Graphics';
@@ -158,7 +158,6 @@ export default function Here() {
           </div>
         </>
       )}
-      <div className="here-src"><LiveSource /></div>
     </main>
   );
 }
@@ -388,7 +387,6 @@ function build(D, place, late, imd) {
               <Row to="catch" k="Rain flows to" v={flowsTo} />
               <Row to="contrib" k="Near you" v={haveReports ? `${nearCount} ${nearCount === 1 ? 'report' : 'reports'} within 1 km` : '–'} />
             </div>
-            <LiveSource />
           </>
         );
       } },

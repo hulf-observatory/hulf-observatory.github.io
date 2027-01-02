@@ -11,6 +11,8 @@ export default function LiveSwitch({ at, h1 = false }) {
   return (
     <>
     <Name className="live-name">Live now and forecast</Name>
+    {/* what all of this is, said once under the title (Teja, 2 Jan 2027) */}
+    <LiveSource />
     <nav className="live-switch" aria-label="Live view">
       {seg('city', '/live', 'City', 'All of Hyderabad')}
       {seg('place', '/live/here', 'Local', 'Your own area')}
@@ -25,7 +27,7 @@ export function FeedNotice() {
   return useFeedTrouble() ? <p className="live-stale" role="status">Some readings could not be refreshed. The numbers shown may be older than usual.</p> : null;
 }
 
-// Where all of Live comes from, at the foot of each Live page (moved from the top, Teja, 2 Jan 2027), in one short line.
+// Where all of Live comes from, in one short line: under the title of City and Local, and on the Forecast page.
 export function LiveSource() {
   return (
     <p className="live-src">

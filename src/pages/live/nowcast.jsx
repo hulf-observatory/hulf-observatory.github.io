@@ -89,19 +89,22 @@ export const sayNowcast = (n, areas = true) => (n.level > 0
 // `none` is the grey look for "No information": IMD has sent nothing current, which is not the same as no warning.
 export const NO_INFO = '#9CA3AF';
 // `dot` is a warning colour, shown before the words.
+// quiet (no warning): the cards above already say so, so the line is small and grey; warned: tinted in its level's colour
 export const Valid = ({ what, when, note, none, dot }) => (
-  <p className={`live-valid${none ? ' none' : ''}`}><b>{what}</b><span>{(none || dot) && <i className="ew-dot small" style={{ background: none ? NO_INFO : dot }} />}<span className="live-when">{when}</span></span>{note && <small>{note}</small>}</p>
+  <p className={`live-valid${none ? ' none' : ''}${!none && dot === LEVEL_COL[0] ? ' quiet' : ''}${!none && dot && dot !== LEVEL_COL[0] ? ` lv-${LEVEL_COL.indexOf(dot)}` : ''}`}><b>{what}</b><span>{(none || dot) && <i className="ew-dot small" style={{ background: none ? NO_INFO : dot }} />}<span className="live-when">{when}</span></span>{note && <small>{note}</small>}</p>
 );
-// What a tab can warn of, above its line (Teja, 2 Jan 2027): the legend of the four levels, then one small card for
-// each kind of warning, every one with its colour dot — green for no warning — and a warned kind standing out (it
-// opens its card when `go` is given). The line under it gives the details. items: [title, level, go]
+// What a tab can warn of, above its line (Teja, 2 Jan 2027): the legend of the four levels, then one card for each
+// kind of warning, with its colour dot and its level in words. The line under it gives the details. items: [title, level]
 export const Watch = ({ items }) => (
   <div className="nc-watch">
     <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><i className="ew-dot small" style={{ background: LEVEL_COL[i] }} />{l}</span>)}</p>
-    <p className="nc-chips">{items.map(([title, level, go]) => {
-      const inner = <><i className="ew-dot small" style={{ background: LEVEL_COL[level || 0] }} />{title}</>;
-      return level > 0 && go ? <button key={title} type="button" className="on" onClick={go}>{inner}</button> : <span key={title} className={level > 0 ? 'on' : ''}>{inner}</span>;
-    })}</p>
+    {/* cards in the day cards' style, tinted when warned; too many for the width, the row slides sideways */}
+    <div className="day-scroll"><div className="watch-grid" style={{ '--n': items.length }}>{items.map(([title, level]) => (
+      <div key={title} className={`live-card day-card watch-card lv-${level || 0}`}>
+        <h3 className="live-title"><i className="ew-dot small" style={{ background: LEVEL_COL[level || 0] }} />{title}</h3>
+        <p className="watch-lv">{LEVEL[level || 0]}</p>
+      </div>
+    ))}</div></div>
   </div>
 );
 // the Live tab's kinds: IMD's five nowcast kinds (rain also from the gauges now) and heat from the stations now

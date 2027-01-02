@@ -75,7 +75,7 @@ export default function DayCards({ days, station, region, stepsBy }) {
         {days.map((d, i) => {
           const f = fc[dayKey(d.t)]; const lv = Math.max(rainBand(d.rain ?? 0)[3], d.hi != null ? hiBand(d.hi)[3] : 0);
           return (
-            <div key={d.t} className={`live-card day-card${lv > 0 ? ' warned' : ''}`}>
+            <div key={d.t} className={`live-card day-card${lv > 0 ? ` lv-${lv}` : ''}`}>
               <h3 className="live-title"><i className="ew-dot small" style={{ background: LEVEL_COL[lv] }} />{i === 0 ? 'Today' : fmtDay(d.t)}{i === 0 && <small>{fmtDay(d.t)}</small>}</h3>
               <p className="day-temp"><b>{deg(f?.max_c ?? d.max)}</b><span>/ {deg(f?.min_c ?? d.min)}</span><small>high / low</small></p>
               {f?.text && <p className="day-say">{say(f.text)}</p>}
@@ -92,7 +92,7 @@ export default function DayCards({ days, station, region, stepsBy }) {
               const lv = t === 'Rain' ? rainBand(d.rain ?? 0)[3] : t === 'Heat index' && d.hi != null ? hiBand(d.hi)[3] : null;
               const u = r?.unit.trim() === 'km/h' ? ['', ' km/h'] : [r?.unit, r?.unit];   // "15 / 4 km/h", "98% / 32%"
               return (
-                <div key={d.t} className={`live-card day-card${lv > 0 ? ' warned' : ''}`}>
+                <div key={d.t} className={`live-card day-card${lv > 0 ? ` lv-${lv}` : ''}`}>
                   <h3 className="live-title">{lv != null && <i className="ew-dot small" style={{ background: LEVEL_COL[lv] }} />}{i === 0 ? 'Today' : fmtDay(d.t)}</h3>
                   {t === 'Rain' ? (
                     <>

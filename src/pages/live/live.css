@@ -274,12 +274,6 @@ body.is-live { background: var(--surface-2); --muted: #636A78; }   /* #6B7280 is
 /* what a tab can warn of (Teja, 2 Jan 2027): the legend, then a small card for each kind; a warned one stands out */
 .nc-watch { margin: 0 0 12px; }
 .nc-watch .nc-legend { margin: 0 0 8px; }
-.nc-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
-.nc-chips span, .nc-chips button { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 12px; border: 1px solid var(--border-2); border-radius: var(--r-ctl); background: var(--surface); font: 400 13px/1.2 var(--font-ui); color: var(--text-2); }
-.nc-chips .on { border: 2px solid var(--ink); padding: 0 13px; min-height: 40px; font: 700 15px/1.2 var(--font-ui); color: var(--ink); }
-.nc-chips button.on { cursor: pointer; }
-.nc-chips button.on:hover, .nc-chips button.on:focus-visible { background: var(--surface-2); }
-@media (max-width: 767px) { .nc-chips button.on { min-height: 44px; } }
 
 /* the days ahead as one grid (Teja, 2 Jan 2027): a column a day, a row a theme, each cell a small card. Too narrow
    for all the days, the whole grid slides sideways together and the next day's edge shows; row names stay at the left */
@@ -289,7 +283,6 @@ body.is-live { background: var(--surface-2); --muted: #636A78; }   /* #6B7280 is
 @media (max-width: 639px) { .day-grid { grid-template-columns: repeat(var(--n, 5), 72%); gap: 8px 10px; } }
 .day-grid > .live-card { scroll-snap-align: start; min-height: 0; }
 .day-card { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; }
-.day-card.warned { border-color: var(--ink); }
 .day-card .live-title { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 15px; }
 .day-card .live-title small { margin-left: auto; font: 400 12px/1.2 var(--font-ui); color: var(--muted); }
 .day-temp { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 6px; margin: 0; color: var(--ink); }
@@ -307,3 +300,22 @@ body.is-live { background: var(--surface-2); --muted: #636A78; }   /* #6B7280 is
 .day-src { margin: 0 0 12px; font: 400 12px/1.5 var(--font-ui); color: var(--muted); }
 .day-more { margin: 0 0 8px; }
 .day-more .live-open { text-decoration: none; }
+
+/* a warning looks the same everywhere (Teja, 2 Jan 2027): the card, cell or line takes a light tint of its level */
+.live-card.lv-1, .live-valid.lv-1 { background: #FDF7DC; border-color: #E3CB57; }
+.live-card.lv-2, .live-valid.lv-2 { background: #FDEEDB; border-color: #E79A45; }
+.live-card.lv-3, .live-valid.lv-3 { background: #FBE3E0; border-color: #D9665B; }
+/* the warning kinds as cards, in the day cards' style */
+.watch-grid { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(132px, 1fr)); gap: 10px 12px; }
+@media (max-width: 639px) { .watch-grid { grid-template-columns: repeat(var(--n, 2), 42%); gap: 8px 10px; } }
+.watch-grid > .live-card { scroll-snap-align: start; min-height: 0; padding: 12px 14px; gap: 2px; }
+.watch-lv { margin: 0; font: 400 13px/1.4 var(--font-ui); color: var(--muted); }
+.watch-card:not(.lv-0) .watch-lv { font-weight: 700; color: var(--ink); }
+.nc-watch .day-scroll { margin: 0; }
+/* no warning: the cards say so, the line is only the dates and the source */
+.live-valid.quiet { padding: 0; border-left: 0; background: none; gap: 0 8px; }
+.live-valid.quiet b { font: 400 13px/1.4 var(--font-ui); letter-spacing: 0; text-transform: none; color: var(--muted); }
+.live-valid.quiet span { font: 400 13px/1.4 var(--font-ui); color: var(--text-2); }
+.live-valid.quiet .ew-dot { display: none; }
+/* the disclaimer, once, under the title */
+.live-name + .live-src { margin: -4px 0 14px; font-size: 13px; }

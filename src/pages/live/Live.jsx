@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import useDocumentTitle from '../../lib/useDocumentTitle';
 import { Tank, Well, Column, Thermo, CategoryBar, WindGrid, DotDensity, AQI, HEAT_INDEX } from './Graphics';
 import { useLiveJson, THEMES, fmtDay, fmtMonth, num, exploreLink } from './data';
-import LiveSwitch, { LiveSource } from './LiveSwitch';
+import LiveSwitch from './LiveSwitch';
 import EarlyWarning from './EarlyWarning';
 import { gauges } from './warning';
 import { RadarLoop, RadarInfo, rainToday, GaugeMap } from './nowcast';
@@ -32,7 +32,6 @@ export default function Live() {
         </>
       )}
       </EarlyWarning>
-      <LiveSource />
     </main>
   );
 }
