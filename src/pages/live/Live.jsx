@@ -76,8 +76,8 @@ const ARROW = <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"
 // every gauge as a dot where it stands, inside the HMDA outline (the box of the gauges): pale when dry, blue when
 // it has rain today
 function GaugeCard() {
-  const [rain, setRain] = useState(null);
-  useEffect(() => { fetch(`${API}/rain/stations.json`).then((r) => (r.ok ? r.json() : null)).then(setRain).catch(() => {}); }, []);
+  const [rain, setRain] = useState(undefined);   // undefined: loading; null: failed
+  useEffect(() => { fetch(`${API}/rain/stations.json`).then((r) => (r.ok ? r.json() : null)).then(setRain).catch(() => setRain(null)); }, []);
   const gs = rain ? gauges(rain) : null, day = gs ? rainToday(gs) : null;
   const shown = gs ? gs.map((g) => ({ ...g, v: day.real && g.v > 0 ? g.v : 0 })) : [];
   return (
@@ -85,7 +85,7 @@ function GaugeCard() {
       <div className="live-card-text">
         <h2 className="live-title">Rain gauges</h2>
         <div className="live-value">{day?.top ? day.top.v.toFixed(1) : day ? '0.0' : '–'}<span className="live-unit">mm today</span></div>
-        <p className="live-line">{!day ? 'The gauge readings could not be loaded.' : day.top ? <>The highest reading, at <b>{day.top.s.location}</b>. Rain at {day.wet} of {day.n} gauges.</> : `No rain at the ${day.n} gauges in and around HMDA.`}</p>
+        <p className="live-line">{rain === undefined ? 'Loading…' : !day ? 'The gauge readings could not be loaded.' : day.top ? <>The highest reading, at <b>{day.top.s.location}</b>. Rain at {day.wet} of {day.n} gauges.</> : `No rain at the ${day.n} gauges in and around HMDA.`}</p>
         <p className="live-updated">Since 8:30 am · TGDPS{rain ? `, ${fmtStamp(rain.as_of)}` : ''}</p>
         <span className="live-open" aria-label="Open rain">Open{ARROW}</span>
       </div>
@@ -97,14 +97,13 @@ function GaugeCard() {
 function RadarCard() {
   const { data: radar } = useLiveJson('radar.json');
   return (
-    <Link to="/live/forecast#radar" className="live-card live-card--radar">
+    <div className="live-card live-card--radar">
       <div className="live-card-text">
         <h2 className="live-title">Radar</h2>
         <RadarInfo radar={radar} />
-        <span className="live-open" aria-label="Open rain">Open{ARROW}</span>
       </div>
       <div className="live-card-graphic"><RadarLoop radar={radar} info={false} /></div>
-    </Link>
+    </div>
   );
 }
 

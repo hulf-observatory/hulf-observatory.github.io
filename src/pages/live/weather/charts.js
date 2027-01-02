@@ -66,12 +66,12 @@ const frame = (W, H, M, inner, label) => `<svg width="${W}" height="${H}" viewBo
 const gridY = (W, M, y, ticks, fmt) => ticks.map((t) => `<line x1="${M.l}" x2="${W - M.r}" y1="${y(t)}" y2="${y(t)}" stroke="#E5E7EB" stroke-dasharray="3 3"/><text x="${M.l - 6}" y="${y(t) + 4}" text-anchor="end" class="ax">${fmt(t)}</text>`).join('');
 function hover(el, W, onMove, onLeave) {
   const hit = el.querySelector('.hit'), hair = el.querySelector('.hair'), tip = el.querySelector('.tip');
-  hit.onmousemove = (e) => {
+  hit.style.touchAction = 'pan-y'; hit.onpointerdown = hit.onpointermove = (e) => {
     const r = hit.getBoundingClientRect(), { x, html } = onMove((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
     hair.setAttribute('x1', x); hair.setAttribute('x2', x); hair.setAttribute('visibility', 'visible');
     tip.hidden = false; tip.innerHTML = html; tip.style.left = `${Math.max(0, Math.min(x + 12, W - tip.offsetWidth - 4))}px`;
   };
-  hit.onmouseleave = () => { hair.setAttribute('visibility', 'hidden'); tip.hidden = true; if (onLeave) onLeave(); };
+  hit.onpointerleave = (e) => { if (e.pointerType === 'touch') return;   /* a tap keeps its value on screen */ hair.setAttribute('visibility', 'hidden'); tip.hidden = true; if (onLeave) onLeave(); };
 }
 // seasons as light bands across a date axis: summer March–May, monsoon June–September
 function seasons(x, M, H, years, xOf) {
@@ -205,9 +205,9 @@ function stationMap(el, pts) {
     ${marks}</svg><div class="tip" hidden></div>`;
   const tip = el.querySelector('.tip');
   el.querySelectorAll('.spk').forEach((g) => {
-    g.onmouseenter = () => { const p = pts[+g.dataset.i]; tip.innerHTML = p.tip; tip.hidden = false;
+    g.onpointerenter = () => { const p = pts[+g.dataset.i]; tip.innerHTML = p.tip; tip.hidden = false;
       const x = px(p.lon); tip.style.left = `${Math.max(0, Math.min(x + 12, W - tip.offsetWidth - 4))}px`; tip.style.top = `${Math.max(0, py(p.lat) - 20)}px`; };
-    g.onmouseleave = () => { tip.hidden = true; };
+    g.onpointerleave = (e) => { if (e.pointerType === 'touch') return; tip.hidden = true; };
   });
 }
 

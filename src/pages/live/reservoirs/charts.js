@@ -170,12 +170,12 @@ export function mount(root, D) {
 
   function hover(el, W, onMove) {
     const hit = el.querySelector('.hit'), hair = el.querySelector('.hair'), tip = el.querySelector('.tip');
-    hit.onmousemove = (e) => {
+    hit.style.touchAction = 'pan-y'; hit.onpointerdown = hit.onpointermove = (e) => {
       const r = hit.getBoundingClientRect(), { x, html } = onMove((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
       hair.setAttribute('x1', x); hair.setAttribute('x2', x); hair.setAttribute('visibility', 'visible');
       tip.hidden = false; tip.innerHTML = html; tip.style.left = `${Math.min(x + 12, W - tip.offsetWidth - 4)}px`;
     };
-    hit.onmouseleave = () => { hair.setAttribute('visibility', 'hidden'); tip.hidden = true; el.querySelectorAll('.oth').forEach((o) => { o.setAttribute('stroke', OTHER); o.setAttribute('stroke-width', 1); }); };
+    hit.onpointerleave = (e) => { if (e.pointerType === 'touch') return;   /* a tap keeps its value on screen */ hair.setAttribute('visibility', 'hidden'); tip.hidden = true; el.querySelectorAll('.oth').forEach((o) => { o.setAttribute('stroke', OTHER); o.setAttribute('stroke-width', 1); }); };
   }
   const frame = (W, H, M, inner, label) => `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label || ''}">${inner}
     <line class="hair" y1="${M.t}" y2="${H - M.b}" stroke="#111827" stroke-width="1" visibility="hidden"/>

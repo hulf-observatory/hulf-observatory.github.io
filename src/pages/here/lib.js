@@ -81,7 +81,7 @@ export function loadAll() {
   const D = {};
   const set = (k) => (v) => { D[k] = v; };
   all = Promise.all([
-    json(`${BASE}here/boundaries.json`).then((v) => { D.layers = Object.fromEntries((v?.layers || []).map((l) => [l.id, l])); }),
+    json(`${BASE}here/boundaries.json`).then((v) => { D.noBounds = !v?.layers?.length; D.layers = Object.fromEntries((v?.layers || []).map((l) => [l.id, l])); }),
     json(`${BASE}here/sections.json`).then(set('sections')),
     json(`${LIVE_API}/forecast-grid.json`, 'forecast-grid.json').then(set('grid')),
     json(`${API}/rain/stations.json`).then(set('rain')),

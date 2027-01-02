@@ -3,7 +3,7 @@
    the grey page ground, the 22 px graphic columns. Colour only on the data marks. */
 
 /* ── page ── */
-body.is-live { background: var(--surface-2); }                 /* grey ground so the white cards stand out */
+body.is-live { background: var(--surface-2); --muted: #636A78; }   /* #6B7280 is 4.39:1 on this grey; this is 4.9:1 */                 /* grey ground so the white cards stand out */
 .content-main.live { max-width: 1280px; gap: 16px; }            /* a dashboard: wider than the 960 px figure column */
 .live .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .live-note { margin: 0; font-size: 12.5px; color: var(--muted); max-width: var(--measure); }
@@ -251,3 +251,6 @@ body.is-live { background: var(--surface-2); }                 /* grey ground so
 /* a range ("17–33") stays on one line, a size down */
 .live-value.range { white-space: nowrap; font-size: 34px; }
 @media (max-width: 767px) { .live-value.range { font-size: 30px; } }
+
+/* a refresh failed: the numbers on screen may be old */
+.live-stale { margin: 0; padding: 8px 12px; max-width: 720px; border-left: 3px solid #B45309; background: #FFF7ED; font-size: 13.5px; line-height: 1.4; color: var(--ink); }

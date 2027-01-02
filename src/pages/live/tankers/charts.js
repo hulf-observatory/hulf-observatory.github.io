@@ -27,11 +27,11 @@ const gridY = (W, M, y, ticks, fmt) => ticks.map((t) => `<line x1="${M.l}" x2="$
 const frame = (W, H, M, inner, label) => `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">${inner}<rect class="hit" x="${M.l}" y="${M.t}" width="${W - M.l - M.r}" height="${H - M.t - M.b}" fill="transparent"/></svg><div class="tip" hidden></div>`;
 function hover(el, W, onMove) {
   const hit = el.querySelector('.hit'), tip = el.querySelector('.tip');
-  hit.onmousemove = (e) => {
+  hit.style.touchAction = 'pan-y'; hit.onpointerdown = hit.onpointermove = (e) => {
     const r = hit.getBoundingClientRect(), { x, html } = onMove((e.clientX - r.left) / r.width);
     tip.hidden = false; tip.innerHTML = html; tip.style.left = `${Math.min(x + 12, W - tip.offsetWidth - 4)}px`;
   };
-  hit.onmouseleave = () => { tip.hidden = true; };
+  hit.onpointerleave = (e) => { if (e.pointerType === 'touch') return;   /* a tap keeps its value on screen */ tip.hidden = true; };
 }
 
 const SHARE_ICON = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="11" cy="3" r="1.8"/><circle cx="3" cy="7" r="1.8"/><circle cx="11" cy="11" r="1.8"/><path d="M4.6 6.2 9.4 3.8M4.6 7.8l4.8 2.4"/></svg>';
@@ -170,7 +170,7 @@ export function mount(root, D) {
     const tip = el.querySelector('.tip');
     el.querySelectorAll('circle.tk-loc').forEach((c) => {
       const j = +c.dataset.j;
-      c.onmouseenter = () => {
+      c.onpointerenter = () => {
         const l = A.locs[j];
         tip.innerHTML = `<b>${l[2]}</b><span style="color:var(--muted)">${l[3] || ''}</span><span><b>${nf(valAt(j, fr))}</b> bookings ${view === 'month' ? `in ${mName(ms[fr])}` : `from ${from} to ${mName(ms[fr])}`}</span>`;
         tip.hidden = false;
@@ -178,7 +178,7 @@ export function mount(root, D) {
         tip.style.left = `${Math.min(r.right - rr.left + 6, el.clientWidth - tip.offsetWidth - 4)}px`; tip.style.top = `${r.top - rr.top}px`;
         c.setAttribute('stroke', '#111827');
       };
-      c.onmouseleave = () => { tip.hidden = true; c.setAttribute('stroke', '#fff'); };
+      c.onpointerleave = (e) => { if (e.pointerType === 'touch') return; tip.hidden = true; c.setAttribute('stroke', '#fff'); };
     });
     show();
   }

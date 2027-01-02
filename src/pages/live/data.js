@@ -4,17 +4,26 @@ import { LIVE_API } from '../../lib/links';
 // The feed is rewritten every 15 minutes on the server; the page asks again every 5.
 const REFRESH_MS = 5 * 60 * 1000;
 
+// feeds whose last fetch failed while older numbers stay on screen: the pages say so (FeedNotice)
+const stale = new Set(); const watchers = new Set();
+const mark = (name, bad) => { if (bad === stale.has(name)) return; if (bad) stale.add(name); else stale.delete(name); watchers.forEach((w) => w(stale.size > 0)); };
+export function useFeedTrouble() {
+  const [bad, setBad] = useState(stale.size > 0);
+  useEffect(() => { watchers.add(setBad); return () => { watchers.delete(setBad); }; }, []);
+  return bad;
+}
+
 export function useLiveJson(name) {
   const [state, setState] = useState({ data: null, error: null });
   useEffect(() => {
     let alive = true;
     const load = () => fetch(`${LIVE_API}/${name}`, { cache: 'no-cache' })
       .then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.json(); })
-      .then((data) => alive && setState({ data, error: null }))
-      .catch((error) => alive && setState((s) => ({ data: s.data, error })));
+      .then((data) => { mark(name, false); return alive && setState({ data, error: null }); })
+      .catch((error) => { mark(name, true); return alive && setState((s) => ({ data: s.data, error })); });
     load();
     const id = setInterval(load, REFRESH_MS);
-    return () => { alive = false; clearInterval(id); };
+    return () => { alive = false; clearInterval(id); mark(name, false); };
   }, [name]);
   return state;
 }

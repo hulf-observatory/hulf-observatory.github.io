@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useFeedTrouble } from './data';
 
 // Live is seen two ways (Teja, 31 Dec 2026): the whole city (/live/) or one place (/live/here/). It is the first
 // choice on both pages, so it is two tiles with a line each, in the house segmented-toggle look.
@@ -12,8 +13,14 @@ export default function LiveSwitch({ at }) {
       {seg('city', '/live', 'City', 'All of Hyderabad')}
       {seg('place', '/live/here', 'Local', 'Your own area')}
     </nav>
+    <FeedNotice />
     </>
   );
+}
+
+// shown when a refresh has failed, so old numbers are not read as new
+export function FeedNotice() {
+  return useFeedTrouble() ? <p className="live-stale" role="status">Some readings could not be refreshed. The numbers shown may be older than usual.</p> : null;
 }
 
 // Where all of Live comes from, at the foot of each Live page (moved from the top, Teja, 2 Jan 2027), in one short line.

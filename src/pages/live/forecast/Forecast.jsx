@@ -6,7 +6,7 @@ import { useLiveJson } from '../data';
 import { squares, ranked, bandOf, wettestByDay } from '../warning';
 import { hiBand, rainBand, LEVEL, LEVEL_COL, fmtStamp, loadMapLibre, onDay } from '../../here/lib';
 import { BandGraph, DayBars } from '../ForecastGraphs';
-import { LiveSource } from '../LiveSwitch';
+import { LiveSource, FeedNotice } from '../LiveSwitch';
 import { Valid } from '../nowcast';
 import '../live.css';
 import './forecast.css';
@@ -70,6 +70,7 @@ export default function Forecast() {
           <h1>Forecast</h1>
         </div>
         <LiveSource />
+        <FeedNotice />
         {!cells.length && <p className="live-note">{error ? 'The forecast could not be loaded. Try again in a few minutes.' : grid ? 'The latest forecast run has ended. A new one is posted each day around noon.' : 'Loading…'}</p>}
         {cells.length > 0 && <div className="fq-top">
             {/* the legend once, above the shortcuts and the map */}

@@ -34,6 +34,8 @@ const GH = () => 130;                             // graph height, the same on a
 const DIRS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
 const walk = (m) => (m == null ? null : m < 1 ? 'under 1 min' : `${Math.round(m)} min`);
 
+const COULD_NOT = 'This reading could not be loaded. Try again in a few minutes.';
+
 export default function Here() {
   const [D, setD] = useState(null);
   const [place, setPlace] = useState(null);          // { lat, lon, label }
@@ -66,7 +68,7 @@ export default function Here() {
   }, [place, D]);
 
   const view = useMemo(() => (place && D ? build(D, place, late) : null), [D, place, late]);
-  useEffect(() => { if (view && !view.outside) savePlace({ ...place, label: view.title }); }, [view?.title, place]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (view && !view.outside && !view.failed) savePlace({ ...place, label: view.title }); }, [view?.title, place]);   // eslint-disable-line react-hooks/exhaustive-deps
   useDocumentTitle(view && !picking ? `${view.title} · Live` : 'Live');     // the name a phone offers for a home-screen icon
   const choose = (p) => { setNote(''); setChoosing(false); setKeep(false); setCopied(false); setPlace(p); };
   const link = () => `${window.location.origin}${import.meta.env.BASE_URL}live/here/#${place.lat.toFixed(4)},${place.lon.toFixed(4)}`;
@@ -115,7 +117,7 @@ export default function Here() {
               <div className="here-row"><button type="button" className="here-btn" onClick={copy}>{copied ? 'Link copied' : 'Copy link to this place'}</button><button type="button" className="here-btn" onClick={() => setKeep(false)}>Close</button></div>
             </div>
           )}
-          {!picking && !keep && view && !view.outside && <p className="here-hint d-only">This device remembers this place: the City page shows its local warning first. Click the map to move the pin.</p>}
+          {!picking && !keep && view && !view.outside && !view.failed && <p className="here-hint d-only">This device remembers this place: the City page shows its local warning first. Click the map to move the pin.</p>}
           {picking && <Picker onPick={choose} onNote={setNote} />}
           {choosing && place && <button type="button" className="here-back" onClick={() => setChoosing(false)}>← Back to {view?.title || 'the place'}</button>}
         </div>
@@ -123,8 +125,9 @@ export default function Here() {
       </section>
 
       {!picking && !view && <p className="here-empty">Loading…</p>}
+      {!picking && view && view.failed && <p className="here-empty">The boundaries could not be loaded. Check the connection and try again in a few minutes.</p>}
       {!picking && view && view.outside && <p className="here-empty">This place is outside the Hyderabad metropolitan area (HMDA). The Observatory covers HMDA only.</p>}
-      {!picking && view && !view.outside && (
+      {!picking && view && !view.outside && !view.failed && (
         <>
           <LiveTabs tab={tab} onTab={setTab} dots={view.dots} />
           {/* phones: the Summary is the way in, under Live only: small rows, each opening its card under the right tab */}
@@ -299,6 +302,7 @@ function build(D, place, late) {
   const title = (place.label && !/[A-Z]/.test(place.label) ? titleCase(place.label) : place.label) || ward?.ward || mandal?.mandal || 'This place';
   const sub = [ward ? `${ward.ward} ward, ${ward.circle} circle` : mandal ? `${mandal.mandal} mandal` : null,
     ward?.corporation || (mandal ? `${titleCase(mandal.district)} district` : null), `${lat.toFixed(4)}, ${lon.toFixed(4)}`].filter(Boolean).join(' · ');
+  if (D.noBounds) return { title, sub, failed: true };   // no boundaries to test against: not the same as outside HMDA
   if (!find(D, 'hmda', lat, lon)) return { title, sub, outside: true };
 
   // readings near here
@@ -486,7 +490,7 @@ function build(D, place, late) {
           <Big v={num(hiSt.s.temp_c).toFixed(1)} unit="°C" />
           <p className="here-line">At the nearest station, <b>{hiSt.s.name}</b>, {fmtKm(hiSt.d)} away.</p>
         </>
-      ) : <p className="here-line">No reading near here.</p>),
+      ) : <p className="here-line">{D.hi ? 'No reading near here.' : COULD_NOT}</p>),
       source: `TGDPS. As of ${fmtStamp(D.hi?.as_of)}.`, link: { label: 'Temperature', to: '/live/weather#s-temp' } },
 
     { id: 'humid', name: 'Humidity', title: 'Humidity',
@@ -496,7 +500,7 @@ function build(D, place, late) {
           <Big v={Math.round(num(hiSt.s.rh_pct))} unit="%" />
           <p className="here-line">At the nearest station, <b>{hiSt.s.name}</b>, {fmtKm(hiSt.d)} away.</p>
         </>
-      ) : <p className="here-line">No reading near here.</p>),
+      ) : <p className="here-line">{D.hi ? 'No reading near here.' : COULD_NOT}</p>),
       source: `TGDPS. As of ${fmtStamp(D.hi?.as_of)}.`, link: { label: 'Humidity', to: '/live/weather#s-rh' } },
 
     { id: 'heat', name: 'Heat', title: 'Heat index',
@@ -507,7 +511,7 @@ function build(D, place, late) {
           <p className="here-line"><Tag b={hiBand(hiNow)} /></p>
           <p className="here-line">From the temperature and humidity at <b>{hiSt.s.name}</b>.</p>
         </>
-      ) : <p className="here-line">No reading near here.</p>),
+      ) : <p className="here-line">{D.hi ? 'No reading near here.' : COULD_NOT}</p>),
       source: `TGDPS; heat index by the US National Weather Service formula, IMD’s bands. As of ${fmtStamp(D.hi?.as_of)}.`, link: { label: 'Heat index', to: '/live/weather#s-hi' } },
 
     { id: 'rain', name: 'Rain', title: 'Rain',
@@ -517,7 +521,7 @@ function build(D, place, late) {
           <p className="here-line">At the nearest gauge, <b>{st.s.location}</b>, {fmtKm(st.d)} away.</p>
           <p className="here-line"><Tag b={rainBand(rainNow)} /></p>
         </>
-      ) : <p className="here-line">No gauge reading near here.</p>),
+      ) : <p className="here-line">{D.rain ? 'No gauge reading near here.' : COULD_NOT}</p>),
       gfx: st && <><GaugeMap place={place} wet={gauges(D.rain).filter((g) => gaugeHere(g.s, gauges(D.rain)) > 0).map((g) => ({ lat: +g.s.latitude, lon: +g.s.longitude }))} label="The HMDA boundary with the Musi and its two reservoirs, this place as a dark dot, and a blue dot at each gauge with rain today" /><p className="fg-cap">Dark dot: this place. Blue dots: gauges with rain today. HMDA, the Musi and its reservoirs</p></>,
       source: `Since 8:30 am · TGDPS${st ? `, ${fmtStamp(st.s.time)}` : ''}`, link: { label: 'Rain', to: '/live/weather#s-rain' } },
 
@@ -525,7 +529,7 @@ function build(D, place, late) {
     { id: 'radar', name: 'Radar', title: 'Radar',
       body: () => null,
       gfx: <RadarLoop radar={D.radar} devCopy={radarDevCopy} />,
-      link: { label: 'Radar', to: '/live/forecast#radar' } },
+      },
 
     { id: 'wind', name: 'Wind', title: 'Wind',
       gfx: wind && num(wind.s.from_deg) != null && <WindGrid from={num(wind.s.from_deg)} colour="#185FA5" label="Arrows pointing where the wind is going" />,
