@@ -304,12 +304,10 @@ body.is-live { background: var(--surface-2); --muted: #636A78; }   /* #6B7280 is
 .day-src { margin: 0 0 12px; font: 400 12px/1.5 var(--font-ui); color: var(--muted); }
 .day-more { margin: 0 0 8px; }
 .day-more .live-open { text-decoration: none; }
-/* a phone: each day is one short row, the numbers beside the words */
+/* a phone: the days slide sideways, the next card's edge showing so one sees there is more (Teja, 2 Jan 2027) */
 @media (max-width: 639px) {
-  .day-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 12px 14px; }
-  .day-card .live-title { grid-column: 1; } .day-temp { grid-column: 2; grid-row: 1 / span 2; justify-content: flex-end; text-align: right; }
-  .day-temp b { font-size: 24px; } .day-temp span { font-size: 17px; } .day-temp small { display: none; }
-  .day-card .live-title small { margin-left: 6px; }
-  .day-say { grid-column: 1; font-size: 13px; } .day-kv, .day-warn { grid-column: 1 / -1; }
-  .day-kv { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 0 18px; } .day-kv div { gap: 6px; } .day-kv dd small { display: inline; }
+  .day-grid { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
+  .day-grid::-webkit-scrollbar { display: none; }
+  .day-card { flex: 0 0 72%; scroll-snap-align: start; }
+  .day-card:last-child { flex-basis: 86%; }
 }
