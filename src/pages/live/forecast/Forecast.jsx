@@ -4,10 +4,10 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import useDocumentTitle from '../../../lib/useDocumentTitle';
 import { useLiveJson } from '../data';
 import { squares, ranked, bandOf, wettestByDay } from '../warning';
-import { hiBand, rainBand, LEVEL, LEVEL_COL, fmtStamp, loadMapLibre, radarPicture, onDay } from '../../here/lib';
+import { hiBand, rainBand, LEVEL, LEVEL_COL, fmtStamp, loadMapLibre, onDay } from '../../here/lib';
 import { BandGraph, DayBars } from '../ForecastGraphs';
 import { LiveSource } from '../LiveSwitch';
-import { useNowcast, cityNowcast, sayNowcast, clock, RadarLoop, Valid, nowcastGap, themes, sayKinds } from '../nowcast';
+import { Valid } from '../nowcast';
 import '../live.css';
 import './forecast.css';
 
@@ -18,10 +18,8 @@ import './forecast.css';
 const TOUCH = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
 
 export default function Forecast() {
-  useDocumentTitle('Next 5 days on the map · Live');
+  useDocumentTitle('Forecast · Live');
   const { data: grid, error } = useLiveJson('forecast-grid.json');
-  const { data: radar } = useLiveJson('radar.json');
-  const nc = useNowcast(); const city = cityNowcast(nc);   // IMD's station nowcast: the next three hours
   const [picked, setPicked] = useState(null);          // { lat, lon, c } — c is the square there, if any
   const navigate = useNavigate();
   const { hash } = useLocation();
@@ -43,55 +41,48 @@ export default function Forecast() {
 
   useEffect(() => { if (hash && cells.length) document.getElementById(hash.slice(1))?.scrollIntoView(); }, [hash, cells.length > 0]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const last = days.length ? days[days.length - 1].label : '';
-  const title = !cells.length ? '' : warned.length
-    ? `${warned[0].lv.what} is forecast around ${warned.slice(0, 3).map((c) => c.name).join(', ')}${warned.length > 3 ? ` and ${warned.length - 3} more areas` : ''} on ${onDay(warned[0].lv.t)}`
-    : `No warning anywhere in the region${days.length > 1 ? ` up to ${last}` : ' in the rest of today'}`;
+  // one status line (Teja, 2 Jan 2027): the strongest warning and where, or "No warning" with the days covered
+  const span = days.length > 1 ? `${days[0].key} to ${days[days.length - 1].key}` : days.length ? `the rest of today, ${days[0].key}` : '';
+  const topLv = warned[0]?.lv.level || 0;
+  const status = warned.length
+    ? `${LEVEL[topLv]}: ${warned[0].lv.what.toLowerCase()} around ${warned.slice(0, 3).map((c) => c.name).join(', ')}${warned.length > 3 ? ` and ${warned.length - 3} more areas` : ''} on ${onDay(warned[0].lv.t)}`
+    : `No warning, ${span}`;
 
-  // the shortcut rows: the most each theme reaches over the days ahead
-  const top = (key) => Math.max(-Infinity, ...cells.flatMap((c) => c.steps.map((x) => x[key]).filter((v) => v != null)));
-  const r0 = (v, u) => (Number.isFinite(v) ? `up to ${Math.round(v)}${u}` : '–');
-  const wetV = ranked(cells, 'rain')[0]?.v; const hiV = ranked(cells, 'hi')[0]?.v; const hotV = ranked(cells, 'temp')[0]?.v;
+  // the shortcuts: a name each, with a dot only where that theme has a warning; the graphs below carry the numbers
+  const wetV = ranked(cells, 'rain')[0]?.v; const hiV = ranked(cells, 'hi')[0]?.v;
   const jumps = cells.length ? [
-    ['next3', 'Next 3 hours', city ? (city.level > 0 ? `${LEVEL[city.level].toLowerCase()}: ${sayKinds(city.warned) || 'a warning'}` : `no warning, until ${clock(city.until)}`) : 'no information', city ? city.level : null],
-    ['temp', 'Temperature', r0(hotV, ' °C')],
-    ['heat', 'Heat index', hiV != null ? `${r0(hiV, ' °C')}${hiBand(hiV)[3] > 0 ? `, ${hiBand(hiV)[1].toLowerCase()}` : ''}` : '–', hiV != null ? hiBand(hiV)[3] : null],
-    ['rain', 'Rain', wetV != null ? (wetV < 0.05 ? 'no rain' : `up to ${wetV.toFixed(1)} mm in a day`) : '–', wetV != null ? rainBand(wetV)[3] : null],
-    ['humidity', 'Humidity', r0(top('rh'), ' %')],
-    ['wind', 'Wind', r0(top('wind'), ' km/h')],
-    ['cloud', 'Cloud', r0(top('cloud'), ' % of the sky')],
-    ['radar', 'Radar', 'rain in the last 2 hours'],
+    ['where', 'Map'],
+    ['temp', 'Temperature'],
+    ['heat', 'Heat index', hiV != null ? hiBand(hiV)[3] : 0],
+    ['rain', 'Rain', wetV != null ? rainBand(wetV)[3] : 0],
+    ['humidity', 'Humidity'],
+    ['wind', 'Wind'],
+    ['cloud', 'Cloud'],
   ] : [];
 
   return (
     <main className="content-main content-main--lg fq">
       <div className="fq-body">
         <div className="page-intro lt-intro">
-          <span className="eyebrow-live"><Link to="/live">Live</Link> · HMDA</span>
-          <h1>Next 5 days on the map</h1>
+          {/* back to the Live page, on its Next 5 days tab (Teja, 2 Jan 2027) */}
+          <Link to="/live" className="fq-back" onClick={() => { try { sessionStorage.setItem('obs-live-tab', 'fc'); } catch { /* private mode */ } }}><span aria-hidden="true">←</span> Back to Live</Link>
+          <span className="eyebrow-live">Live · HMDA</span>
+          <h1>Forecast</h1>
         </div>
         <LiveSource />
         {!cells.length && <p className="live-note">{error ? 'The forecast could not be loaded. Try again in a few minutes.' : grid ? 'The latest forecast run has ended. A new one is posted each day around noon.' : 'Loading…'}</p>}
         {cells.length > 0 && <div className="fq-top">
             {/* the legend once, above the shortcuts and the map */}
             <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><i className="ew-dot small" style={{ background: LEVEL_COL[i] }} />{l}</span>)}</p>
-            {/* shortcuts like the phone Summary (Teja, 1 Jan 2027): a name, the most it reaches, an arrow; each goes to its part below */}
-            <div className="fq-jump">{jumps.map(([id, t, v, lvl]) => (
+            <Valid what="Next 5 days" dot={LEVEL_COL[topLv]} when={status} note="IMD forecast for HMDA and around it. Each square on the map is about 14 km wide." />
+            <div className="fq-jump">{jumps.map(([id, t, lvl]) => (
               <button type="button" key={id} onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
-                {lvl != null && <i className="ew-dot small" style={{ background: LEVEL_COL[lvl] }} />}<span>{t}</span><b>{v}</b><i className="fq-go" aria-hidden="true">›</i>
+                {lvl > 0 && <i className="ew-dot small" style={{ background: LEVEL_COL[lvl] }} />}{t}
               </button>
             ))}</div>
         </div>}
         {cells.length > 0 && (
           <figure className="lt-fig" id="grid">
-            <h2 className="lt-fig-title">{title}</h2>
-            <Valid what="Next 5 days" when={days.length > 1 ? `${days[0].key} to ${days[days.length - 1].key}` : `the rest of today, ${days[0].key}`} note={`IMD’s forecast for HMDA and around it. Each square on the map is about 14 km wide.`} />
-            {/* the next three hours: IMD's nowcast, and the areas it warns, each with its weather */}
-            <div id="next3" className="fq-next3">
-              {city ? <Valid what="Next 3 hours" dot={LEVEL_COL[city.level]} when={`${city.level > 0 ? sayNowcast(city).replace(/ in the next 3 hours/, '') : 'No warning'}, valid until ${clock(city.until)}`} note={`IMD forecast for the next 3 hours, made ${clock(city.issued)}`} />
-                : <Valid none what="Next 3 hours" when="No information" note={nowcastGap(nc)} />}
-              {city && city.level > 0 && <ul className="nc-list">{city.warned.map((st) => <li key={st.station}><i className="ew-dot small" style={{ background: LEVEL_COL[st.level] }} /><b>{st.station}</b><span>{themes(st).join(', ')}</span></li>)}</ul>}
-            </div>
             <div className="fq-split">
               {/* the map comes first on a phone, and sits at the right on a wide screen */}
               <div className="fq-where">
@@ -128,22 +119,6 @@ export default function Forecast() {
             <p className="lt-fig-foot">Source: IMD forecast (Mausamgram), made {fmtStamp(grid.run_time)}, in 3-hour steps; temperature is IMD’s corrected series. Heat index is our sum from the forecast temperature and humidity. Levels: IMD’s rain classes and heat index bands; not an official warning. Hyderabad Urban Observatory.</p>
           </figure>
         )}
-
-        <figure className="lt-fig">
-          <h2 className="lt-fig-title" id="radar" style={{ scrollMarginTop: 12 }}>Radar Animation</h2>
-          {radar?.frames?.length ? (
-            <div className="fq-radar-loop"><RadarLoop radar={radar} side={<>
-              <p className="lt-fig-sub">Rain intensity at the surface, mm per hour · 150 km around the radar</p>
-              <p className="lt-fig-foot">Source: IMD Doppler weather radar, Hyderabad, as IMD publishes it.{radar?.pictures?.sri ? ` Fetched ${fmtStamp(radar.pictures.sri.fetched_at)}.` : ''}</p>
-            </>} /></div>
-          ) : (
-            <>
-              <p className="lt-fig-sub">Rain intensity at the surface, mm per hour · 150 km around the radar</p>
-              <img className="fq-radar" src={radarPicture} alt="IMD Hyderabad radar: surface rainfall intensity" loading="lazy" />
-              <p className="lt-fig-foot">Source: IMD Doppler weather radar, Hyderabad, as IMD publishes it.</p>
-            </>
-          )}
-        </figure>
 
         <details className="fq-about" id="about">
           <summary>About this data</summary>

@@ -425,7 +425,7 @@ function build(D, place, late) {
         </>
       )),
       gfx: !noFc && stepTop('temp') && <><BandGraph height={GH()} pts={stepLine('temp')} colour="#D3612A" fill="#FCEBD9" unit="G°C" label="Temperature forecast for the days ahead" /><p className="fg-cap">Temperature at this place, every 3 hours</p></>,
-      link: { label: 'Next 5 days on the map', to: '/live/forecast#temp' } },
+      link: { label: 'Forecast', to: '/live/forecast#temp' } },
 
     { id: 'humfc', name: 'Humidity', title: 'Humidity',
       body: () => (noFc || !stepTop('rh') ? <p className="here-line">{noFc || 'Not in this forecast.'}</p> : (
@@ -435,7 +435,7 @@ function build(D, place, late) {
         </>
       )),
       gfx: !noFc && stepTop('rh') && <><BandGraph height={GH()} pts={stepLine('rh')} colour="#3F76B0" fill="#E3ECF5" unit="G%" label="Humidity forecast for the days ahead" /><p className="fg-cap">Humidity at this place, every 3 hours</p></>,
-      link: { label: 'Next 5 days on the map', to: '/live/forecast#humidity' } },
+      link: { label: 'Forecast', to: '/live/forecast#humidity' } },
 
     { id: 'heatfc', name: 'Heat forecast', title: 'Heat index',
       body: () => (noFc || !hiDay ? <p className="here-line">{noFc || 'No heat index in this forecast.'}</p> : (
@@ -446,7 +446,7 @@ function build(D, place, late) {
         </>
       )),
       gfx: !noFc && hiDay && <><BandGraph height={GH()} pts={fc.steps.filter((x) => x.hi != null).map((x) => ({ t: x.t, lo: x.hi, hi: x.hi }))} thresh={36} label="Heat index forecast for the days ahead" /><p className="fg-cap">Heat index at this place. Dashes: “be aware” from 36°</p></>,
-      source: 'Heat index is our sum, from the forecast temperature and humidity.', link: { label: 'Next 5 days on the map', to: '/live/forecast#heat' } },
+      source: 'Heat index is our sum, from the forecast temperature and humidity.', link: { label: 'Forecast', to: '/live/forecast#heat' } },
 
     { id: 'rainfc', name: 'Rain forecast', title: 'Rain',
       body: () => (noFc ? <p className="here-line">{noFc}</p> : (
@@ -457,7 +457,7 @@ function build(D, place, late) {
         </>
       )),
       gfx: !noFc && <><DayBars height={GH()} days={fc.days.map((d) => ({ t: d.t, v: d.rain }))} label="Rain forecast for each day ahead" /><p className="fg-cap">Rain each day at this place, mm</p></>,
-      link: { label: 'Next 5 days on the map', to: '/live/forecast#rain' } },
+      link: { label: 'Forecast', to: '/live/forecast#rain' } },
 
     { id: 'windfc', name: 'Wind', title: 'Wind',
       body: () => (noFc || !stepTop('wind') ? <p className="here-line">{noFc || 'Not in this forecast.'}</p> : (
@@ -467,7 +467,7 @@ function build(D, place, late) {
         </>
       )),
       gfx: !noFc && stepTop('wind') && <><BandGraph height={GH()} pts={stepLine('wind')} colour="#3F76B0" fill="#E3ECF5" unit="Gkm/h" label="Wind forecast for the days ahead" /><p className="fg-cap">Wind at this place, every 3 hours, km/h</p></>,
-      link: { label: 'Next 5 days on the map', to: '/live/forecast#wind' } },
+      link: { label: 'Forecast', to: '/live/forecast#wind' } },
 
     { id: 'cloudfc', name: 'Cloud', title: 'Cloud',
       body: () => (noFc || !stepTop('cloud') ? <p className="here-line">{noFc || 'Not in this forecast.'}</p> : (
@@ -477,7 +477,7 @@ function build(D, place, late) {
         </>
       )),
       gfx: !noFc && stepTop('cloud') && <><BandGraph height={GH()} pts={stepLine('cloud')} colour="#6B7280" fill="#ECEEF1" unit="G% of the sky" label="Cloud forecast for the days ahead" /><p className="fg-cap">Cloud over this place, every 3 hours</p></>,
-      link: { label: 'Next 5 days on the map', to: '/live/forecast#cloud' } },
+      link: { label: 'Forecast', to: '/live/forecast#cloud' } },
 
     // Now, in the City page's order (Teja, 1 Jan 2027): temperature, humidity, heat index · rain, radar · wind, air · water
     { id: 'temp', name: 'Temperature', title: 'Temperature', group: 'Now', groupNote: <p>The nearest stations to this place</p>,
