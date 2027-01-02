@@ -62,7 +62,12 @@ export default function AppHeader() {
       </Link>}
       <button type="button" ref={burgerRef} className="obs-burger" aria-label="Menu" aria-expanded={open}
         aria-controls="obs-menu" onClick={() => setOpen((o) => !o)}><span /></button>
-      {open && <nav className="obs-menu" id="obs-menu" ref={menuRef} aria-label="Observatory">{links}</nav>}
+      {open && <nav className="obs-menu" id="obs-menu" ref={menuRef} aria-label="Observatory">
+        {links}
+        {/* the home page has no footer on a phone, so its two links sit in the menu there (Teja, 2 Jan 2027) */}
+        {isHome && <Link to="/disclaimer">Disclaimer</Link>}
+        {isHome && <a href="mailto:hulf.observatory@gmail.com">Feedback: hulf.observatory@gmail.com</a>}
+      </nav>}
     </header>
   );
 }
