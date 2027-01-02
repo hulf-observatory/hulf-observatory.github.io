@@ -14,7 +14,7 @@ import LiveTabs, { useLiveTab } from '../live/LiveTabs';
 import { BandGraph, DayBars } from '../live/ForecastGraphs';
 import { CategoryBar, DotDensity, WindGrid, AQI, HEAT_INDEX } from '../live/Graphics';
 import { gauges } from '../live/warning';
-import { hideCityName, localNowcast, sayThemes, sayKinds, themes, clock, gaugeHere, ncColour, StationMap, RadarLoop, GaugeMap, KINDS, nowcastKind, Valid, nowcastGap } from '../live/nowcast';
+import { hideCityName, localNowcast, sayThemes, sayKinds, themes, clock, gaugeHere, ncColour, StationMap, RadarLoop, GaugeMap, KINDS, nowcastKind, Valid, Watch, liveWatch, nowcastGap } from '../live/nowcast';
 import '../live/live.css';
 import './here.css';
 
@@ -344,10 +344,13 @@ function build(D, place, late) {
   // one line for the stations now and the nowcast (Teja, 2 Jan 2027): two lines read as two warnings
   const liveLv = Math.max(nowLv, nc?.level || 0);
   const liveWhy = [nc?.level > 0 && { l: nc.level, s: `${sayKinds(nc.warned) || 'a warning'} in the next 3 hours` }, ...nowRows.map((r) => ({ l: r.b[3], s: r.k === 'rain' ? `${r.b[1].toLowerCase()} now, ${r.txt}` : `${r.txt} now` }))].filter(Boolean).sort((p, q) => q.l - p.l).map((r) => r.s);
+  // the line, then every kind of warning it can carry (the quiet ones small and grey)
+  const nowLv1 = (k) => rows.find((r) => r.when === 'Now' && r.k === k)?.b?.[3] ?? 0;
   const nowLine = (
-    <Valid what={nc ? 'Now and next 3 hours' : 'Now'} dot={LEVEL_COL[liveLv]}
+    <><Valid what={nc ? 'Now and next 3 hours' : 'Now'} dot={LEVEL_COL[liveLv]}
       when={liveLv ? `${LEVEL[liveLv]}: ${liveWhy[0]}` : nc ? 'No warning' : 'No warning at the nearest stations'}
       note={`${liveWhy.length > 1 ? `Also: ${liveWhy.slice(1).join('; ')}. ` : ''}${nc ? `Nearest stations now · IMD forecast for the next 3 hours, valid until ${clock(nc.until)}` : `Next 3 hours: no information. ${nowcastGap(D.nc, 'around here')}`}`} />
+    <Watch items={liveWatch(nc, nowLv1('rain'), nowLv1('heat'))} /></>
   );
   const wetDay = fc?.days ? fc.days.reduce((a, d) => (d.rain > a.rain ? d : a)) : null;
   const hiDay = his.length ? fc.days.reduce((a, d) => ((d.hi ?? -99) > (a.hi ?? -99) ? d : a)) : null;
@@ -401,7 +404,6 @@ function build(D, place, late) {
           {nowLine}
           {/* the legend and the themes' tags only when something is warned: else the line on top has said it */}
           {nc.level > 0 && <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><Dot c={LEVEL_COL[i]} small />{l}</span>)}</p>}
-          {nc.level > 0 && <p className="nc-quiet">{KINDS.slice(0, 3).filter(([kind]) => !nowcastKind(nc, kind).warned.length).map(([kind, title]) => <span key={kind}><Dot c={LEVEL_COL[0]} small />{title}<small>No warning</small></span>)}</p>}
           {KINDS.map(([kind, title]) => ({ kind, title, k: nowcastKind(nc, kind) })).filter((x) => x.k.warned.length).map(({ kind, title, k }) => (
             <div key={kind} className="live-card nc-card nc-local">
               <h3 className="live-title"><Dot c={LEVEL_COL[k.level]} />{title}</h3>
@@ -418,10 +420,7 @@ function build(D, place, late) {
           {noFc ? <Valid none what="Next 5 days" when="No information" note={noFc} />
             : <Valid what="Next 5 days" dot={LEVEL_COL[lv.level]} when={`${lv.level > 0 ? `${LEVEL[lv.level]}: ${lv.what.toLowerCase()} on ${onDay(lv.t)}` : 'No warning'}, ` + (fc.days.length > 1 ? `${fmtDay(fc.days[0].t)} to ${fmtDay(fc.days[fc.days.length - 1].t)}` : `the rest of today, ${fmtDay(fc.days[0].t)}`)} note={fcSource} />}
           {fcWarned && <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><Dot c={LEVEL_COL[i]} small />{l}</span>)}</p>}
-          {fcWarned && <p className="nc-quiet">
-            <button type="button" onClick={jump('here-rainfc')}><Dot c={LEVEL_COL[rainBand(wetDay.rain)[3]]} small />Rain<small>{rainBand(wetDay.rain)[3] > 0 ? `${rainBand(wetDay.rain)[1]}, ${onDay(wetDay.t)}` : 'No warning'}</small></button>
-            {hiDay && <button type="button" onClick={jump('here-heatfc')}><Dot c={LEVEL_COL[hiBand(hiDay.hi)[3]]} small />Heat<small>{hiBand(hiDay.hi)[3] > 0 ? `${LEVEL[hiBand(hiDay.hi)[3]]}, ${onDay(hiDay.t)}` : 'No warning'}</small></button>}
-          </p>}
+          {!noFc && <Watch items={[['Rain', rainBand(wetDay.rain)[3], jump('here-rainfc')], ['Heat', hiDay ? hiBand(hiDay.hi)[3] : 0, jump('here-heatfc')]]} />}
         </div>
       ),
       body: () => (noFc || !stepTop('temp') ? <p className="here-line">{noFc || 'Not in this forecast.'}</p> : (

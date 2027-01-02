@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLiveJson } from './data';
 import { hmdaSquares, ranked, gauges, bandOf, wettestByDay } from './warning';
 import { API, num, hiBand, rainBand, LEVEL, LEVEL_COL, fcMade, savedPlace, placeBrief, onDay } from '../here/lib';
-import { useNowcast, cityNowcast, localNowcast, sayNowcast, sayKinds, clock, rainToday, StationMap, KINDS, nowcastKind, Valid, nowcastGap, NO_INFO } from './nowcast';
+import { useNowcast, cityNowcast, localNowcast, sayNowcast, sayKinds, clock, rainToday, StationMap, KINDS, nowcastKind, Valid, Watch, liveWatch, nowcastGap, NO_INFO } from './nowcast';
 import { BandGraph, DayBars } from './ForecastGraphs';
 import LiveTabs, { useLiveTab } from './LiveTabs';
 
@@ -94,8 +94,8 @@ export default function EarlyWarning({ children }) {
           when={liveLv ? <>{LEVEL[liveLv]}: {liveWhys[0].j}</> : city ? 'No warning' : 'No warning at any station'}
           note={`${liveWhy.length > 1 ? `Also: ${liveWhy.slice(1).join('; ')}. ` : ''}${city ? `Stations now · IMD forecast for the next 3 hours, valid until ${clock(city.until)}` : `Next 3 hours: no information. ${nowcastGap(nc)}`}`} />
         {city && city.level > 0 && <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><i className="ew-dot small" style={{ background: LEVEL_COL[i] }} />{l}</span>)}</p>}
-        {/* a theme with no warning is a plain button-like tag, in the home page's look; only a warned theme gets a card */}
-        {city && city.level > 0 && <p className="nc-quiet">{KINDS.slice(0, 3).filter(([kind]) => !nowcastKind(city, kind).warned.length).map(([kind, title]) => <span key={kind}><i className="ew-dot small" style={{ background: LEVEL_COL[0] }} />{title}<small>No warning</small></span>)}</p>}
+        {/* every kind of warning this tab can carry, the quiet ones small and grey; only a warned kind gets a card */}
+        <Watch items={liveWatch(city, rainTop ? rainBand(rainTop.v)[3] : 0, hiNow ? hiBand(hiNow.v)[3] : 0)} />
         {city && city.level > 0 && <div className="live-grid">
           {KINDS.map(([kind, title]) => ({ kind, title, k: nowcastKind(city, kind) })).filter((x) => x.k.warned.length).map(({ kind, title, k }) => (
             // the name with its colour dot; a map only where areas are warned; no Explore, as there is nothing more to open
@@ -112,11 +112,8 @@ export default function EarlyWarning({ children }) {
         {tab === 'fc' && <>
         <Valid what="Next 5 days" dot={LEVEL_COL[days5]} when={<>{days5 > 0 && warned.length ? <>{LEVEL[days5]}: {warned[0].lv.what} around {places(warned, inside, '/live/forecast#where')} on {onDay(warned[0].lv.t)}</> : 'No warning'}, {days.length > 1 ? `${days[0].key} to ${days[days.length - 1].key}` : `the rest of today, ${days[0].key}`}</>} note={`${run} The shaded part of each graph runs from the lowest to the highest area.`} />
         {fcWarned && <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><i className="ew-dot small" style={{ background: LEVEL_COL[i] }} />{l}</span>)}</p>}
-        {/* the two themes that carry a warning level, each opening its card below */}
-        {fcWarned && <p className="nc-quiet">
-          <button type="button" onClick={jump('fc-rain')}><i className="ew-dot small" style={{ background: LEVEL_COL[rainBand(wet.v)[3]] }} />Rain<small>{rainBand(wet.v)[3] > 0 ? `${rainBand(wet.v)[1]} around ${wet.c.name}` : 'No warning'}</small></button>
-          {hiTop && <button type="button" onClick={jump('fc-heat')}><i className="ew-dot small" style={{ background: LEVEL_COL[hiBand(hiTop.v)[3]] }} />Heat<small>{hiBand(hiTop.v)[3] > 0 ? `${LEVEL[hiBand(hiTop.v)[3]]} around ${hiTop.c.name}` : 'No warning'}</small></button>}
-        </p>}
+        {/* the two kinds the forecast carries; a warned one opens its card below */}
+        <Watch items={[['Rain', wet ? rainBand(wet.v)[3] : 0, jump('fc-rain')], ['Heat', hiTop ? hiBand(hiTop.v)[3] : 0, jump('fc-heat')]]} />
         <div className="live-grid">
           <Card title="Temperature" value={span('temp')} unit="°C" to="/live/forecast#temp"
             graphic={<><BandGraph pts={bandOf(cells, 'temp')} label="Temperature over the days ahead, lowest to highest across the region" /></>}>

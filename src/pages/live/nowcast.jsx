@@ -92,6 +92,17 @@ export const NO_INFO = '#9CA3AF';
 export const Valid = ({ what, when, note, none, dot }) => (
   <p className={`live-valid${none ? ' none' : ''}`}><b>{what}</b><span>{(none || dot) && <i className="ew-dot small" style={{ background: none ? NO_INFO : dot }} />}<span className="live-when">{when}</span></span>{note && <small>{note}</small>}</p>
 );
+// The kinds of warning a tab can carry, in one small row under its line (Teja, 2 Jan 2027): a kind with no warning is
+// small and grey, so people see what would show here; a warned kind is dark, with its colour dot (and opens its card
+// when `go` is given). items: [title, level, go]
+export const Watch = ({ items }) => (
+  <p className="nc-watch"><span className="nc-watch-k">Warnings we watch for:</span>{items.map(([title, level, go]) => (level > 0
+    ? (go ? <button key={title} type="button" className="on" onClick={go}><i className="ew-dot small" style={{ background: LEVEL_COL[level] }} />{title}</button>
+      : <span key={title} className="on"><i className="ew-dot small" style={{ background: LEVEL_COL[level] }} />{title}</span>)
+    : <span key={title}>{title}</span>))}</p>
+);
+// the Live tab's kinds: IMD's five nowcast kinds (rain also from the gauges now) and heat from the stations now
+export const liveWatch = (n, rainLv, heatLv) => [...KINDS.map(([kind, title]) => [title, Math.max(n ? nowcastKind(n, kind).level : 0, kind === 'rain' ? rainLv || 0 : 0)]), ['Heat', heatLv || 0]];
 export const nowcastGap = (nc, where = 'here') => (lastNowcastEnd(nc) ? `IMD’s last 3-hour forecast ran up to ${clock(lastNowcastEnd(nc))}. The next one has not come yet.` : `IMD has no 3-hour forecast for the stations ${where}.`);
 
 // a small map around one place: the base map's big city name ("Hyderabad") would sit under the pin, so it is hidden
