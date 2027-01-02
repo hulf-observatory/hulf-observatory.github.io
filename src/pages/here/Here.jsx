@@ -11,6 +11,7 @@ import {
 } from './lib';
 import LiveSwitch, { LiveSource } from '../live/LiveSwitch';
 import LiveTabs, { useLiveTab } from '../live/LiveTabs';
+import DayCards, { useCityForecast, cityStation } from '../live/DayCards';
 import { BandGraph, DayBars } from '../live/ForecastGraphs';
 import { CategoryBar, DotDensity, WindGrid, AQI, HEAT_INDEX } from '../live/Graphics';
 import { gauges } from '../live/warning';
@@ -69,7 +70,8 @@ export default function Here() {
     return () => { alive = false; };
   }, [place, D]);
 
-  const view = useMemo(() => (place && D ? build(D, place, late) : null), [D, place, late]);
+  const imd = useCityForecast();                     // IMD's city forecast in words, for the day cards
+  const view = useMemo(() => (place && D ? build(D, place, late, imd) : null), [D, place, late, imd]);
   useEffect(() => { if (view && !view.outside && !view.failed && place !== linked.current) savePlace({ ...place, label: view.title }); }, [view?.title, place]);   // eslint-disable-line react-hooks/exhaustive-deps
   useDocumentTitle(view && !picking ? `${view.title} · Live` : 'Live');     // the name a phone offers for a home-screen icon
   const choose = (p) => { setNote(''); setChoosing(false); setKeep(false); setCopied(false); setPlace(p); };
@@ -297,7 +299,7 @@ const KV = ({ rows }) => <dl className="here-kv">{rows.filter(Boolean).map(([k, 
 const Big = ({ v, unit }) => <div className="here-num">{v}<small>{unit}</small></div>;
 
 // ── the cards for one place ────────────────────────────────────────────────────────────────────────────────────
-function build(D, place, late) {
+function build(D, place, late, imd) {
   const { lat, lon } = place;
   const at = (id) => find(D, id, lat, lon)?.p || null;
   const ward = at('wards_2026'); const mandal = at('mandals');
@@ -417,8 +419,10 @@ function build(D, place, late) {
     { id: 'tempfc', name: 'Temperature', title: 'Temperature', group: 'Next 5 days', groupNote: (
         <div className="here-top">
           {!noFc && <Watch items={[['Rain', rainBand(wetDay.rain)[3], jump('here-rainfc')], ['Heat', hiDay ? hiBand(hiDay.hi)[3] : 0, jump('here-heatfc')]]} />}
+          {/* after the line: one card for each day, IMD's words from the nearest of its five city stations */}
           {noFc ? <Valid none what="Next 5 days" when="No information" note={noFc} />
             : <Valid what="Next 5 days" dot={LEVEL_COL[lv.level]} when={`${lv.level > 0 ? `${LEVEL[lv.level]}: ${lv.what.toLowerCase()} on ${onDay(lv.t)}` : 'No warning'}, ` + (fc.days.length > 1 ? `${fmtDay(fc.days[0].t)} to ${fmtDay(fc.days[fc.days.length - 1].t)}` : `the rest of today, ${fmtDay(fc.days[0].t)}`)} note={fcSource} />}
+          {!noFc && <DayCards days={fc.days.map((d) => ({ ...d, warn: rainBand(d.rain)[3] >= (d.hi != null ? hiBand(d.hi)[3] : 0) ? rainBand(d.rain)[1].toLowerCase() : `heat index ${Math.round(d.hi)} °C` }))} station={cityStation(imd, place)} />}
         </div>
       ),
       body: () => (noFc || !stepTop('temp') ? <p className="here-line">{noFc || 'Not in this forecast.'}</p> : (
