@@ -247,3 +247,7 @@ body.is-live { background: var(--surface-2); }                 /* grey ground so
 .live-tabdot { display: inline-block; margin-left: 8px; vertical-align: 2px; }
 .live > .live-src { margin-top: 28px; }
 .live-switch + .live-tabs, .live-switch + section + .live-tabs { margin-top: 16px; }
+
+/* a range ("17–33") stays on one line, a size down */
+.live-value.range { white-space: nowrap; font-size: 34px; }
+@media (max-width: 767px) { .live-value.range { font-size: 30px; } }

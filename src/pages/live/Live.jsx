@@ -195,18 +195,18 @@ export function describe(c) {
     }
     case 'reservoirs':
       return {
-        value: num(c.value, 0), unit: '%', line: `Full, ${num(c.tmc)} of ${num(c.capacity_tmc, 0)} TMC`,
+        value: num(c.value, 1), unit: '%', line: `Full, ${num(c.tmc)} of ${num(c.capacity_tmc, 0)} TMC`,
         compare: `${share(c.value, c.normal)} of normal for the date`,
         graphic: (colour, label) => <Tank value={c.value} normal={c.normal} lastYear={c.last_year} max={100} closed colour={colour} label={label}
-          nowText={`now ${num(c.value, 0)}%`} normalText={`normal ${num(c.normal, 0)}%`} lastYearText={`last year ${num(c.last_year, 0)}%`} />,
+          nowText={`now ${num(c.value, 1)}%`} normalText={`normal ${num(c.normal, 0)}%`} lastYearText={`last year ${num(c.last_year, 0)}%`} />,
       };
     case 'tankers': {
       const ly = c.month.replace(/^\d{4}/, (y) => y - 1);
       return {
-        value: num(c.value, 0), unit: '', line: `Tanker bookings, ${shortMonth(c.month)}`, noDate: true,   // the month is in the line
+        value: c.value >= 1e5 ? num(c.value / 1e5, 2) : num(c.value, 0), unit: c.value >= 1e5 ? 'lakh' : '', line: `Tanker bookings, ${shortMonth(c.month)}`, noDate: true,   // the month is in the line
         compare: c.last_year ? `${num(c.value / c.last_year, 1)}× ${shortMonth(ly)}` : null,
         graphic: (colour, label) => <Column value={c.value} ref={c.last_year} overlay closed colour={colour} label={label}
-          nowText={`${shortMonth(c.month)} ${compact(c.value)}`} refText={c.last_year ? `${shortMonth(ly)} ${compact(c.last_year)}` : ''} />,
+          nowText={compact(c.value)} refText={c.last_year ? `${yy(ly)} ${compact(c.last_year)}` : ''} />,
       };
     }
     default:
@@ -219,5 +219,6 @@ const POLLUTANT = { pm10: 'PM10', pm25: 'PM2.5', no2: 'NO₂', so2: 'SO₂', co:
 const beaufort = (k) => (k < 1 ? 'Calm' : k < 6 ? 'Light air' : k < 12 ? 'Light breeze' : k < 20 ? 'Gentle breeze'
   : k < 29 ? 'Moderate breeze' : k < 39 ? 'Fresh breeze' : k < 50 ? 'Strong breeze' : 'Near gale');
 const shortMonth = (ym) => `${MON[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`;
+const yy = (m) => shortMonth(m).replace(/ 20(\d\d)$/, ' ’$1');   // "Oct ’26": the label beside the column is narrow on a phone
 const compact = (v) => (v >= 1e5 ? `${num(v / 1e5, 2)} lakh` : v >= 1e3 ? `${num(v / 1e3, 0)}k` : num(v, 0));
 const long = (s) => ({ N: 'north', NE: 'north-east', E: 'east', SE: 'south-east', S: 'south', SW: 'south-west', W: 'west', NW: 'north-west' }[s] || s);

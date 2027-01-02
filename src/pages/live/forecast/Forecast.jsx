@@ -15,6 +15,8 @@ import './forecast.css';
 // ahead as graphs over IMD Mausamgram's 56 squares, and a plain map that shows only the squares with a warning.
 // A click on the map gives that spot's forecast and opens it in the place view.
 
+const TOUCH = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+
 export default function Forecast() {
   useDocumentTitle('Forecast and warning · Live');
   const { data: grid, error } = useLiveJson('forecast-grid.json');
@@ -53,7 +55,7 @@ export default function Forecast() {
   const jumps = cells.length ? [
     ['next3', 'Next 3 hours', city ? (city.level > 0 ? `${LEVEL[city.level].toLowerCase()}: ${sayKinds(city.warned) || 'a warning'}` : `no warning, until ${clock(city.until)}`) : 'no information', city ? city.level : null],
     ['temp', 'Temperature', r0(hotV, ' °C')],
-    ['heat', 'Heat index', hiV != null ? `${r0(hiV, ' °C')}, ${hiBand(hiV)[1].toLowerCase()}` : '–', hiV != null ? hiBand(hiV)[3] : null],
+    ['heat', 'Heat index', hiV != null ? `${r0(hiV, ' °C')}${hiBand(hiV)[3] > 0 ? `, ${hiBand(hiV)[1].toLowerCase()}` : ''}` : '–', hiV != null ? hiBand(hiV)[3] : null],
     ['rain', 'Rain', wetV != null ? (wetV < 0.05 ? 'no rain' : `up to ${wetV.toFixed(1)} mm in a day`) : '–', wetV != null ? rainBand(wetV)[3] : null],
     ['humidity', 'Humidity', r0(top('rh'), ' %')],
     ['wind', 'Wind', r0(top('wind'), ' km/h')],
@@ -83,10 +85,10 @@ export default function Forecast() {
         {cells.length > 0 && (
           <figure className="lt-fig" id="grid">
             <h2 className="lt-fig-title">{title}</h2>
-            <Valid what="Forecast" when={days.length > 1 ? `${days[0].key} to ${days[days.length - 1].key}` : `the rest of today, ${days[0].key}`} note={`IMD’s forecast for HMDA, in ${cells.length} squares of about 14 km, in 3-hour steps`} />
+            <Valid what="Forecast" when={days.length > 1 ? `${days[0].key} to ${days[days.length - 1].key}` : `the rest of today, ${days[0].key}`} note={`IMD’s forecast for the Hyderabad region (HMDA). Each square on the map is about 14 km wide.`} />
             {/* the next three hours: IMD's nowcast, and the areas it warns, each with its weather */}
             <div id="next3" className="fq-next3">
-              {city ? <Valid what="Next 3 hours" when={`valid until ${clock(city.until)}`} note={`${sayNowcast(city).replace(/ in the next 3 hours/, '')}${city.level === 0 ? ' at IMD’s nowcast stations' : ''}. IMD nowcast, issued ${clock(city.issued)}`} />
+              {city ? <Valid what="Next 3 hours" dot={LEVEL_COL[city.level]} when={`${city.level > 0 ? sayNowcast(city).replace(/ in the next 3 hours/, '') : 'No warning'}, valid until ${clock(city.until)}`} note={`IMD forecast for the next 3 hours, made ${clock(city.issued)}`} />
                 : <Valid none what="Next 3 hours" when="No information" note={nowcastGap(nc)} />}
               {city && city.level > 0 && <ul className="nc-list">{city.warned.map((st) => <li key={st.station}><i className="ew-dot small" style={{ background: LEVEL_COL[st.level] }} /><b>{st.station}</b><span>{themes(st).join(', ')}</span></li>)}</ul>}
             </div>
@@ -96,7 +98,7 @@ export default function Forecast() {
                 <h3 className="fq-h" id="where">Warning map <span>· each square in its warning’s colour</span></h3>
                 <WarnMap cells={allCells} G={G} picked={picked} onPick={pick} />
                 {picked ? <Spot p={picked} onOpen={() => open(picked.lat, picked.lon)} />
-                  : <p className="fq-picked">Click the map to see the forecast for that spot.</p>}
+                  : <p className="fq-picked">{TOUCH ? 'Tap' : 'Click'} the map to see the forecast for that spot.</p>}
                 {warnedAll.length > 0 && (
                   <ul className="fq-wlist">
                     {warnedAll.map((c) => (
@@ -123,7 +125,7 @@ export default function Forecast() {
                 <BandGraph big height={150} pts={bandOf(cells, 'cloud')} colour="#6B7280" fill="#ECEEF1" unit="%" label="Cloud cover over the days ahead, lowest to highest across the region" />
               </div>
             </div>
-            <p className="lt-fig-foot">Source: IMD Mausamgram, run of {fmtStamp(grid.run_time)}, 3-hourly steps; temperature is its bias-corrected series. Heat index is our sum from the forecast temperature and humidity. Levels: IMD’s rain classes and heat index bands; not an official warning. Hyderabad Urban Observatory.</p>
+            <p className="lt-fig-foot">Source: IMD forecast (Mausamgram), made {fmtStamp(grid.run_time)}, in 3-hour steps; temperature is IMD’s corrected series. Heat index is our sum from the forecast temperature and humidity. Levels: IMD’s rain classes and heat index bands; not an official warning. Hyderabad Urban Observatory.</p>
           </figure>
         )}
 

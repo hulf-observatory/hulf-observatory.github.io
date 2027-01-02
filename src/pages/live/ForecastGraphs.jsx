@@ -28,7 +28,7 @@ function DayAxis({ pts, x, y0, y1, short }) {
     return (
       <g key={k}>
         {i > 0 && <line x1={x(a)} x2={x(a)} y1={y0} y2={y1} stroke="#E5E7EB" />}
-        {x(b) - x(a) > (short ? 18 : 52) && <text className="fg-axis" x={(x(a) + x(b)) / 2} y={y1 + 13} textAnchor="middle">{dayName(a, short)}</text>}
+        {x(b) - x(a) > (short ? 13 : 52) && <text className="fg-axis" x={(x(a) + x(b)) / 2} y={y1 + 13} textAnchor="middle">{dayName(a, short)}</text>}
       </g>
     );
   });

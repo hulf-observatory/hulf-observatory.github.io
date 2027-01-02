@@ -92,7 +92,7 @@ export const NO_INFO = '#9CA3AF';
 export const Valid = ({ what, when, note, none, dot }) => (
   <p className={`live-valid${none ? ' none' : ''}`}><b>{what}</b><span>{(none || dot) && <i className="ew-dot small" style={{ background: none ? NO_INFO : dot }} />}{when}</span>{note && <small>{note}</small>}</p>
 );
-export const nowcastGap = (nc, where = 'here') => (lastNowcastEnd(nc) ? `IMD’s last nowcast ran up to ${clock(lastNowcastEnd(nc))}. The next one has not come yet.` : `IMD has no nowcast for the stations ${where}.`);
+export const nowcastGap = (nc, where = 'here') => (lastNowcastEnd(nc) ? `IMD’s last 3-hour forecast ran up to ${clock(lastNowcastEnd(nc))}. The next one has not come yet.` : `IMD has no 3-hour forecast for the stations ${where}.`);
 
 // a small map around one place: the base map's big city name ("Hyderabad") would sit under the pin, so it is hidden
 export const hideCityName = (m) => m.getStyle().layers.filter((l) => l.type === 'symbol' && /^label_city/.test(l.id)).forEach((l) => m.setLayoutProperty(l.id, 'visibility', 'none'));
@@ -141,8 +141,8 @@ export function RadarInfo({ radar }) {
   const frames = (radar?.frames || []).slice(-12);
   return (
     <div className="radar-side">
-      <div className="radar-scale" aria-hidden="true"><span>1</span><i style={{ background: SCALE }} /><span>100+ mm an hour</span></div>
-      <p className="fg-cap">IMD radar, rain rate{frames.length > 1 ? `, last ${Math.round((+new Date(frames[frames.length - 1].fetched_at) - +new Date(frames[0].fetched_at)) / 60000)} minutes` : ''}</p>
+      <div className="radar-scale" aria-hidden="true"><span>Light rain</span><i style={{ background: SCALE }} /><span>Heavy</span></div>
+      <p className="fg-cap">IMD radar: rain falling now, from 1 to over 100 mm an hour{frames.length > 1 ? `, last ${Math.round((+new Date(frames[frames.length - 1].fetched_at) - +new Date(frames[0].fetched_at)) / 60000)} minutes` : ''}</p>
     </div>
   );
 }
@@ -172,8 +172,8 @@ export function RadarLoop({ radar, devCopy, side, info = true }) {
       {/* `side` (the Forecast page): the words and the scale sit beside the picture on a wide screen, so it can be larger */}
       {info && <div className="radar-side">
         {side}
-        <div className="radar-scale" aria-hidden="true"><span>1</span><i style={{ background: SCALE }} /><span>100+ mm an hour</span></div>
-        <p className="fg-cap">IMD radar, rain rate{loop ? `, last ${Math.round((+new Date(frames[frames.length - 1].fetched_at) - +new Date(frames[0].fetched_at)) / 60000)} minutes` : ''}</p>
+        <div className="radar-scale" aria-hidden="true"><span>Light rain</span><i style={{ background: SCALE }} /><span>Heavy</span></div>
+        <p className="fg-cap">IMD radar: rain falling now, from 1 to over 100 mm an hour{loop ? `, last ${Math.round((+new Date(frames[frames.length - 1].fetched_at) - +new Date(frames[0].fetched_at)) / 60000)} minutes` : ''}</p>
       </div>}
     </div>
   );

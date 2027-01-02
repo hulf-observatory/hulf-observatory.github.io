@@ -101,8 +101,8 @@ export default function Here() {
             {!picking && (
               <div className="here-acts">
                 <button type="button" className="here-btn primary d-only" onClick={copy}>{copied ? 'Link copied' : 'Copy link to this place'}</button>
-                <button type="button" className="here-btn" onClick={() => { setChoosing(true); setKeep(false); }}><span className="d-only">Check another place</span><span className="m-only">Change</span></button>
-                {TOUCH && <button type="button" className="here-btn" aria-expanded={keep} onClick={() => setKeep(!keep)}><span className="d-only">Save to home screen</span><span className="m-only">Save</span></button>}
+                <button type="button" className="here-btn" onClick={() => { setChoosing(true); setKeep(false); }}><span className="d-only">Check another place</span><span className="m-only">Change place</span></button>
+                {TOUCH && <button type="button" className="here-btn" aria-expanded={keep} onClick={() => setKeep(!keep)}><span className="d-only">Save to home screen</span><span className="m-only">Add to home screen</span></button>}
               </div>
             )}
           </div>
@@ -183,7 +183,7 @@ function Picker({ onPick, onNote }) {
       </div>
       {hits.length > 0 && (
         <ul className="here-results">
-          {hits.map((h, i) => <li key={i}><button type="button" onClick={() => { setQ(''); setHits([]); onPick({ lat: h.lat, lon: h.lon, label: h.name }); }}>{h.name} <small>{h.where}</small></button></li>)}
+          {hits.map((h, i) => <li key={i}><button type="button" onClick={() => { setQ(''); setHits([]); onPick({ lat: h.lat, lon: h.lon, label: h.name }); }}>{/[A-Z]/.test(h.name) ? h.name : titleCase(h.name)} <small>{h.where}</small></button></li>)}
         </ul>
       )}
       <div className="here-row">
@@ -296,7 +296,7 @@ function build(D, place, late) {
   const { lat, lon } = place;
   const at = (id) => find(D, id, lat, lon)?.p || null;
   const ward = at('wards_2026'); const mandal = at('mandals');
-  const title = place.label || ward?.ward || mandal?.mandal || 'This place';
+  const title = (place.label && !/[A-Z]/.test(place.label) ? titleCase(place.label) : place.label) || ward?.ward || mandal?.mandal || 'This place';
   const sub = [ward ? `${ward.ward} ward, ${ward.circle} circle` : mandal ? `${mandal.mandal} mandal` : null,
     ward?.corporation || (mandal ? `${titleCase(mandal.district)} district` : null), `${lat.toFixed(4)}, ${lon.toFixed(4)}`].filter(Boolean).join(' · ');
   if (!find(D, 'hmda', lat, lon)) return { title, sub, outside: true };
@@ -313,7 +313,8 @@ function build(D, place, late) {
   const gdiff = gw && num(gw.s.depth_last_year_m) != null ? num(gw.s.depth_m) - num(gw.s.depth_last_year_m) : null;
   const sec = nearest(D.sections, lat, lon);
   const tk = sec ? (D.tank?.stations || []).find((t) => sec.s.names.includes(String(t.section).toUpperCase())) : null;
-  const rs = D.res?.stations || []; const rt = rs.reduce((a, r) => a + (num(r.tmc) || 0), 0); const rc = rs.reduce((a, r) => a + (num(r.capacity_tmc) || 0), 0);
+  // the five city reservoirs, as on the City card and the Reservoirs page (the file also lists three far river dams)
+  const rs = (D.res?.stations || []).filter((r) => /osman|himayat|singur|manjira|akkam/i.test(r.name)); const rt = rs.reduce((a, r) => a + (num(r.tmc) || 0), 0); const rc = rs.reduce((a, r) => a + (num(r.capacity_tmc) || 0), 0);
 
   // forecast for the square
   const stepLine = (key) => (fc?.steps || []).filter((x) => x[key] != null).map((x) => ({ t: x.t, lo: x[key], hi: x[key] }));   // one measure, every 3 hours
@@ -336,17 +337,18 @@ function build(D, place, late) {
   const nowLv = Math.max(0, ...nowRows.map((r) => r.b[3]));
   // one line for the stations now and the nowcast (Teja, 2 Jan 2027): two lines read as two warnings
   const liveLv = Math.max(nowLv, nc?.level || 0);
+  const liveWhy = [nc?.level > 0 && { l: nc.level, s: `${sayKinds(nc.warned) || 'a warning'} in the next 3 hours` }, ...nowRows.map((r) => ({ l: r.b[3], s: r.k === 'rain' ? `${r.b[1].toLowerCase()} now, ${r.txt}` : `${r.txt} now` }))].filter(Boolean).sort((p, q) => q.l - p.l).map((r) => r.s);
   const nowLine = (
     <Valid what={nc ? 'Now and next 3 hours' : 'Now'} dot={LEVEL_COL[liveLv]}
-      when={liveLv ? `${LEVEL[liveLv]}: ${[...nowRows.map((r) => (r.k === 'rain' ? `${r.b[1].toLowerCase()} now, ${r.txt}` : `${r.txt} now`)), nc?.level > 0 && `${sayKinds(nc.warned) || 'a warning'} in the next 3 hours`].filter(Boolean).join('; ')}` : nc ? 'No warning' : 'No warning at the nearest stations'}
-      note={nc ? `Nearest stations now · IMD nowcast, valid until ${clock(nc.until)}` : `Next 3 hours: no information. ${nowcastGap(D.nc, 'around here')}`} />
+      when={liveLv ? `${LEVEL[liveLv]}: ${liveWhy[0]}` : nc ? 'No warning' : 'No warning at the nearest stations'}
+      note={`${liveWhy.length > 1 ? `Also: ${liveWhy.slice(1).join('; ')}. ` : ''}${nc ? `Nearest stations now · IMD forecast for the next 3 hours, valid until ${clock(nc.until)}` : `Next 3 hours: no information. ${nowcastGap(D.nc, 'around here')}`}`} />
   );
   const wetDay = fc?.days ? fc.days.reduce((a, d) => (d.rain > a.rain ? d : a)) : null;
   const hiDay = his.length ? fc.days.reduce((a, d) => ((d.hi ?? -99) > (a.hi ?? -99) ? d : a)) : null;
   const lv = fc?.days ? daysLevel(fc.days) : { level: 0 };
   const dots = { live: liveLv > 0 && LEVEL_COL[liveLv], fc: lv.level > 0 && LEVEL_COL[lv.level] };
   const noFc = !fc ? 'No forecast for this place yet.' : fc.stale ? 'The latest forecast run has ended. A new one is posted each day around noon.' : null;
-  const fcSource = `IMD Mausamgram${run ? `, run of ${run}` : ''}. One forecast covers about 14 km around ${sq.cell?.name || 'here'}.`;
+  const fcSource = `IMD forecast${run ? `, made ${run}` : ''}. One forecast covers about 14 km around ${sq.cell?.name || 'here'}.`;
 
   // this place's own lookups (they arrive a moment later)
   const acc = late?.acc; const lk = late?.lk; const near = acc?.near || {};
@@ -367,12 +369,14 @@ function build(D, place, late) {
         return (
           <>
             <div className="here-srows">
+              <Row to="temp" k="Temperature" v={hiSt ? `${num(hiSt.s.temp_c).toFixed(1)} °C` : '–'} />
               <Row to="rain" k="Rain" v={rainNow != null ? `${rainNow.toFixed(1)} mm since 8:30 am` : '–'} />
               <Row to="next3" k="Next 3 hours" v={nc ? (nc.level > 0 ? `${LEVEL[nc.level]}: ${sayKinds(nc.warned) || 'a warning'}` : `No warning, until ${clock(nc.until)}`) : 'No information'} />
               <Row to="heatfc" k="Next 5 days" v={tMax != null ? `up to ${tMax.toFixed(0)} °C, ${rainDay < 0.05 ? 'no rain' : `up to ${rainDay.toFixed(1)} mm in a day`}` : '–'} />
               <Row to="heat" k="Heat index" v={hiNow != null ? `${Math.round(hiNow)} °C, ${hiBand(hiNow)[1].toLowerCase()}` : '–'} />
               <Row to="air" k="Air" v={aqi != null ? `AQI ${Math.round(aqi)}, ${aqiBand(aqi)[1].toLowerCase()}` : '–'} />
               <Row to="water" k="Groundwater" v={gw ? `${num(gw.s.depth_m).toFixed(1)} m below ground` : '–'} />
+              <p className="here-shead">About this place</p>
               <Row to="now" k="Place" v={ward ? `${ward.ward} ward, ${ward.circle} circle` : mandal ? `${mandal.mandal} mandal` : '–'} />
               <Row to="access" k="On foot" v={!late ? '…' : !acc?.near ? '–' : near.bus_stop == null ? 'no bus stop within 15 min' : `bus stop ${walk(near.bus_stop)}`} />
               <Row to="catch" k="Rain flows to" v={flowsTo} />
@@ -552,7 +556,7 @@ function build(D, place, late) {
           <KV rows={[
             gw ? ['Groundwater', `${num(gw.s.depth_m).toFixed(1)} m below ground`, `${gw.s.name} well, ${fmtKm(gw.d)} away${gdiff != null ? `; ${Math.abs(gdiff).toFixed(1)} m ${gdiff > 0 ? 'drop' : 'rise'} on last year` : ''}`, '/live/groundwater'] : null,
             tk ? ['Tankers', `${(+tk.bookings).toLocaleString('en-IN')} booked`, `${titleCase(tk.section)} section, ${D.tank.as_of}`, '/live/tankers'] : sec ? ['Tankers', '–', `${sec.s.section} section: no count this month`, '/live/tankers'] : null,
-            rc ? ['Reservoirs', `${Math.round((rt / rc) * 100)} % full`, `the city’s ${rs.length} reservoirs together, ${D.res.as_of}`, '/live/reservoirs'] : null,
+            rc ? ['Reservoirs', `${((rt / rc) * 100).toFixed(1)} % full`, `the ${rs.length} city reservoirs together, ${D.res.as_of}`, '/live/reservoirs'] : null,
           ]} />
           {sec && sec.d > 4 && <p className="here-line">The nearest tanker section is far from here.</p>}
         </>
@@ -568,13 +572,13 @@ function build(D, place, late) {
       source: 'GHMC ward map, Dec 2025; Govt of Telangana; Chief Electoral Officer; Dept of Posts.', link: { label: 'Layers', href: `${MAPS_URL}/` } },
 
     { id: 'old', name: 'Before', title: 'Where this was before',
-      body: () => <KV rows={[
+      body: () => <details className="here-more"><summary>Show the older wards, circles and districts</summary><KV rows={[
         old.w150 ? ['GHMC ward (150 wards)', titleCase(old.w150.ward), `no. ${old.w150.ward_no}`] : null,
         old.c07 ? ['GHMC circle, 2007–2025', titleCase(String(old.c07.circle).replace(/^\d+-/, ''))] : null, old.c07 ? ['GHMC zone, 2007–2025', old.c07.zone] : null,
         old.cen ? ['Census ward, 2011', old.cen.ward, old.cen.pop ? `${(+old.cen.pop).toLocaleString('en-IN')} people` : null] : null,
         ['GHMC (to 2025)', inside('ghmc')], ['MCH (old city corporation)', inside('mch')], ['HUDA · CDA · HADA', ['huda', 'cda', 'hada'].map(inside).join(' · ')],
         old.d10 ? ['District (10 districts)', titleCase(old.d10.district)] : null,
-      ]} />,
+      ]} /></details>,
       source: 'GHMC; HMDA; Census of India, 2011; Survey of India.', link: { label: 'Layers', href: `${MAPS_URL}/` } },
 
     { id: 'access', name: 'On foot', title: 'Accessibility Atlas',

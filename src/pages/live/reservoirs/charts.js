@@ -15,6 +15,7 @@ const SRC_COL = { Krishna: '#B7CDE4', Godavari: '#7FA6CE', Manjira: '#3F76B0', '
 
 const n0 = (v) => (v >= 100 ? Math.round(v).toLocaleString('en-IN') : v >= 10 ? v.toFixed(0) : v.toFixed(1));
 const pctF = (v) => `${Math.round(v)}%`;
+const pct1 = (v) => `${(+v).toFixed(1)}%`;   // the city total, to one decimal everywhere (15.5 read as 15 in one title and 16 in the next)
 const lastOf = (s) => s[s.length - 1][1];
 const at = (s, d) => s.reduce((b, p) => (Math.abs(p[0] - d) < Math.abs(b[0] - d) ? p : b));
 const ticksOf = (lo, hi, n) => Array.from({ length: n }, (_, i) => lo + ((hi - lo) * i) / (n - 1));
@@ -122,7 +123,7 @@ export function mount(root, D) {
       <g clip-path="url(#rv-l${id})">${lines}</g>${labels}</svg>`;
   }
   const TEXT = {
-    a: [`City reservoirs are ${Math.round((tot / cap) * 100)}% full${lyPct != null ? `, against ${Math.round(lyPct)}% a year ago` : ''}`, '', date],
+    a: [`City reservoirs are ${pct1((tot / cap) * 100)} full${lyPct != null ? `, against ${Math.round(lyPct)}% a year ago` : ''}`, '', date],
     b: [`${SHOW.filter((r) => r.pct < r.ly).length} of ${SHOW.length} reservoirs are lower than a year ago`, `% of full storage, today against the same date last year and the ${MONTHNAME} average`, date],
   };
   let cur = 'a', size = 'same';
@@ -251,8 +252,8 @@ export function mount(root, D) {
   const sameDay = (s) => (s && s.length ? at(s, stNow[0]) : null);
   const lowerYears = Object.entries({ ...stT.years, [P]: stT.prev }).filter(([, s]) => { const p = sameDay(s); return p && Math.abs(p[0] - stNow[0]) <= 4 && p[1] < stNow[1]; }).map(([y]) => +y);
   const lowestSince = lowerYears.length ? Math.max(...lowerYears) : null;
-  const stTitle = lowestSince === P ? `City reservoirs are ${pctF(stNow[1])} full, a little above this date last year`
-    : lowestSince ? `City reservoirs are ${pctF(stNow[1])} full, the lowest for ${dayMon} since ${lowestSince}` : `City reservoirs are ${pctF(stNow[1])} full, the lowest for ${dayMon} since 2014`;
+  const stTitle = lowestSince === P ? `City reservoirs are ${pct1(stNow[1])} full, a little above this date last year`
+    : lowestSince ? `City reservoirs are ${pct1(stNow[1])} full, the lowest for ${dayMon} since ${lowestSince}` : `City reservoirs are ${pct1(stNow[1])} full, the lowest for ${dayMon} since 2014`;
   const lowestTwo = [...MULTI].sort((a, b) => lastOf(D.st[a].now) - lastOf(D.st[b].now)).slice(0, 2);
   const nearEmptyBefore = lowestTwo.every((n) => Object.values(D.st[n].years).flat().some((p) => p[1] < 5));
   const manjiraPair = lowestTwo.includes('Singur') && lowestTwo.includes('Manjira');

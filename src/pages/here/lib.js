@@ -222,7 +222,7 @@ export const LAKE_TILES = `pmtiles://${API}/lakes/lakes.pmtiles`;
 
 // Place search: Photon (komoot's public OpenStreetMap geocoder), limited to a box around HMDA.
 export const searchPlaces = (q) => json(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=17.4&lon=78.47&limit=5&bbox=77.9,16.9,79.1,17.95`)
-  .then((r) => (r?.features || []).map((f) => ({ name: f.properties.name || f.properties.street || 'Place', where: [f.properties.district, f.properties.city].filter(Boolean).join(', '), lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] })));
+  .then((r) => (r?.features || []).map((f) => ({ name: f.properties.name || f.properties.street || 'Place', where: [...new Set([f.properties.locality, f.properties.district, f.properties.city].filter(Boolean))].join(', '), lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] })));
 
 export const radarPicture = `${LIVE_API}/radar-sri.gif`;
 export const radarDevCopy = DEV ? `${BASE}_mock-here/radar-sri.gif` : null;
