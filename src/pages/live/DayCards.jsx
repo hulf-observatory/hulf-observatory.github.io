@@ -63,7 +63,8 @@ const deg = (v) => (v == null ? '–' : `${Math.round(v)}°`);
 // days: [{ t, rain, hi, max, min, where (words after the rain), warn (a line for a warned day) }] from the squares;
 // station: cityStation(); stepsBy: the 3-hour steps, one list for a place or one for each square of the region;
 // `region` words a value as a range across the region and links each row's name to its graph on the Forecast page
-const ROWS = [['Temperature', 'temp'], ['Humidity', 'humidity'], ['Heat index', 'heat'], ['Rain', 'rain'], ['Wind', 'wind'], ['Cloud', 'cloud']];
+// heat index first: it is the row that can carry a warning (Teja, 2 Jan 2027)
+const ROWS = [['Heat index', 'heat'], ['Temperature', 'temp'], ['Humidity', 'humidity'], ['Rain', 'rain'], ['Wind', 'wind'], ['Cloud', 'cloud']];
 export default function DayCards({ days, station, region, stepsBy }) {
   if (!days?.length) return null;
   const fc = Object.fromEntries((station?.forecast || []).map((f) => [f.date, f]));
