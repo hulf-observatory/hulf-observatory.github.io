@@ -55,4 +55,6 @@
 
 /* the shortcut rows sit on the page above the card, each its own small card, as the phone Summary on Local */
 .fq-top { margin: 0 0 14px; }
+.fq-next3 { scroll-margin-top: 12px; }
+.fq-next3 .nc-list { margin: -4px 0 14px; max-width: 520px; }
 .fq-top .fq-jump { margin: 8px 0 0; }

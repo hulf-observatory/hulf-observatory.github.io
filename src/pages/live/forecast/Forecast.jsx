@@ -7,7 +7,7 @@ import { squares, ranked, bandOf, wettestByDay } from '../warning';
 import { hiBand, rainBand, LEVEL, LEVEL_COL, fmtStamp, loadMapLibre, radarPicture, onDay } from '../../here/lib';
 import { BandGraph, DayBars } from '../ForecastGraphs';
 import { LiveSource } from '../LiveSwitch';
-import { useNowcast, cityNowcast, sayNowcast, clock, RadarLoop, Valid, nowcastGap } from '../nowcast';
+import { useNowcast, cityNowcast, sayNowcast, clock, RadarLoop, Valid, nowcastGap, themes, sayKinds } from '../nowcast';
 import '../live.css';
 import './forecast.css';
 
@@ -51,6 +51,7 @@ export default function Forecast() {
   const r0 = (v, u) => (Number.isFinite(v) ? `up to ${Math.round(v)}${u}` : '–');
   const wetV = ranked(cells, 'rain')[0]?.v; const hiV = ranked(cells, 'hi')[0]?.v; const hotV = ranked(cells, 'temp')[0]?.v;
   const jumps = cells.length ? [
+    ['next3', 'Next 3 hours', city ? (city.level > 0 ? `${LEVEL[city.level].toLowerCase()}: ${sayKinds(city.warned) || 'a warning'}` : `no warning, until ${clock(city.until)}`) : 'no information', city ? city.level : null],
     ['temp', 'Temperature', r0(hotV, ' °C')],
     ['heat', 'Heat index', hiV != null ? `${r0(hiV, ' °C')}, ${hiBand(hiV)[1].toLowerCase()}` : '–', hiV != null ? hiBand(hiV)[3] : null],
     ['rain', 'Rain', wetV != null ? (wetV < 0.05 ? 'no rain' : `up to ${wetV.toFixed(1)} mm in a day`) : '–', wetV != null ? rainBand(wetV)[3] : null],
@@ -83,8 +84,12 @@ export default function Forecast() {
           <figure className="lt-fig" id="grid">
             <h2 className="lt-fig-title">{title}</h2>
             <Valid what="Forecast" when={days.length > 1 ? `${days[0].key} to ${days[days.length - 1].key}` : `the rest of today, ${days[0].key}`} note={`IMD’s forecast for HMDA, in ${cells.length} squares of about 14 km, in 3-hour steps`} />
-            {city ? <Valid what="Next 3 hours" when={`valid until ${clock(city.until)}`} note={`${sayNowcast(city).replace(/ in the next 3 hours/, '')}${city.level === 0 ? ' at IMD’s nowcast stations' : ''}. IMD nowcast, issued ${clock(city.issued)}`} />
-              : <Valid none what="Next 3 hours" when="No information" note={nowcastGap(nc)} />}
+            {/* the next three hours: IMD's nowcast, and the areas it warns, each with its weather */}
+            <div id="next3" className="fq-next3">
+              {city ? <Valid what="Next 3 hours" when={`valid until ${clock(city.until)}`} note={`${sayNowcast(city).replace(/ in the next 3 hours/, '')}${city.level === 0 ? ' at IMD’s nowcast stations' : ''}. IMD nowcast, issued ${clock(city.issued)}`} />
+                : <Valid none what="Next 3 hours" when="No information" note={nowcastGap(nc)} />}
+              {city && city.level > 0 && <ul className="nc-list">{city.warned.map((st) => <li key={st.station}><i className="ew-dot small" style={{ background: LEVEL_COL[st.level] }} /><b>{st.station}</b><span>{themes(st).join(', ')}</span></li>)}</ul>}
+            </div>
             <div className="fq-split">
               {/* the map comes first on a phone, and sits at the right on a wide screen */}
               <div className="fq-where">

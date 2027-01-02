@@ -14,7 +14,7 @@ import LiveTabs, { useLiveTab } from '../live/LiveTabs';
 import { BandGraph, DayBars } from '../live/ForecastGraphs';
 import { CategoryBar, DotDensity, WindGrid, AQI, HEAT_INDEX } from '../live/Graphics';
 import { gauges } from '../live/warning';
-import { localNowcast, sayThemes, sayKinds, themes, clock, gaugeHere, ncColour, StationMap, RadarLoop, KINDS, nowcastKind, gaugePoints, Valid, nowcastGap } from '../live/nowcast';
+import { hideCityName, localNowcast, sayThemes, sayKinds, themes, clock, gaugeHere, ncColour, StationMap, RadarLoop, KINDS, nowcastKind, gaugePoints, Valid, nowcastGap } from '../live/nowcast';
 import '../live/live.css';
 import './here.css';
 
@@ -251,6 +251,7 @@ function FlowMap({ D, place, lk }) {
       m = box.current.__map = new maplibregl.Map({ container: box.current, style: 'https://tiles.openfreemap.org/styles/positron', bounds, fitBoundsOptions: { padding: { top: 48, right: 28, bottom: 24, left: 28 }, maxZoom: 15 }, minZoom: 9.6, interactive: false, attributionControl: false });   // the credit is in the card's source line
       m.on('load', () => {
         if (gone) return;
+        hideCityName(m);
         const first = m.getStyle().layers.find((l) => l.type === 'symbol')?.id;   // ours go under the base map's names
         const add = (l) => m.addLayer({ source: 'lk', ...l }, first);
         m.addSource('lk', { type: 'vector', url: LAKE_TILES, attribution: 'Lake Atlas' });
@@ -286,7 +287,8 @@ const jump = (id) => () => document.getElementById(id)?.scrollIntoView({ behavio
 const say = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;   // 1 report, 4 reports
 const Dot = ({ c, small }) => <i className={`here-dot${small ? ' small' : ''}`} style={{ background: c }} />;
 const Tag = ({ b }) => <span className="here-tag" style={{ background: b[2] }}>{b[1]}</span>;
-const KV = ({ rows }) => <dl className="here-kv">{rows.filter(Boolean).map(([k, v, s]) => <div key={k}><dt>{k}</dt><dd>{v}{s && <small> {s}</small>}</dd></div>)}</dl>;
+// a row's name can be a link to its own page: [name, value, small note, to]
+const KV = ({ rows }) => <dl className="here-kv">{rows.filter(Boolean).map(([k, v, s, to]) => <div key={k}><dt>{to ? <Link to={to}>{k}</Link> : k}</dt><dd>{v}{s && <small> {s}</small>}</dd></div>)}</dl>;
 const Big = ({ v, unit }) => <div className="here-num">{v}<small>{unit}</small></div>;
 
 // ── the cards for one place ────────────────────────────────────────────────────────────────────────────────────
@@ -540,14 +542,14 @@ function build(D, place, late) {
       body: () => (
         <>
           <KV rows={[
-            gw ? ['Groundwater', `${num(gw.s.depth_m).toFixed(1)} m below ground`, `${gw.s.name} well, ${fmtKm(gw.d)} away${gdiff != null ? `; ${Math.abs(gdiff).toFixed(1)} m ${gdiff > 0 ? 'drop' : 'rise'} on last year` : ''}`] : null,
-            tk ? ['Tankers', `${(+tk.bookings).toLocaleString('en-IN')} booked`, `${titleCase(tk.section)} section, ${D.tank.as_of}`] : sec ? ['Tankers', '–', `${sec.s.section} section: no count this month`] : null,
-            rc ? ['Reservoirs', `${Math.round((rt / rc) * 100)} % full`, `the city’s ${rs.length} reservoirs together, ${D.res.as_of}`] : null,
+            gw ? ['Groundwater', `${num(gw.s.depth_m).toFixed(1)} m below ground`, `${gw.s.name} well, ${fmtKm(gw.d)} away${gdiff != null ? `; ${Math.abs(gdiff).toFixed(1)} m ${gdiff > 0 ? 'drop' : 'rise'} on last year` : ''}`, '/live/groundwater'] : null,
+            tk ? ['Tankers', `${(+tk.bookings).toLocaleString('en-IN')} booked`, `${titleCase(tk.section)} section, ${D.tank.as_of}`, '/live/tankers'] : sec ? ['Tankers', '–', `${sec.s.section} section: no count this month`, '/live/tankers'] : null,
+            rc ? ['Reservoirs', `${Math.round((rt / rc) * 100)} % full`, `the city’s ${rs.length} reservoirs together, ${D.res.as_of}`, '/live/reservoirs'] : null,
           ]} />
           {sec && sec.d > 4 && <p className="here-line">The nearest tanker section is far from here.</p>}
         </>
       ),
-      source: 'Telangana Ground Water Dept and CGWB; HMWSSB', link: { label: 'Water', to: '/live' } },
+      source: 'Telangana Ground Water Dept and CGWB; HMWSSB' },
 
     { id: 'now', name: 'Today', title: 'Where this is today', group: 'About this place', groupNote: <p>Boundaries, walking times and where the rain goes</p>,
       body: () => <KV rows={[
@@ -582,6 +584,7 @@ function build(D, place, late) {
     { id: 'catch', name: 'Catchment', title: 'Lake Atlas',
       body: () => (!late ? <p className="here-line">Loading…</p> : !lk ? <p className="here-line">No catchment data for this spot.</p> : (
         <>
+          {(lk.lake || lk.river) && <p className="here-line">{lk.lake ? 'Rain that falls here flows to' : 'Rain that falls here flows straight to'}</p>}
           <div className="here-num mid">{lk.lake || lk.river ? flowsTo : 'no lake or river found'}</div>
           <KV rows={[
             lk.lake?.tr ? ['Then towards', `the ${lk.lake.tr}`] : null, !lk.lake && lk.river && lk.toRiver ? ['Distance to the river', fmtKm(lk.toRiver / 1000)] : null,

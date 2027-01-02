@@ -93,6 +93,9 @@ export const Valid = ({ what, when, note, none }) => (
 );
 export const nowcastGap = (nc, where = 'here') => (lastNowcastEnd(nc) ? `IMD’s last nowcast ran up to ${clock(lastNowcastEnd(nc))}. The next one has not come yet.` : `IMD has no nowcast for the stations ${where}.`);
 
+// a small map around one place: the base map's big city name ("Hyderabad") would sit under the pin, so it is hidden
+export const hideCityName = (m) => m.getStyle().layers.filter((l) => l.type === 'symbol' && /^label_city/.test(l.id)).forEach((l) => m.setLayoutProperty(l.id, 'visibility', 'none'));
+
 // ── the station map: the HMDA boundary, dots in the warning colours; with a place, rings at 10, 20 and 30 km around it ─────────────
 // warnedOnly (the City's theme cards, Teja 1 Jan 2027): only the stations with a warning are drawn, named; with none,
 // the boundary is filled in the no-warning green and says so.
@@ -110,6 +113,7 @@ export function StationMap({ stations, points, place, reach = 62, height = 150, 
       m = new maplibregl.Map({ container: box.current, style: 'https://tiles.openfreemap.org/styles/positron', bounds: [[lon0 - dLon, lat0 - dLat], [lon0 + dLon, lat0 + dLat]], fitBoundsOptions: { padding: 4 }, interactive: false, attributionControl: false });
       m.on('load', () => {
         if (gone) return;
+        if (place) hideCityName(m);
         if (hmda) { m.addSource('hmda', { type: 'geojson', data: hmda }); m.addLayer({ id: 'hmda', type: 'line', source: 'hmda', paint: { 'line-color': '#374151', 'line-width': 1.2 } }); }
         if (place && rings) {
           const circle = (r) => ({ type: 'Feature', properties: { r: `${r} km` }, geometry: { type: 'LineString', coordinates: Array.from({ length: 73 }, (_, i) => { const a = (i * 5 * Math.PI) / 180; return [place.lon + (r / (111.32 * Math.cos((place.lat * Math.PI) / 180))) * Math.sin(a), place.lat + (r / 110.57) * Math.cos(a)]; }) } });
