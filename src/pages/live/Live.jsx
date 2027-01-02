@@ -42,7 +42,7 @@ export default function Live() {
 // IMD's warning level for each heat index colour, as on the Weather and air page (Teja, 25 Oct)
 const HI_LEVEL = { Green: 'no warning', Yellow: 'be aware', Orange: 'be prepared', Red: 'take action' };
 
-const ORDER = ['heat', 'humidity', 'heatindex', 'rain', 'gauges', 'radar', 'reservoirs', 'groundwater', 'tankers', 'wind', 'air'];
+const ORDER = ['heatindex', 'heat', 'humidity', 'rain', 'gauges', 'radar', 'reservoirs', 'groundwater', 'tankers', 'wind', 'air'];
 const FIRST = ['rain', 'reservoirs', 'wind'];   // each starts a row on wide screens
 
 function Card({ c, first }) {

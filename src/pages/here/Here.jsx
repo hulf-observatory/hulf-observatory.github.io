@@ -408,7 +408,7 @@ function build(D, place, late, imd) {
         </>
       )) },
 
-    // the days ahead, in the City page's themes (Teja, 1 Jan 2027): temperature, humidity, heat index · rain, wind, cloud
+    // the days ahead, in the City page's themes (Teja, 1 Jan 2027; heat index first since 2 Jan): heat index, temperature, humidity · rain, wind, cloud
     // the grid of days and themes is the whole tab (Teja, 2 Jan 2027); the six graph cards it repeated are gone
     { id: 'dayfc', name: 'Next 5 days', wide: true, bare: true, group: 'Next 5 days', groupNote: (
         <div className="here-top">
@@ -421,8 +421,19 @@ function build(D, place, late, imd) {
       ),
       body: () => <p className="day-more"><Link to="/live/forecast" className="live-open">Open the region’s graphs and map <Arrow /></Link></p> },
 
-    // Now, in the City page's order (Teja, 1 Jan 2027): temperature, humidity, heat index · rain, radar · wind, air · water
-    { id: 'temp', name: 'Temperature', title: 'Temperature', group: 'Now', groupNote: <p>The nearest stations to this place</p>,
+    // Now, in the City page's order (Teja, 1 Jan 2027; heat index first since 2 Jan): heat index, temperature, humidity · rain, radar · wind, air · water
+    { id: 'heat', name: 'Heat', title: 'Heat index', group: 'Now', groupNote: <p>The nearest stations to this place</p>,
+      gfx: hiNow != null && <CategoryBar value={Math.round(hiNow)} {...HEAT_INDEX} unit="°" label={`Heat index ${Math.round(hiNow)} °C`} />,
+      body: () => (hiSt ? (
+        <>
+          <Big v={Math.round(hiNow)} unit="°C feels like" />
+          <p className="here-line"><Tag b={hiBand(hiNow)} /></p>
+          <p className="here-line">From the temperature and humidity at <b>{hiSt.s.name}</b>.</p>
+        </>
+      ) : <p className="here-line">{D.hi ? 'No reading near here.' : COULD_NOT}</p>),
+      source: `TGDPS; heat index by the US National Weather Service formula, IMD’s bands. As of ${fmtStamp(D.hi?.as_of)}.`, link: { label: 'Heat index', to: '/live/weather#s-hi' } },
+
+    { id: 'temp', name: 'Temperature', title: 'Temperature',
       body: () => (hiSt ? (
         <>
           <Big v={num(hiSt.s.temp_c).toFixed(1)} unit="°C" />
@@ -440,17 +451,6 @@ function build(D, place, late, imd) {
         </>
       ) : <p className="here-line">{D.hi ? 'No reading near here.' : COULD_NOT}</p>),
       source: `TGDPS. As of ${fmtStamp(D.hi?.as_of)}.`, link: { label: 'Humidity', to: '/live/weather#s-rh' } },
-
-    { id: 'heat', name: 'Heat', title: 'Heat index',
-      gfx: hiNow != null && <CategoryBar value={Math.round(hiNow)} {...HEAT_INDEX} unit="°" label={`Heat index ${Math.round(hiNow)} °C`} />,
-      body: () => (hiSt ? (
-        <>
-          <Big v={Math.round(hiNow)} unit="°C feels like" />
-          <p className="here-line"><Tag b={hiBand(hiNow)} /></p>
-          <p className="here-line">From the temperature and humidity at <b>{hiSt.s.name}</b>.</p>
-        </>
-      ) : <p className="here-line">{D.hi ? 'No reading near here.' : COULD_NOT}</p>),
-      source: `TGDPS; heat index by the US National Weather Service formula, IMD’s bands. As of ${fmtStamp(D.hi?.as_of)}.`, link: { label: 'Heat index', to: '/live/weather#s-hi' } },
 
     { id: 'rain', name: 'Rain', title: 'Rain',
       body: () => (st ? (
