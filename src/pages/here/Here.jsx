@@ -347,10 +347,10 @@ function build(D, place, late) {
   // the line, then every kind of warning it can carry (the quiet ones small and grey)
   const nowLv1 = (k) => rows.find((r) => r.when === 'Now' && r.k === k)?.b?.[3] ?? 0;
   const nowLine = (
-    <><Valid what={nc ? 'Now and next 3 hours' : 'Now'} dot={LEVEL_COL[liveLv]}
+    <><Watch items={liveWatch(nc, nowLv1('rain'), nowLv1('heat'))} />
+    <Valid what={nc ? 'Now and next 3 hours' : 'Now'} dot={LEVEL_COL[liveLv]}
       when={liveLv ? `${LEVEL[liveLv]}: ${liveWhy[0]}` : nc ? 'No warning' : 'No warning at the nearest stations'}
-      note={`${liveWhy.length > 1 ? `Also: ${liveWhy.slice(1).join('; ')}. ` : ''}${nc ? `Nearest stations now · IMD forecast for the next 3 hours, valid until ${clock(nc.until)}` : `Next 3 hours: no information. ${nowcastGap(D.nc, 'around here')}`}`} />
-    <Watch items={liveWatch(nc, nowLv1('rain'), nowLv1('heat'))} /></>
+      note={`${liveWhy.length > 1 ? `Also: ${liveWhy.slice(1).join('; ')}. ` : ''}${nc ? `Nearest stations now · IMD forecast for the next 3 hours, valid until ${clock(nc.until)}` : `Next 3 hours: no information. ${nowcastGap(D.nc, 'around here')}`}`} /></>
   );
   const wetDay = fc?.days ? fc.days.reduce((a, d) => (d.rain > a.rain ? d : a)) : null;
   const hiDay = his.length ? fc.days.reduce((a, d) => ((d.hi ?? -99) > (a.hi ?? -99) ? d : a)) : null;
@@ -403,7 +403,6 @@ function build(D, place, late) {
         <>
           {nowLine}
           {/* the legend and the themes' tags only when something is warned: else the line on top has said it */}
-          {nc.level > 0 && <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><Dot c={LEVEL_COL[i]} small />{l}</span>)}</p>}
           {KINDS.map(([kind, title]) => ({ kind, title, k: nowcastKind(nc, kind) })).filter((x) => x.k.warned.length).map(({ kind, title, k }) => (
             <div key={kind} className="live-card nc-card nc-local">
               <h3 className="live-title"><Dot c={LEVEL_COL[k.level]} />{title}</h3>
@@ -417,10 +416,9 @@ function build(D, place, late) {
     // the days ahead, in the City page's themes (Teja, 1 Jan 2027): temperature, humidity, heat index · rain, wind, cloud
     { id: 'tempfc', name: 'Temperature', title: 'Temperature', group: 'Next 5 days', groupNote: (
         <div className="here-top">
+          {!noFc && <Watch items={[['Rain', rainBand(wetDay.rain)[3], jump('here-rainfc')], ['Heat', hiDay ? hiBand(hiDay.hi)[3] : 0, jump('here-heatfc')]]} />}
           {noFc ? <Valid none what="Next 5 days" when="No information" note={noFc} />
             : <Valid what="Next 5 days" dot={LEVEL_COL[lv.level]} when={`${lv.level > 0 ? `${LEVEL[lv.level]}: ${lv.what.toLowerCase()} on ${onDay(lv.t)}` : 'No warning'}, ` + (fc.days.length > 1 ? `${fmtDay(fc.days[0].t)} to ${fmtDay(fc.days[fc.days.length - 1].t)}` : `the rest of today, ${fmtDay(fc.days[0].t)}`)} note={fcSource} />}
-          {fcWarned && <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><Dot c={LEVEL_COL[i]} small />{l}</span>)}</p>}
-          {!noFc && <Watch items={[['Rain', rainBand(wetDay.rain)[3], jump('here-rainfc')], ['Heat', hiDay ? hiBand(hiDay.hi)[3] : 0, jump('here-heatfc')]]} />}
         </div>
       ),
       body: () => (noFc || !stepTop('temp') ? <p className="here-line">{noFc || 'Not in this forecast.'}</p> : (

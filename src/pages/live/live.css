@@ -271,7 +271,12 @@ body.is-live { background: var(--surface-2); --muted: #636A78; }   /* #6B7280 is
 .live-valid .live-place:hover { text-decoration-thickness: 2.5px; }
 .live-valid .live-when { display: inline; }
 
-/* the kinds of warning a tab can carry (Teja, 2 Jan 2027): quiet ones small and grey, a warned one dark with its dot */
-.nc-watch { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; margin: -4px 0 14px; padding: 0 14px 0 18px; font: 400 12px/1.5 var(--font-ui); color: var(--muted); }
-.nc-watch .on { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; font: 700 15px/1.5 var(--font-ui); color: var(--ink); }
-.nc-watch button.on { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+/* what a tab can warn of (Teja, 2 Jan 2027): the legend, then a small card for each kind; a warned one stands out */
+.nc-watch { margin: 0 0 12px; }
+.nc-watch .nc-legend { margin: 0 0 8px; }
+.nc-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.nc-chips span, .nc-chips button { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 12px; border: 1px solid var(--border-2); border-radius: var(--r-ctl); background: var(--surface); font: 400 13px/1.2 var(--font-ui); color: var(--text-2); }
+.nc-chips .on { border: 2px solid var(--ink); padding: 0 13px; min-height: 40px; font: 700 15px/1.2 var(--font-ui); color: var(--ink); }
+.nc-chips button.on { cursor: pointer; }
+.nc-chips button.on:hover, .nc-chips button.on:focus-visible { background: var(--surface-2); }
+@media (max-width: 767px) { .nc-chips button.on { min-height: 44px; } }

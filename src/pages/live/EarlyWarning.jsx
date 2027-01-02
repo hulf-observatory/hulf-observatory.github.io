@@ -90,12 +90,11 @@ export default function EarlyWarning({ children }) {
         {/* by theme (Teja, 1 Jan 2027): IMD's nowcast for the next three hours, then its grid for the days ahead */}
         {tab === 'live' && <>
         {/* one line for the stations now and the nowcast (Teja, 2 Jan 2027): two lines read as two warnings */}
+        <Watch items={liveWatch(city, rainTop ? rainBand(rainTop.v)[3] : 0, hiNow ? hiBand(hiNow.v)[3] : 0)} />
         <Valid what={city ? 'Now and next 3 hours' : 'Now'} dot={LEVEL_COL[liveLv]}
           when={liveLv ? <>{LEVEL[liveLv]}: {liveWhys[0].j}</> : city ? 'No warning' : 'No warning at any station'}
           note={`${liveWhy.length > 1 ? `Also: ${liveWhy.slice(1).join('; ')}. ` : ''}${city ? `Stations now · IMD forecast for the next 3 hours, valid until ${clock(city.until)}` : `Next 3 hours: no information. ${nowcastGap(nc)}`}`} />
-        {city && city.level > 0 && <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><i className="ew-dot small" style={{ background: LEVEL_COL[i] }} />{l}</span>)}</p>}
         {/* every kind of warning this tab can carry, the quiet ones small and grey; only a warned kind gets a card */}
-        <Watch items={liveWatch(city, rainTop ? rainBand(rainTop.v)[3] : 0, hiNow ? hiBand(hiNow.v)[3] : 0)} />
         {city && city.level > 0 && <div className="live-grid">
           {KINDS.map(([kind, title]) => ({ kind, title, k: nowcastKind(city, kind) })).filter((x) => x.k.warned.length).map(({ kind, title, k }) => (
             // the name with its colour dot; a map only where areas are warned; no Explore, as there is nothing more to open
@@ -110,10 +109,9 @@ export default function EarlyWarning({ children }) {
         </div>}
         </>}
         {tab === 'fc' && <>
-        <Valid what="Next 5 days" dot={LEVEL_COL[days5]} when={<>{days5 > 0 && warned.length ? <>{LEVEL[days5]}: {warned[0].lv.what} around {places(warned, inside, '/live/forecast#where')} on {onDay(warned[0].lv.t)}</> : 'No warning'}, {days.length > 1 ? `${days[0].key} to ${days[days.length - 1].key}` : `the rest of today, ${days[0].key}`}</>} note={`${run} The shaded part of each graph runs from the lowest to the highest area.`} />
-        {fcWarned && <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><i className="ew-dot small" style={{ background: LEVEL_COL[i] }} />{l}</span>)}</p>}
-        {/* the two kinds the forecast carries; a warned one opens its card below */}
         <Watch items={[['Rain', wet ? rainBand(wet.v)[3] : 0, jump('fc-rain')], ['Heat', hiTop ? hiBand(hiTop.v)[3] : 0, jump('fc-heat')]]} />
+        <Valid what="Next 5 days" dot={LEVEL_COL[days5]} when={<>{days5 > 0 && warned.length ? <>{LEVEL[days5]}: {warned[0].lv.what} around {places(warned, inside, '/live/forecast#where')} on {onDay(warned[0].lv.t)}</> : 'No warning'}, {days.length > 1 ? `${days[0].key} to ${days[days.length - 1].key}` : `the rest of today, ${days[0].key}`}</>} note={`${run} The shaded part of each graph runs from the lowest to the highest area.`} />
+        {/* the two kinds the forecast carries; a warned one opens its card below */}
         <div className="live-grid">
           <Card title="Temperature" value={span('temp')} unit="°C" to="/live/forecast#temp"
             graphic={<><BandGraph pts={bandOf(cells, 'temp')} label="Temperature over the days ahead, lowest to highest across the region" /></>}>
