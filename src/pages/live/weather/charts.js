@@ -326,7 +326,7 @@ const SECTIONS = [
     show: { r: [['day', 'Last 24 hours'], ['month', 'This month'], ['since', 'Since April']] } },
 ];
 root.innerHTML = SECTIONS.map((S, i) => `<h2 class="blk${i ? '' : ' first'}" id="s-${S.id}">${S.label}</h2>
-<figure class="fig" id="f-${S.id}"><h2 class="fig-title"><span class="t"></span><small class="w"></small></h2><p class="fig-sub"></p>
+<figure class="fig" id="f-${S.id}"><p class="fig-title"><span class="t"></span><small class="w"></small></p><p class="fig-sub"></p>
   <div class="ctl"><div class="row"><span class="lab">View</span><div class="tabs" data-k="view">${S.views.map(([v, l], j) => `<button data-v="${v}"${j ? '' : ' class="on"'}>${l}</button>`).join('')}</div></div>
   <div class="row show-row" hidden><span class="lab">Show</span><div class="tabs" data-k="show"></div></div></div>
   <div class="key"></div><div class="chart"></div><p class="note"></p>${foot(S.src)}</figure>`).join('\n') +

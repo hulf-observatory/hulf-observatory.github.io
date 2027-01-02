@@ -137,7 +137,7 @@ function Card({ id, title, value, unit, band, date, to, graphic, children }) {
         <p className="live-line">{children}</p>
         {band && <p className="live-compare"><i className="ew-dot small" style={{ background: band[2] }} />{band[1]}</p>}
         {date && <p className="live-updated">{date}</p>}
-        <span className="live-open" aria-label={`Explore ${title.toLowerCase()}`}>Explore <Arrow /></span>
+        <span className="live-open" aria-label={`Open ${title.toLowerCase()}`}>Open <Arrow /></span>
       </div>
       <div className="live-card-graphic ew-gfx">{graphic}</div>
     </Link>

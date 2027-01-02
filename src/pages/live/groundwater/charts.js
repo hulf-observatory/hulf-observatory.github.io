@@ -48,7 +48,7 @@ export function mount(root, D) {
   root.innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="gw-hatch" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="rgba(194,65,59,.6)" stroke-width="1.5"/></pattern></defs></svg>
 <h2 class="blk first">Depth today</h2>
 <figure class="fig">
-  <h2 class="fig-title"><span id="gw-t1"></span><small id="gw-w1"></small></h2>
+  <p class="fig-title"><span id="gw-t1"></span><small id="gw-w1"></small></p>
   <p class="fig-sub" id="gw-s1"></p>
   <div class="ctl">
     <div class="row"><span class="lab">View</span><div class="tabs" role="tablist" id="gw-view"><button role="tab" data-v="corp" class="on">By corporation</button><button role="tab" data-v="chg">Change since last year</button><button role="tab" data-v="dep">Depth now</button></div></div>
@@ -320,7 +320,7 @@ export function mount(root, D) {
   ];
   $('#gw-blocks').innerHTML = BLOCKS.map((b) => `<h2 class="blk">${b.label}</h2>
 <figure class="fig" id="gw-b-${b.id}">
-  <h2 class="fig-title"><span class="t"></span><small class="w"></small></h2>
+  <p class="fig-title"><span class="t"></span><small class="w"></small></p>
   <p class="fig-sub"></p>
   <div class="ctl">
     <div class="row"><span class="lab">View</span><div class="tabs" data-k="view"><button data-v="d" class="on">Each day</button><button data-v="l">Since ${mFirst[0].slice(0, 4)}</button></div></div>

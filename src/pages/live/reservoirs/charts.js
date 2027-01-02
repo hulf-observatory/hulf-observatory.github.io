@@ -40,7 +40,7 @@ export function mount(root, D) {
   root.innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="rv-hatch" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="rgba(194,65,59,.6)" stroke-width="1.5"/></pattern></defs></svg>
 <h2 class="blk first">Storage</h2>
 <figure class="fig">
-  <h2 class="fig-title"><span id="rv-title"></span><small id="rv-when"></small></h2>
+  <p class="fig-title"><span id="rv-title"></span><small id="rv-when"></small></p>
   <p class="fig-sub" id="rv-sub"></p>
   <div class="ctl">
     <div class="row"><span class="lab">View</span><div class="tabs" role="tablist" id="rv-a-tabs">
@@ -69,9 +69,9 @@ export function mount(root, D) {
   ${foot(Y)}
 </figure>
 <div id="rv-blocks"></div>
-<h2 class="blk">Where the water comes from</h2>
+<h2 class="blk">Water sources</h2>
 <figure class="fig">
-  <h2 class="fig-title"><span id="rv-src-title"></span><small>2014–${Y}</small></h2>
+  <p class="fig-title"><span id="rv-src-title"></span><small>2014–${Y}</small></p>
   <p class="fig-sub" id="rv-src-sub"></p>
   <div class="ctl"><div class="row"><span class="lab">Show</span><div class="tabs" id="rv-src-mode"><button data-v="mld" class="on">MLD</button><button data-v="pct">Share</button></div></div></div>
   <div class="key" id="rv-src-key"></div>
@@ -299,7 +299,7 @@ export function mount(root, D) {
   ];
   $('#rv-blocks').innerHTML = BLOCKS.map((b) => `<h2 class="blk">${b.label}</h2>
 <figure class="fig" id="rv-b-${b.id}">
-  <h2 class="fig-title"><span class="t"></span><small class="w"></small></h2>
+  <p class="fig-title"><span class="t"></span><small class="w"></small></p>
   <p class="fig-sub"></p>
   <div class="ctl">
     <div class="row"><span class="lab">View</span><div class="tabs" data-k="view"><button data-v="d" class="on">Each day</button><button data-v="l">Since 2014</button></div></div>

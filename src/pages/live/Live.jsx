@@ -59,8 +59,8 @@ function Card({ c, first }) {
         <p className="live-line" title={line}>{line}</p>
         {compare && <p className="live-compare" title={compare}>{compare}</p>}
         {!noDate && <p className="live-updated">{updated(asOf || c.as_of)}</p>}
-        <span className="live-open" aria-label={`Explore ${c.title.toLowerCase()}`}>
-          Explore
+        <span className="live-open" aria-label={`Open ${c.title.toLowerCase()}`}>
+          Open
           <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 9 L9 3 M4.5 3 H9 V7.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </span>
       </div>
@@ -87,7 +87,7 @@ function GaugeCard() {
         <div className="live-value">{day?.top ? day.top.v.toFixed(1) : day ? '0.0' : '–'}<span className="live-unit">mm today</span></div>
         <p className="live-line">{!day ? 'The gauge readings could not be loaded.' : day.top ? <>The highest reading, at <b>{day.top.s.location}</b>. Rain at {day.wet} of {day.n} gauges.</> : `No rain at the ${day.n} gauges in and around HMDA.`}</p>
         <p className="live-updated">Since 8:30 am · TGDPS{rain ? `, ${fmtStamp(rain.as_of)}` : ''}</p>
-        <span className="live-open" aria-label="Explore rain">Explore{ARROW}</span>
+        <span className="live-open" aria-label="Open rain">Open{ARROW}</span>
       </div>
       <div className="live-card-graphic ew-gfx">{gs && <><GaugeMap wet={shown.filter((g) => g.v > 0).map((g) => ({ lat: +g.s.latitude, lon: +g.s.longitude }))} label="The HMDA boundary with the Musi and its two reservoirs, and a dot at each gauge with rain today" /><p className="fg-cap">{shown.some((g) => g.v > 0) ? 'Dots: gauges with rain today. ' : ''}HMDA, the Musi and its reservoirs</p></>}</div>
     </Link>
@@ -101,7 +101,7 @@ function RadarCard() {
       <div className="live-card-text">
         <h2 className="live-title">Radar</h2>
         <RadarInfo radar={radar} />
-        <span className="live-open" aria-label="Explore rain">Explore{ARROW}</span>
+        <span className="live-open" aria-label="Open rain">Open{ARROW}</span>
       </div>
       <div className="live-card-graphic"><RadarLoop radar={radar} info={false} /></div>
     </Link>

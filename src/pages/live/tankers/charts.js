@@ -48,7 +48,7 @@ export function mount(root, D) {
 
   root.innerHTML = `<h2 class="blk first">Bookings over time</h2>
 <figure class="fig">
-  <h2 class="fig-title"><span id="tk-t2"></span><small id="tk-w2"></small></h2>
+  <p class="fig-title"><span id="tk-t2"></span><small id="tk-w2"></small></p>
   <p class="fig-sub">Tanker bookings in the HMWSSB area, each month</p>
   <div class="ctl"><div class="row"><span class="lab">View</span><div class="tabs" id="tk-v2"><button data-v="grp" class="on">By month</button><button data-v="all">In sequence</button></div></div></div>
   <div class="key" id="tk-k2"></div>
@@ -58,7 +58,7 @@ export function mount(root, D) {
 </figure>
 <h2 class="blk">Tankers across the city</h2>
 <figure class="fig">
-  <h2 class="fig-title"><span id="tk-t1"></span><small id="tk-w1"></small></h2>
+  <p class="fig-title"><span id="tk-t1"></span><small id="tk-w1"></small></p>
   <p class="fig-sub" id="tk-s1"></p>
   <div class="ctl"><div class="row"><span class="lab">View</span><div class="tabs" id="tk-v1"><button data-v="month" class="on">By month</button><button data-v="cum">Cumulative</button></div></div></div>
   <div class="tk-player"><button class="btn" id="tk-play" type="button" aria-label="Play">▶</button><input type="range" id="tk-slide" min="0" step="1" aria-label="Month"><span class="tk-pm" id="tk-pm"></span></div>
