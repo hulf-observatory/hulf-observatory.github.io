@@ -12,7 +12,6 @@ import {
 import LiveSwitch, { LiveSource } from '../live/LiveSwitch';
 import LiveTabs, { useLiveTab } from '../live/LiveTabs';
 import DayCards, { useCityForecast, cityStation } from '../live/DayCards';
-import { BandGraph, DayBars } from '../live/ForecastGraphs';
 import { CategoryBar, DotDensity, WindGrid, AQI, HEAT_INDEX } from '../live/Graphics';
 import { gauges } from '../live/warning';
 import { hideCityName, localNowcast, sayThemes, sayKinds, themes, clock, gaugeHere, ncColour, StationMap, RadarLoop, GaugeMap, KINDS, nowcastKind, Valid, Watch, liveWatch, nowcastGap } from '../live/nowcast';
@@ -31,7 +30,6 @@ const EXAMPLES = [['Charminar', 17.3616, 78.4747], ['Gachibowli', 17.4401, 78.34
 // A desktop has no GPS and its guessed location can be kilometres off, so only touch devices get the button.
 const TOUCH = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
 const isPhone = () => window.matchMedia('(max-width: 767px)').matches;
-const GH = () => 130;                             // graph height, the same on a phone since its cards scroll
 const DIRS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
 const walk = (m) => (m == null ? null : m < 1 ? 'under 1 min' : `${Math.round(m)} min`);
 
@@ -290,7 +288,6 @@ function FlowMap({ D, place, lk }) {
 }
 
 // ── small pieces ───────────────────────────────────────────────────────────────────────────────────────────────
-const jump = (id) => () => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });   // a warning box opens its card
 const say = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;   // 1 report, 4 reports
 const Dot = ({ c, small }) => <i className={`here-dot${small ? ' small' : ''}`} style={{ background: c }} />;
 const Tag = ({ b }) => <span className="here-tag" style={{ background: b[2] }}>{b[1]}</span>;
@@ -325,8 +322,6 @@ function build(D, place, late, imd) {
   const rs = (D.res?.stations || []).filter((r) => /osman|himayat|singur|manjira|akkam/i.test(r.name)); const rt = rs.reduce((a, r) => a + (num(r.tmc) || 0), 0); const rc = rs.reduce((a, r) => a + (num(r.capacity_tmc) || 0), 0);
 
   // forecast for the square
-  const stepLine = (key) => (fc?.steps || []).filter((x) => x[key] != null).map((x) => ({ t: x.t, lo: x[key], hi: x[key] }));   // one measure, every 3 hours
-  const stepTop = (key) => (fc?.steps || []).filter((x) => x[key] != null).sort((a, b) => b[key] - a[key])[0];
   const sq = square(D, lat, lon); const fc = forecast(D, sq.cell);
   const rainDay = fc?.days ? Math.max(...fc.days.map((d) => d.rain)) : null;
   const his = fc?.days ? fc.days.map((d) => d.hi).filter((v) => v != null) : []; const hiMax = his.length ? Math.max(...his) : null;
@@ -383,7 +378,7 @@ function build(D, place, late, imd) {
               <Row to="temp" k="Temperature" v={hiSt ? `${num(hiSt.s.temp_c).toFixed(1)} °C` : '–'} />
               <Row to="rain" k="Rain" v={rainNow != null ? `${rainNow.toFixed(1)} mm since 8:30 am` : '–'} />
               <Row to="next3" k="Next 3 hours" v={nc ? (nc.level > 0 ? `${LEVEL[nc.level]}: ${sayKinds(nc.warned) || 'a warning'}` : `No warning, until ${clock(nc.until)}`) : 'No information'} />
-              <Row to="heatfc" k="Next 5 days" v={tMax != null ? `up to ${tMax.toFixed(0)} °C, ${rainDay < 0.05 ? 'no rain' : `up to ${rainDay.toFixed(1)} mm in a day`}` : '–'} />
+              <Row to="dayfc" k="Next 5 days" v={tMax != null ? `up to ${tMax.toFixed(0)} °C, ${rainDay < 0.05 ? 'no rain' : `up to ${rainDay.toFixed(1)} mm in a day`}` : '–'} />
               <Row to="heat" k="Heat index" v={hiNow != null ? `${Math.round(hiNow)} °C, ${hiBand(hiNow)[1].toLowerCase()}` : '–'} />
               <Row to="air" k="Air" v={aqi != null ? `AQI ${Math.round(aqi)}, ${aqiBand(aqi)[1].toLowerCase()}` : '–'} />
               <Row to="water" k="Groundwater" v={gw ? `${num(gw.s.depth_m).toFixed(1)} m below ground` : '–'} />
@@ -416,75 +411,17 @@ function build(D, place, late, imd) {
       )) },
 
     // the days ahead, in the City page's themes (Teja, 1 Jan 2027): temperature, humidity, heat index · rain, wind, cloud
-    { id: 'tempfc', name: 'Temperature', title: 'Temperature', group: 'Next 5 days', groupNote: (
+    // the grid of days and themes is the whole tab (Teja, 2 Jan 2027); the six graph cards it repeated are gone
+    { id: 'dayfc', name: 'Next 5 days', wide: true, bare: true, group: 'Next 5 days', groupNote: (
         <div className="here-top">
-          {!noFc && <Watch items={[['Rain', rainBand(wetDay.rain)[3], jump('here-rainfc')], ['Heat', hiDay ? hiBand(hiDay.hi)[3] : 0, jump('here-heatfc')]]} />}
+          {!noFc && <Watch items={[['Rain', rainBand(wetDay.rain)[3]], ['Heat', hiDay ? hiBand(hiDay.hi)[3] : 0]]} />}
           {/* after the line: one card for each day, IMD's words from the nearest of its five city stations */}
           {noFc ? <Valid none what="Next 5 days" when="No information" note={noFc} />
             : <Valid what="Next 5 days" dot={LEVEL_COL[lv.level]} when={`${lv.level > 0 ? `${LEVEL[lv.level]}: ${lv.what.toLowerCase()} on ${onDay(lv.t)}` : 'No warning'}, ` + (fc.days.length > 1 ? `${fmtDay(fc.days[0].t)} to ${fmtDay(fc.days[fc.days.length - 1].t)}` : `the rest of today, ${fmtDay(fc.days[0].t)}`)} note={fcSource} />}
           {!noFc && <DayCards days={fc.days.map((d) => ({ ...d, warn: rainBand(d.rain)[3] >= (d.hi != null ? hiBand(d.hi)[3] : 0) ? rainBand(d.rain)[1].toLowerCase() : `heat index ${Math.round(d.hi)} °C` }))} station={cityStation(imd, place)} stepsBy={[fc.steps]} />}
         </div>
       ),
-      body: () => (noFc || !stepTop('temp') ? <p className="here-line">{noFc || 'Not in this forecast.'}</p> : (
-        <>
-          <Big v={Math.round(stepTop('temp').temp)} unit="°C" />
-          <p className="here-line">Highest on <b>{onDay(stepTop('temp').t)}</b>.</p>
-        </>
-      )),
-      gfx: !noFc && stepTop('temp') && <><BandGraph height={GH()} pts={stepLine('temp')} colour="#D3612A" fill="#FCEBD9" unit="G°C" label="Temperature forecast for the days ahead" /><p className="fg-cap">Temperature at this place, every 3 hours</p></>,
-      link: { label: 'Forecast', to: '/live/forecast#temp' } },
-
-    { id: 'humfc', name: 'Humidity', title: 'Humidity',
-      body: () => (noFc || !stepTop('rh') ? <p className="here-line">{noFc || 'Not in this forecast.'}</p> : (
-        <>
-          <Big v={Math.round(stepTop('rh').rh)} unit="%" />
-          <p className="here-line">Highest on <b>{onDay(stepTop('rh').t)}</b>.</p>
-        </>
-      )),
-      gfx: !noFc && stepTop('rh') && <><BandGraph height={GH()} pts={stepLine('rh')} colour="#3F76B0" fill="#E3ECF5" unit="G%" label="Humidity forecast for the days ahead" /><p className="fg-cap">Humidity at this place, every 3 hours</p></>,
-      link: { label: 'Forecast', to: '/live/forecast#humidity' } },
-
-    { id: 'heatfc', name: 'Heat forecast', title: 'Heat index',
-      body: () => (noFc || !hiDay ? <p className="here-line">{noFc || 'No heat index in this forecast.'}</p> : (
-        <>
-          <Big v={Math.round(hiDay.hi)} unit="°C feels like" />
-          <p className="here-line">Highest on <b>{onDay(hiDay.t)}</b>.</p>
-          <p className="here-line"><Tag b={hiBand(hiDay.hi)} /></p>
-        </>
-      )),
-      gfx: !noFc && hiDay && <><BandGraph height={GH()} pts={fc.steps.filter((x) => x.hi != null).map((x) => ({ t: x.t, lo: x.hi, hi: x.hi }))} thresh={36} label="Heat index forecast for the days ahead" /><p className="fg-cap">Heat index at this place. Dashes: “be aware” from 36°</p></>,
-      source: 'Heat index is our sum, from the forecast temperature and humidity.', link: { label: 'Forecast', to: '/live/forecast#heat' } },
-
-    { id: 'rainfc', name: 'Rain forecast', title: 'Rain',
-      body: () => (noFc ? <p className="here-line">{noFc}</p> : (
-        <>
-          <Big v={wetDay.rain.toFixed(wetDay.rain < 10 ? 1 : 0)} unit="mm in a day" />
-          <p className="here-line">{wetDay.rain > 0.05 ? <>Most on <b>{onDay(wetDay.t)}</b>.</> : 'No rain forecast.'}</p>
-          <p className="here-line"><Tag b={rainBand(wetDay.rain)} /></p>
-        </>
-      )),
-      gfx: !noFc && <><DayBars height={GH()} days={fc.days.map((d) => ({ t: d.t, v: d.rain }))} label="Rain forecast for each day ahead" /><p className="fg-cap">Rain each day at this place, mm</p></>,
-      link: { label: 'Forecast', to: '/live/forecast#rain' } },
-
-    { id: 'windfc', name: 'Wind', title: 'Wind',
-      body: () => (noFc || !stepTop('wind') ? <p className="here-line">{noFc || 'Not in this forecast.'}</p> : (
-        <>
-          <Big v={Math.round(stepTop('wind').wind)} unit="km/h" />
-          <p className="here-line">Strongest on <b>{onDay(stepTop('wind').t)}</b>.</p>
-        </>
-      )),
-      gfx: !noFc && stepTop('wind') && <><BandGraph height={GH()} pts={stepLine('wind')} colour="#3F76B0" fill="#E3ECF5" unit="Gkm/h" label="Wind forecast for the days ahead" /><p className="fg-cap">Wind at this place, every 3 hours, km/h</p></>,
-      link: { label: 'Forecast', to: '/live/forecast#wind' } },
-
-    { id: 'cloudfc', name: 'Cloud', title: 'Cloud',
-      body: () => (noFc || !stepTop('cloud') ? <p className="here-line">{noFc || 'Not in this forecast.'}</p> : (
-        <>
-          <Big v={Math.round(stepTop('cloud').cloud)} unit="% of the sky" />
-          <p className="here-line">Most on <b>{onDay(stepTop('cloud').t)}</b>.</p>
-        </>
-      )),
-      gfx: !noFc && stepTop('cloud') && <><BandGraph height={GH()} pts={stepLine('cloud')} colour="#6B7280" fill="#ECEEF1" unit="G% of the sky" label="Cloud forecast for the days ahead" /><p className="fg-cap">Cloud over this place, every 3 hours</p></>,
-      link: { label: 'Forecast', to: '/live/forecast#cloud' } },
+      body: () => <p className="day-more"><Link to="/live/forecast" className="live-open">Open the region’s graphs and map <Arrow /></Link></p> },
 
     // Now, in the City page's order (Teja, 1 Jan 2027): temperature, humidity, heat index · rain, radar · wind, air · water
     { id: 'temp', name: 'Temperature', title: 'Temperature', group: 'Now', groupNote: <p>The nearest stations to this place</p>,
