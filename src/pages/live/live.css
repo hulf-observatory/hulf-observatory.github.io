@@ -311,3 +311,14 @@ body.is-live { background: var(--surface-2); --muted: #636A78; }   /* #6B7280 is
   .day-card { flex: 0 0 72%; scroll-snap-align: start; }
   .day-card:last-child { flex-basis: 86%; }
 }
+
+/* a day's lows and highs with their times, opened by More (Teja, 2 Jan 2027) */
+.day-det { margin: 2px 0 0; padding-top: 6px; border-top: 1px solid var(--border-2); }
+.day-det div { padding: 3px 0; }
+.day-det dt { font: 700 12px/1.4 var(--font-ui); color: var(--text-2); }
+.day-det dd { margin: 0; font: 400 13px/1.5 var(--font-ui); color: var(--text-2); }
+.day-det dd span { display: block; }
+.day-det dd b { color: var(--ink); }
+.day-det p { margin: 4px 0 0; font: 400 12px/1.4 var(--font-ui); color: var(--muted); }
+.day-toggle { align-self: flex-start; min-height: 40px; margin: 0 0 -8px; padding: 0; border: 0; background: none; font: 700 13px/1 var(--font-ui); color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (max-width: 767px) { .day-toggle { min-height: 44px; } }

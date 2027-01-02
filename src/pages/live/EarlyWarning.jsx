@@ -115,7 +115,7 @@ export default function EarlyWarning({ children }) {
         <Valid what="Next 5 days" dot={LEVEL_COL[days5]} when={<>{days5 > 0 && warned.length ? <>{LEVEL[days5]}: {warned[0].lv.what} around {places(warned, inside, '/live/forecast#where')} on {onDay(warned[0].lv.t)}</> : 'No warning'}, {days.length > 1 ? `${days[0].key} to ${days[days.length - 1].key}` : `the rest of today, ${days[0].key}`}</>} note={run} />
         {/* the two kinds the forecast carries; a warned one opens its card below */}
         {/* one card for each day; the graphs are on the Forecast page (Teja, 2 Jan 2027) */}
-        <DayCards region days={dayRows} station={cityStation(imd)} />
+        <DayCards region days={dayRows} station={cityStation(imd)} stepsBy={cells.map((c) => c.steps)} />
         <p className="day-more"><Link to="/live/forecast" className="live-open">Open graphs and map <Arrow /></Link></p>
         </>}
       </section>

@@ -422,7 +422,7 @@ function build(D, place, late, imd) {
           {/* after the line: one card for each day, IMD's words from the nearest of its five city stations */}
           {noFc ? <Valid none what="Next 5 days" when="No information" note={noFc} />
             : <Valid what="Next 5 days" dot={LEVEL_COL[lv.level]} when={`${lv.level > 0 ? `${LEVEL[lv.level]}: ${lv.what.toLowerCase()} on ${onDay(lv.t)}` : 'No warning'}, ` + (fc.days.length > 1 ? `${fmtDay(fc.days[0].t)} to ${fmtDay(fc.days[fc.days.length - 1].t)}` : `the rest of today, ${fmtDay(fc.days[0].t)}`)} note={fcSource} />}
-          {!noFc && <DayCards days={fc.days.map((d) => ({ ...d, warn: rainBand(d.rain)[3] >= (d.hi != null ? hiBand(d.hi)[3] : 0) ? rainBand(d.rain)[1].toLowerCase() : `heat index ${Math.round(d.hi)} °C` }))} station={cityStation(imd, place)} />}
+          {!noFc && <DayCards days={fc.days.map((d) => ({ ...d, warn: rainBand(d.rain)[3] >= (d.hi != null ? hiBand(d.hi)[3] : 0) ? rainBand(d.rain)[1].toLowerCase() : `heat index ${Math.round(d.hi)} °C` }))} station={cityStation(imd, place)} stepsBy={[fc.steps]} />}
         </div>
       ),
       body: () => (noFc || !stepTop('temp') ? <p className="here-line">{noFc || 'Not in this forecast.'}</p> : (
