@@ -14,7 +14,7 @@ import LiveTabs, { useLiveTab } from '../live/LiveTabs';
 import DayCards, { useCityForecast, cityStation } from '../live/DayCards';
 import { CategoryBar, DotDensity, WindGrid, AQI, HEAT_INDEX } from '../live/Graphics';
 import { gauges } from '../live/warning';
-import { hideCityName, localNowcast, sayThemes, sayKinds, themes, clock, gaugeHere, ncColour, StationMap, RadarLoop, GaugeMap, KINDS, nowcastKind, Valid, Watch, liveWatch, nowcastGap } from '../live/nowcast';
+import { hideCityName, localNowcast, sayThemes, sayKinds, themes, clock, gaugeHere, ncColour, StationMap, RadarLoop, GaugeMap, KINDS, nowcastKind, Valid, Watch, liveWatch, StationsBelow, nowcastGap } from '../live/nowcast';
 import '../live/live.css';
 import './here.css';
 
@@ -140,7 +140,7 @@ export default function Here() {
                 {c.group === 'About this place' && <div className="here-grp"><h2>{c.group}</h2>{c.groupNote}</div>}
                 {c.group === 'Next 5 days' && c.groupNote}
                 <section className={`here-slide${c.phone ? ' m-only' : ''}`}>
-                  <article id={`here-${c.id}`} className={`here-card${c.bare ? ' bare' : ''}${c.wide ? ' wide' : ''}${c.two ? ' two' : ''}${c.gfx ? ' has-gfx' : ''}`}>
+                  <article id={`here-${c.id}`} className={`here-card${c.bare ? ' bare' : ''}${c.wide ? ' wide' : ''}${c.two ? ' two' : ''}${c.gfx ? ' has-gfx' : ''}${c.lv > 0 ? ` lv-${c.lv}` : ''}`}>
                     <div className="here-main">
                       {c.title && <h3>{!c.link ? c.title : c.link.to ? <Link to={c.link.to}>{c.title}<Arrow /></Link> : <a href={c.link.href} rel="noopener">{c.title}<Arrow /></a>}</h3>}
                       <div className="here-body">{c.body(go)}</div>
@@ -339,14 +339,13 @@ function build(D, place, late, imd) {
   const nowLv = Math.max(0, ...nowRows.map((r) => r.b[3]));
   // one line for the stations now and the nowcast (Teja, 2 Jan 2027): two lines read as two warnings
   const liveLv = Math.max(nowLv, nc?.level || 0);
-  const liveWhy = [nc?.level > 0 && { l: nc.level, s: `${sayKinds(nc.warned) || 'a warning'} in the next 3 hours` }, ...nowRows.map((r) => ({ l: r.b[3], s: r.k === 'rain' ? `${r.b[1].toLowerCase()} now, ${r.txt}` : `${r.txt} now` }))].filter(Boolean).sort((p, q) => q.l - p.l).map((r) => r.s);
-  // the line, then every kind of warning it can carry (the quiet ones small and grey)
   const nowLv1 = (k) => rows.find((r) => r.when === 'Now' && r.k === k)?.b?.[3] ?? 0;
+  // IMD's nowcast alone (Teja, 2 Jan 2027): no nowcast is "No information"; the stations' heat and rain keep to their cards
   const nowLine = (
-    <><Watch items={liveWatch(nc, nowLv1('rain'), nowLv1('heat'))} />
-    <Valid what={nc ? 'Now and next 3 hours' : 'Now'} dot={LEVEL_COL[liveLv]}
-      when={liveLv ? `${LEVEL[liveLv]}: ${liveWhy[0]}` : nc ? 'No warning' : 'No warning at the nearest stations'}
-      note={`${liveWhy.length > 1 ? `Also: ${liveWhy.slice(1).join('; ')}. ` : ''}${nc ? `Nearest stations now · IMD forecast for the next 3 hours, valid until ${clock(nc.until)}` : `Next 3 hours: no information. ${nowcastGap(D.nc, 'around here')}`}`} /></>
+    <><Watch title="Nowcast warnings" none={!nc} items={liveWatch(nc)} />
+    {nc ? <Valid what="Next 3 hours" dot={LEVEL_COL[nc.level || 0]} when={nc.level > 0 ? `${LEVEL[nc.level]}: ${sayKinds(nc.warned) || 'a warning'} in the next 3 hours` : 'No warning'} note={`IMD forecast for the next 3 hours, valid until ${clock(nc.until)}`} />
+      : <Valid none what="Next 3 hours" when="No information" note={nowcastGap(D.nc, 'around here')} />}
+    <StationsBelow /></>
   );
   const wetDay = fc?.days ? fc.days.reduce((a, d) => (d.rain > a.rain ? d : a)) : null;
   const hiDay = his.length ? fc.days.reduce((a, d) => ((d.hi ?? -99) > (a.hi ?? -99) ? d : a)) : null;
@@ -422,7 +421,7 @@ function build(D, place, late, imd) {
       body: () => <p className="day-more"><Link to="/live/forecast" className="live-open">Open the region’s graphs and map <Arrow /></Link></p> },
 
     // Now, in the City page's order (Teja, 1 Jan 2027; heat index first since 2 Jan): heat index, temperature, humidity · rain, radar · wind, air · water
-    { id: 'heat', name: 'Heat', title: 'Heat index', group: 'Now', groupNote: <p>The nearest stations to this place</p>,
+    { id: 'heat', name: 'Heat', title: 'Heat index', lv: nowLv1('heat'), group: 'Now', groupNote: <p>The nearest stations to this place</p>,
       gfx: hiNow != null && <CategoryBar value={Math.round(hiNow)} {...HEAT_INDEX} unit="°" label={`Heat index ${Math.round(hiNow)} °C`} />,
       body: () => (hiSt ? (
         <>
@@ -452,7 +451,7 @@ function build(D, place, late, imd) {
       ) : <p className="here-line">{D.hi ? 'No reading near here.' : COULD_NOT}</p>),
       source: `TGDPS. As of ${fmtStamp(D.hi?.as_of)}.`, link: { label: 'Humidity', to: '/live/weather#s-rh' } },
 
-    { id: 'rain', name: 'Rain', title: 'Rain',
+    { id: 'rain', name: 'Rain', title: 'Rain', lv: nowLv1('rain'),
       body: () => (st ? (
         <>
           <Big v={rainNow.toFixed(1)} unit="mm today" />

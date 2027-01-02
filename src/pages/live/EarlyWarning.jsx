@@ -1,9 +1,9 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, createContext, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveJson } from './data';
 import { hmdaSquares, ranked, gauges } from './warning';
 import { API, num, hiBand, rainBand, LEVEL, LEVEL_COL, fcMade, savedPlace, placeBrief, onDay } from '../here/lib';
-import { useNowcast, cityNowcast, localNowcast, sayNowcast, sayKinds, clock, rainToday, StationMap, KINDS, nowcastKind, Valid, Watch, liveWatch, nowcastGap, NO_INFO } from './nowcast';
+import { useNowcast, cityNowcast, localNowcast, sayNowcast, sayKinds, clock, rainToday, StationMap, KINDS, nowcastKind, Valid, Watch, liveWatch, StationsBelow, nowcastGap, NO_INFO } from './nowcast';
 import LiveTabs, { useLiveTab } from './LiveTabs';
 import DayCards, { useCityForecast, cityStation } from './DayCards';
 
@@ -37,6 +37,9 @@ const places = (ats, inside, elsewhere, max = 3) => {
 };
 
 
+// a station's warning for the card that shows its reading (Live.jsx reads it): { heatindex, rain } → { lv, text }
+export const StationWarn = createContext({});
+
 export default function EarlyWarning({ children }) {
   const [tab, setTab] = useLiveTab();
   const { data: grid, error: gridError } = useLiveJson('forecast-grid.json');
@@ -68,8 +71,13 @@ export default function EarlyWarning({ children }) {
   const run = fcMade(grid.run_time);
   // the strongest reason leads the line, the rest go in the small text under it (a long line wraps badly on a phone)
   // each reason has its words twice: plain (`s`), and with its places as links (`j`)
-  const liveWhys = [city?.level > 0 && { l: city.level, s: sayNowcast(city).replace(/^.*?: /, ''), j: city?.level > 0 && <>{sayKinds(city.warned) || 'a warning'} in the next 3 hours around {places(city.warned.filter((x) => x.level === city.level).map((x) => ({ lat: x.lat, lon: x.lon, name: x.station })), inside, '/live/weather#s-rain')}</> }, rainTop && rainBand(rainTop.v)[3] > 0 && { l: rainBand(rainTop.v)[3], s: why.find((w) => w.includes(' now at ') && !w.startsWith('heat')), j: rainTop && <>{rainBand(rainTop.v)[1].toLowerCase()} now at <Place at={{ lat: rainTop.s.latitude, lon: rainTop.s.longitude, name: rainTop.s.location }} inside={inside} elsewhere="/live/weather#s-rain" /></> }, hiNow && hiBand(hiNow.v)[3] > 0 && { l: hiBand(hiNow.v)[3], s: why.find((w) => w.startsWith('heat')), j: hiNow && <>heat index {Math.round(hiNow.v)} °C now at <Place at={{ lat: hiNow.s.lat, lon: hiNow.s.lon, name: hiNow.s.name }} inside={inside} elsewhere="/live/weather#s-hi" /></> }].filter((r) => r && r.s).sort((p, q) => q.l - p.l);
-  const liveWhy = liveWhys.map((r) => r.s);
+  const liveWhys = [city?.level > 0 && { nc: true, l: city.level, s: sayNowcast(city).replace(/^.*?: /, ''), j: city?.level > 0 && <>{sayKinds(city.warned) || 'a warning'} in the next 3 hours around {places(city.warned.filter((x) => x.level === city.level).map((x) => ({ lat: x.lat, lon: x.lon, name: x.station })), inside, '/live/weather#s-rain')}</> }, rainTop && rainBand(rainTop.v)[3] > 0 && { l: rainBand(rainTop.v)[3], s: why.find((w) => w.includes(' now at ') && !w.startsWith('heat')), j: rainTop && <>{rainBand(rainTop.v)[1].toLowerCase()} now at <Place at={{ lat: rainTop.s.latitude, lon: rainTop.s.longitude, name: rainTop.s.location }} inside={inside} elsewhere="/live/weather#s-rain" /></> }, hiNow && hiBand(hiNow.v)[3] > 0 && { l: hiBand(hiNow.v)[3], s: why.find((w) => w.startsWith('heat')), j: hiNow && <>heat index {Math.round(hiNow.v)} °C now at <Place at={{ lat: hiNow.s.lat, lon: hiNow.s.lon, name: hiNow.s.name }} inside={inside} elsewhere="/live/weather#s-hi" /></> }].filter((r) => r && r.s).sort((p, q) => q.l - p.l);
+  const ncWhy = liveWhys.find((r) => r.nc);
+  // what the stations measure now, for their own cards below: the level and a line naming the station
+  const stationWarn = {
+    heatindex: hiNow && hiBand(hiNow.v)[3] > 0 ? { lv: hiBand(hiNow.v)[3], text: `heat index ${Math.round(hiNow.v)} °C at ${hiNow.s.name}` } : null,
+    rain: rainTop && rainBand(rainTop.v)[3] > 0 ? { lv: rainBand(rainTop.v)[3], text: `${rainBand(rainTop.v)[1].toLowerCase()} at ${rainTop.s.location}` } : null,
+  };
   const days5 = Math.max(0, ...cells.map((c) => c.lv.level));
   // each day ahead for the whole region: the wettest and the highest heat index among the squares, the high and low
   // (used only when IMD's city forecast is missing), and the squares warned on that day, as links
@@ -92,10 +100,11 @@ export default function EarlyWarning({ children }) {
         {/* by theme (Teja, 1 Jan 2027): IMD's nowcast for the next three hours, then its grid for the days ahead */}
         {tab === 'live' && <>
         {/* one line for the stations now and the nowcast (Teja, 2 Jan 2027): two lines read as two warnings */}
-        <Watch items={liveWatch(city, rainTop ? rainBand(rainTop.v)[3] : 0, hiNow ? hiBand(hiNow.v)[3] : 0)} />
-        <Valid what={city ? 'Now and next 3 hours' : 'Now'} dot={LEVEL_COL[liveLv]}
-          when={liveLv ? <>{LEVEL[liveLv]}: {liveWhys[0].j}</> : city ? 'No warning' : 'No warning at any station'}
-          note={`${liveWhy.length > 1 ? `Also: ${liveWhy.slice(1).join('; ')}. ` : ''}${city ? `Stations now · IMD forecast for the next 3 hours, valid until ${clock(city.until)}` : `Next 3 hours: no information. ${nowcastGap(nc)}`}`} />
+        {/* IMD's nowcast alone (Teja, 2 Jan 2027): no nowcast is "No information", and the stations' heat and rain keep to their cards */}
+        <Watch title="Nowcast warnings" none={!city} items={liveWatch(city)} />
+        {city ? <Valid what="Next 3 hours" dot={LEVEL_COL[city.level || 0]} when={ncWhy ? <>{LEVEL[city.level]}: {ncWhy.j}</> : 'No warning'} note={`IMD forecast for the next 3 hours, valid until ${clock(city.until)}`} />
+          : <Valid none what="Next 3 hours" when="No information" note={nowcastGap(nc)} />}
+        <StationsBelow />
         {/* every kind of warning this tab can carry, the quiet ones small and grey; only a warned kind gets a card */}
         {city && city.level > 0 && <div className="live-grid">
           {KINDS.map(([kind, title]) => ({ kind, title, k: nowcastKind(city, kind) })).filter((x) => x.k.warned.length).map(({ kind, title, k }) => (
@@ -111,7 +120,7 @@ export default function EarlyWarning({ children }) {
         </div>}
         </>}
         {tab === 'fc' && <>
-        <Watch items={[['Rain', wet ? rainBand(wet.v)[3] : 0], ['Heat', hiTop ? hiBand(hiTop.v)[3] : 0]]} />
+        <Watch title="Forecast warnings" items={[['Rain', wet ? rainBand(wet.v)[3] : 0], ['Heat', hiTop ? hiBand(hiTop.v)[3] : 0]]} />
         <Valid what="Next 5 days" dot={LEVEL_COL[days5]} when={<>{days5 > 0 && warned.length ? <>{LEVEL[days5]}: {warned[0].lv.what} around {places(warned, inside, '/live/forecast#where')} on {onDay(warned[0].lv.t)}</> : 'No warning'}, {days.length > 1 ? `${days[0].key} to ${days[days.length - 1].key}` : `the rest of today, ${days[0].key}`}</>} note={run} />
         {/* the two kinds the forecast carries; a warned one opens its card below */}
         {/* one card for each day; the graphs are on the Forecast page (Teja, 2 Jan 2027) */}
@@ -120,7 +129,7 @@ export default function EarlyWarning({ children }) {
         </>}
       </section>
       {/* Live: the warnings for the next three hours sit above the readings now */}
-      {tab === 'live' && children}
+      {tab === 'live' && <StationWarn.Provider value={stationWarn}>{children}</StationWarn.Provider>}
     </>
   );
 }

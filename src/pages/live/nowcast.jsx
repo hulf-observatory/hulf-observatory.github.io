@@ -95,20 +95,24 @@ export const Valid = ({ what, when, note, none, dot }) => (
 );
 // What a tab can warn of, above its line (Teja, 2 Jan 2027): the legend of the four levels, then one card for each
 // kind of warning, with its colour dot and its level in words. The line under it gives the details. items: [title, level]
-export const Watch = ({ items }) => (
+export const Watch = ({ items, title, none }) => (
   <div className="nc-watch">
+    {title && <h3 className="nc-watch-h">{title}</h3>}
     <p className="nc-legend">{LEVEL.map((l, i) => <span key={l}><i className="ew-dot small" style={{ background: LEVEL_COL[i] }} />{l}</span>)}</p>
     {/* cards in the day cards' style, tinted when warned; too many for the width, the row slides sideways */}
     <div className="day-scroll"><div className="watch-grid" style={{ '--n': items.length }}>{[...items].sort((p, q) => (q[1] || 0) - (p[1] || 0)).map(([title, level]) => (
-      <div key={title} className={`live-card day-card watch-card lv-${level || 0}`}>
-        <h3 className="live-title"><i className="ew-dot small" style={{ background: LEVEL_COL[level || 0] }} />{title}</h3>
-        <p className="watch-lv">{LEVEL[level || 0]}</p>
+      // none: nothing has come from the source, which is not the same as no warning, so the card is grey and says so
+      <div key={title} className={`live-card day-card watch-card lv-${none ? 0 : level || 0}${none ? ' none' : ''}`}>
+        <h3 className="live-title"><i className="ew-dot small" style={{ background: none ? NO_INFO : LEVEL_COL[level || 0] }} />{title}</h3>
+        <p className="watch-lv">{none ? 'No information' : LEVEL[level || 0]}</p>
       </div>
     ))}</div></div>
   </div>
 );
-// the Live tab's kinds: IMD's five nowcast kinds (rain also from the gauges now) and heat from the stations now
-export const liveWatch = (n, rainLv, heatLv) => [...KINDS.map(([kind, title]) => [title, Math.max(n ? nowcastKind(n, kind).level : 0, kind === 'rain' ? rainLv || 0 : 0)]), ['Heat', heatLv || 0]];
+// the Live tab's kinds: IMD's five nowcast kinds and nothing else (Teja, 2 Jan 2027). What the stations measure now
+// (heat index, rain) is not mixed in: a station can be faulty, so its warning stays on its own card below.
+export const liveWatch = (n) => KINDS.map(([kind, title]) => [title, n ? nowcastKind(n, kind).level : 0]);
+export const StationsBelow = () => <p className="nc-below">Heat and rain measured at the stations are in the cards below.</p>;
 export const nowcastGap = (nc, where = 'here') => (lastNowcastEnd(nc) ? `IMD’s last 3-hour forecast ran up to ${clock(lastNowcastEnd(nc))}. The next one has not come yet.` : `IMD has no 3-hour forecast for the stations ${where}.`);
 
 // a small map around one place: the base map's big city name ("Hyderabad") would sit under the pin, so it is hidden

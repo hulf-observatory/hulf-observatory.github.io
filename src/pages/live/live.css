@@ -302,9 +302,9 @@ body.is-live { background: var(--surface-2); --muted: #636A78; }   /* #6B7280 is
 .day-more .live-open { text-decoration: none; }
 
 /* a warning looks the same everywhere (Teja, 2 Jan 2027): the card, cell or line takes a light tint of its level */
-.live-card.lv-1, .live-valid.lv-1 { background: #FDF7DC; border-color: #E3CB57; }
-.live-card.lv-2, .live-valid.lv-2 { background: #FDEEDB; border-color: #E79A45; }
-.live-card.lv-3, .live-valid.lv-3 { background: #FBE3E0; border-color: #D9665B; }
+.live-card.lv-1, .here-card.lv-1, .live-valid.lv-1 { background: #FDF7DC; border-color: #E3CB57; }
+.live-card.lv-2, .here-card.lv-2, .live-valid.lv-2 { background: #FDEEDB; border-color: #E79A45; }
+.live-card.lv-3, .here-card.lv-3, .live-valid.lv-3 { background: #FBE3E0; border-color: #D9665B; }
 /* the warning kinds as cards, in the day cards' style */
 .watch-grid { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(132px, 1fr)); gap: 10px 12px; }
 @media (max-width: 639px) { .watch-grid { grid-template-columns: repeat(var(--n, 2), 42%); gap: 8px 10px; } }
@@ -323,3 +323,9 @@ body.is-live { background: var(--surface-2); --muted: #636A78; }   /* #6B7280 is
 .live-valid[class*="lv-"] b { flex: 1 1 100%; }
 .live-valid[class*="lv-"] span { display: block; font-size: 16px; line-height: 1.4; }
 @media (max-width: 639px) { .live-valid[class*="lv-"] span { font-size: 15px; } }
+/* the warning rows' names; a card with nothing from its source; the note under the nowcast; a station's warning on its card */
+.nc-watch-h { margin: 0 0 8px; font: 700 14px/1.3 var(--font-ui); color: var(--ink); }
+.watch-card.none { background: var(--surface-2); }
+.watch-card.none .live-title { color: var(--text-2); }
+.nc-below { margin: -4px 0 14px; font: 400 13px/1.4 var(--font-ui); color: var(--muted); }
+.live-warn { margin: 2px 0 0; font: 400 13px/1.4 var(--font-ui); color: var(--ink); }

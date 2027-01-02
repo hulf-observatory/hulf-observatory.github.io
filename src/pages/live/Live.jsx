@@ -1,13 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import useDocumentTitle from '../../lib/useDocumentTitle';
 import { Tank, Well, Column, Thermo, CategoryBar, WindGrid, DotDensity, AQI, HEAT_INDEX } from './Graphics';
 import { useLiveJson, THEMES, fmtDay, fmtMonth, num, exploreLink } from './data';
 import LiveSwitch from './LiveSwitch';
-import EarlyWarning from './EarlyWarning';
+import EarlyWarning, { StationWarn } from './EarlyWarning';
 import { gauges } from './warning';
 import { RadarLoop, RadarInfo, rainToday, GaugeMap } from './nowcast';
-import { API, fmtStamp } from '../here/lib';
+import { API, fmtStamp, LEVEL } from '../here/lib';
 import './live.css';
 
 // /live/ — the summary: one card per theme, each opening its full view (/live/<theme>/). The cards are the Now tab;
@@ -47,13 +47,15 @@ const FIRST = ['rain', 'reservoirs', 'wind'];   // each starts a row on wide scr
 
 function Card({ c, first }) {
   const t = THEMES[c.id] || { colour: '#185FA5' };
+  const w = useContext(StationWarn)[c.id];   // a station's own warning tints its card and names the station
   const { value, unit, line, compare, graphic, asOf, noDate } = describe(c);
   return (
-    <Link to={exploreLink(c.id)} className={first ? 'live-card live-card--first' : 'live-card'}>
+    <Link to={exploreLink(c.id)} className={`live-card${first ? ' live-card--first' : ''}${w ? ` lv-${w.lv}` : ''}`}>
       <div className="live-card-text">
         <h2 className="live-title">{c.title}</h2>
         <div className="live-value">{value}{unit && <span className="live-unit">{unit}</span>}</div>
         <p className="live-line" title={line}>{line}</p>
+        {w && <p className="live-warn"><b>{LEVEL[w.lv]}</b>: {w.text}</p>}
         {compare && <p className="live-compare" title={compare}>{compare}</p>}
         {!noDate && <p className="live-updated">{updated(asOf || c.as_of)}</p>}
         <span className="live-open" aria-label={`Open ${c.title.toLowerCase()}`}>
