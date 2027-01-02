@@ -258,3 +258,9 @@ body.is-live { background: var(--surface-2); --muted: #636A78; }   /* #6B7280 is
 /* the section's name above City | Local */
 .live-name { margin: 0; font: 700 26px/1.2 var(--font-ui); color: var(--ink); }
 @media (max-width: 640px) { .live-name { font-size: 22px; } }
+
+/* sizes (Teja, 2 Jan 2027): buttons 40 px high, 44 px on phones */
+.radar-btn { width: 40px; height: 40px; }
+.live-open { min-height: 40px; }
+@media (max-width: 767px) { .radar-btn { width: 44px; height: 44px; } .live-open { min-height: 44px; } }
+@media (max-width: 767px) { .live-tabs button { min-height: 44px; } }

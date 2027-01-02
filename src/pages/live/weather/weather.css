@@ -127,3 +127,17 @@
 .wx .rose{display:flex;justify-content:center}
 .wx .wl-more{margin-top:10px;height:34px;padding:0 14px;font:700 13.5px/1 var(--font-ui);color:var(--ink);background:var(--surface);border:1px solid var(--border-2);border-radius:4px;cursor:pointer}
 .wx .chart .tip{top:8px}
+
+/* sizes (Teja, 2 Jan 2027): buttons 40 px high, 44 px on phones */
+.wx .tabs button, .wx .opt button, .wx .ctl .tabs button { min-height: 40px; }
+.wx .btn { width: 40px; height: 40px; }
+.wx .more { height: 40px; }
+.wx .wx-about summary { padding: 5px 0; }
+@media (max-width: 767px) {
+  .wx .tabs button, .wx .opt button, .wx .ctl .tabs button { min-height: 44px; }
+  .wx .btn { width: 44px; height: 44px; }
+  .wx .wx-about summary { padding: 10px 0; }
+}
+.wx .wl-more { height: 40px; }
+@media (max-width: 767px) { .wx .wl-more { height: 44px; } }
+@media (max-width: 767px) { .wx .more { height: 44px; } }

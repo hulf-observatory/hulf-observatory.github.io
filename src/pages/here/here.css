@@ -181,3 +181,8 @@ button.here-warnhead { cursor: pointer; }
 .here-more > summary::-webkit-details-marker { display: none; }
 .here-more[open] > summary { margin-bottom: 12px; }
 @media (max-width: 767px) { .here-titlerow { flex-wrap: wrap; } .here-titlerow > div:first-child { flex: 1 1 100%; } .here-acts { justify-content: flex-start; } }
+
+/* sizes (Teja, 2 Jan 2027): the fold line is as tall as a button */
+.here-about summary { padding: 11px 0; }
+@media (max-width: 767px) { .here-about summary { padding: 13px 0; } }
+@media (max-width: 767px) { .here-cta .here-btn { height: 44px; } }

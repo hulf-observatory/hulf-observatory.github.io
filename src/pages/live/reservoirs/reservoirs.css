@@ -105,3 +105,15 @@
   .rv .db-row { grid-template-columns: 100px 1fr; }
   .rv .db-row .v { grid-column: 1 / -1; text-align: left; }
 }
+
+/* sizes (Teja, 2 Jan 2027): buttons 40 px high, 44 px on phones */
+.rv .tabs button, .rv .opt button, .rv .ctl .tabs button { min-height: 40px; }
+.rv .btn { width: 40px; height: 40px; }
+.rv .more { height: 40px; }
+.rv .rv-about summary { padding: 5px 0; }
+@media (max-width: 767px) {
+  .rv .tabs button, .rv .opt button, .rv .ctl .tabs button { min-height: 44px; }
+  .rv .btn { width: 44px; height: 44px; }
+  .rv .rv-about summary { padding: 10px 0; }
+}
+@media (max-width: 767px) { .rv .more { height: 44px; } }

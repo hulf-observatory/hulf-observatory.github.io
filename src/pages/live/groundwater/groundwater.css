@@ -105,3 +105,15 @@
   .gw .gw-about { margin-top: 34px; }
   .gw .gw-about summary { font-size: 20px; }
 }
+
+/* sizes (Teja, 2 Jan 2027): buttons 40 px high, 44 px on phones */
+.gw .tabs button, .gw .opt button, .gw .ctl .tabs button { min-height: 40px; }
+.gw .btn { width: 40px; height: 40px; }
+.gw .more { height: 40px; }
+.gw .gw-about summary { padding: 5px 0; }
+@media (max-width: 767px) {
+  .gw .tabs button, .gw .opt button, .gw .ctl .tabs button { min-height: 44px; }
+  .gw .btn { width: 44px; height: 44px; }
+  .gw .gw-about summary { padding: 10px 0; }
+}
+@media (max-width: 767px) { .gw .more { height: 44px; } }
